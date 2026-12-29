@@ -1,6 +1,6 @@
 # 《宏观经济学》备考控制台
 
-![Version](https://img.shields.io/badge/version-2.0.0-blue)
+![Version](https://img.shields.io/badge/version-2.1.0-blue)
 ![Updated](https://img.shields.io/badge/updated-2026--12--29-emerald)
 ![React](https://img.shields.io/badge/React-18.3-61dafb)
 ![Vite](https://img.shields.io/badge/Vite-6.4-646cff)
@@ -42,20 +42,24 @@ flowchart LR
 
 ## 实机界面演示
 
-| 桌面端 · 题型专项（T2 页签 + L4 统一卡片头 + 错题持久计数） | 桌面端 · 三卷讲义专题 A（预渲染 KaTeX 公式与对比表） |
+| 桌面端 · 讲义 Style 1（象牙暖纸 + 十色图例） | 桌面端 · 例题分离排版（双线分隔 + 柔绿公式卡） |
 | :---: | :---: |
-| ![桌面端题型专项](docs/images/desktop-practice.png) | ![桌面端讲义专题A](docs/images/desktop-handbook-models.png) |
+| ![桌面端讲义Style1](docs/images/desktop-handbook-ppt.png) | ![桌面端例题精讲](docs/images/desktop-handbook-examples.png) |
 
-| 桌面端 · 三卷讲义（按课堂 PPT 顺序第 1–8 章目录） | 移动端 `375×812` · 零横向溢出单行滑动页签 |
+| 桌面端 · 讲义暗色模式（高对比十色高亮） | 桌面端 · 专题 A（预渲染 KaTeX 公式与传导链） |
 | :---: | :---: |
-| ![桌面端PPT章节目录](docs/images/desktop-handbook-ppt.png) | ![移动端题型专项](docs/images/mobile-practice.png) |
+| ![桌面端暗色模式](docs/images/desktop-handbook-style1-dark.png) | ![桌面端讲义专题A](docs/images/desktop-handbook-models.png) |
 
-## 核心功能（v2.0.0）
+| 桌面端 · 控制台集成讲义（第 1 章与核验配图） | 移动端 `375×812` · 零横向溢出 |
+| :---: | :---: |
+| ![桌面端控制台讲义](docs/images/desktop-handbook.png) | ![移动端讲义Style1](docs/images/mobile-handbook-style1.png) |
+
+## 核心功能（v2.1.0）
 
 - **全书速记（55 条）**：覆盖全部 6 章课堂 PPT 知识点（含思想演变、存量流量/PPI、紧缩/膨胀缺口、MEC 贴现与托宾 q、IS-LM 政策乘数与两大极端、劳动市场均衡与三大市场一般均衡）及第 7–8 章考纲补齐；默认无遮挡阅读，二轮可开启 M2 试卷填空下划线遮罩。
 - **典型例题（14 题）**：四级缩进层级解析，含 2025–26 A 卷比例税三部门计算与 2018–19 A 卷垂直 IS 无挤出陷阱题。
 - **题型专项（181 题）**：T2 文件夹页签、单行 `28px` 工具栏、`单题 | 整卷` 视图、`考场` 防剧透模式、4 类真实来源筛选（`西农真题` / `课堂课件` / `复习讲义` / `教材/蜂考`）、错题 `错 N 次` 持久计数与 L4 零位移 `重做本题`。
-- **三卷 14 节离线矢量讲义**：嵌入 4 幅核验示意图，全部公式本地预渲染 KaTeX（零外链 CDN、零 `<canvas>`），支持纯 SVG 手写批注与 7 套暖纸/字体主题联动。
+- **三卷 14 节离线矢量讲义（Style 1）**：采用舒展纸感版式（`15.2px` 字号、`1.98` 行高、`44px 52px 58px` 桌面留白）、默认收起的十色语义高亮图例（5 底色 + 5 字色，浅/暗色双模式高对比）、第一部分正文精讲与第二部分章末例题/术语分离排版、三线对比表、克制边注与勘误注；嵌入 4 幅核验示意图，全部公式本地预渲染 KaTeX `0.19.1`（零外链 CDN、零 `<canvas>`），支持纯 SVG 手写批注与 7 套暖纸/字体主题联动。
 - **100 分全真模拟考试**：含自定义退出确认弹窗，交卷自动记录模考历史。
 - **跨设备同步**：基于 `dweet.cc` 与 `MACRO:` 同步码，纯 JS `sha256Hex` 校验，手写笔迹严格隔离在本地浏览器。
 
@@ -90,5 +94,6 @@ npm run deploy
 
 | 版本 | 日期 | 说明 |
 | :--- | :--- | :--- |
+| `v2.1.0` | 2026-12-29 | 14 节离线讲义、全本 `index.html` 与单文件离线 HTML 全面升级至 **Style 1（计量精粹·舒展纸感版 + 10 色语义高亮法则）**：移除全部旧式堆叠彩框，启用 `15.2px` / `1.98` 行高留白、可展开 2×5 十色图例、浅/暗双模式高对比高亮、章末正文与例题分离排版（第 2–8 章）及三线表统一规范；保留 KaTeX `0.19.1` CSS 与纯矢量 SVG 手写层，同步更新 `/course-study-console` 技能规范。 |
 | `v2.0.0` | 2026-12-29 | 升级至 Scheme-1 扁平文具风、T2 页签、M2 遮罩、L4 统一卡片头、纯 SVG 矢量批注与 `dweet.cc` 同步；融合《重点知识点超全整理》DOCX（4 张核验配图）与 81 页《第一部分 复习总结》PDF（模拟卷一/二与 4 套西农本科真题），按姜雅莉老师课堂 PPT 顺序编排并**逐页补齐 540 页 PPT 全部剩余专题（`#49`–`#55`）**，合计 **250 条**题库 + 3 卷 14 节离线讲义 + 2.3 MB 单文件离线 HTML 副本。 |
 | `v1.0.0` | 2026-12-24 | 完成 40 份课迹 PPTX 去重分章（540 页 → 6 章 PPTX/PDF）、8 章 176 条基础题库、100 分模考与离线 Markdown 导出。 |

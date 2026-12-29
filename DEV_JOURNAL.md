@@ -402,3 +402,93 @@ npm run build
 - `verify_suite.mjs`：**53 PASSED, 0 FAILED**
 - `npm run build`：PASS（4.01s）
 - 真实浏览器核验（`1440×900`）：`ch1` `#49`、`ch5` `#53`（71 个 KaTeX / 0 报错）、`ch6` `#54` + `#55`（76 个 KaTeX / 0 报错）、`models`（49 个 KaTeX / 0 报错）均 PASS，控制台 0 报错。
+
+
+## 第 6 轮 [2026-12-29 21:25]：讲义全面升级至 Style 1（计量精粹·舒展纸感版 + 10 色语义高亮法则）并同步更新技能规范
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 用户在确定采用《保险精算学》预览中的 **风格 1（计量精粹·舒展纸感版 + 10 色语义高亮法则）** 后提出两项要求：**「请你更新 `/course-study-console`，并让《宏观经济学》备考控制台也使用这个风格 1」**。
+- 本轮目标：
+  1. 将 Style 1 的字号行高、留白节奏、10 色语义高亮（浅色/暗色双模式）、反彩框堆叠、正文与章末例题分离、KaTeX 版本对齐等约束固化进 `/course-study-console` 技能文档；
+  2. 将 `macroeconomics-study-console` 的全部 14 节分章讲义、`public/handbook/index.html` 与单文件离线 HTML 副本统一迁移至 Style 1，保持 KaTeX `0.19.1` 渲染、7 套暖纸/字体主题联动、纯矢量 SVG 手写批注层与既有锚点 ID 完全兼容；
+  3. 补齐 Style 1 自动化断言、通过真机双视口（`1440×900` 与 `375×812`）无头 Chrome 校验、更新文档并部署至 GitHub Pages。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- **技能规范固化（`/course-study-console`）**：
+  - 新建 [handbook-style1-spec.md](file:///C:/Users/86166/.gemini/config/skills/course-study-console/references/handbook-style1-spec.md)：明确 `15.2px` 字号、`1.98` 行高、840px 纸面壳、`5` 底色 + `5` 字色浅/暗色值表、高亮防污染规则（跳过 `.katex`/`<code>`/`<a>`/标题）、禁用旧式堆叠彩框清单、章末 `.examples-section` 分离规范、KaTeX `0.19.x`（`.katex-base`）与 `0.16.x`（`.base`）版本对齐警示及移动端 `375px` 溢出防护 CSS。
+  - 更新 [SKILL.md](file:///C:/Users/86166/.gemini/config/skills/course-study-console/SKILL.md)、[full-pipeline-runbook.md](file:///C:/Users/86166/.gemini/config/skills/course-study-console/references/full-pipeline-runbook.md) 与 [data-schema-and-qa.md](file:///C:/Users/86166/.gemini/config/skills/course-study-console/references/data-schema-and-qa.md)，把 Style 1 纳入第 5 模式讲义标准与自动/浏览器 QA 清单。
+- **样式表升级**：
+  - 更新 [handbook-section.css](file:///e:/workspace/macroeconomics-study-console/public/handbook/handbook-section.css)（`50,663` bytes）：**原样保留第 1 行 KaTeX `0.19.1` 压缩 CSS（22,738 字符，含 `.katex-base` 与本地 `./fonts/KaTeX_*.woff2`）**；第 2 行起替换为 Style 1 完整样式，包含 7 套 `--hb-*` 暖纸主题、7 套字体栈、暗色模式、10 色 `.hl-bg-*`/`.hl-fg-*` 双模式高对比色值、`.chapter-header`、`.hl-legend`（桌面 2×5 对称网格）、`.part-marker`、`.examples-section`、`.intuition-note`/`.errata-note`、`.formula-card`（`#f2fbf5` + `3.5px solid #15803d`）、`.ans-block`（`#f7f1ff` + `3.5px solid #7c3aed`）、三线表 `.spec-table` 与纯矢量 SVG 批注层 `.hb-stylus-svg`。
+- **讲义构建脚本升级**：
+  - 更新 [build_handbook.ts](file:///e:/workspace/macroeconomics-study-console/scripts/build_handbook.ts)（1,736 行）：
+    - 新增 `MACRO_HL_RULES`（覆盖宏观经济学核心术语、模型、否定/勘误词、学派/效应、政策条件、移动方向、易混对比词，按长度降序匹配）与 `applyMacroHighlights()`（仅在转义后的纯文本段执行，跳过 HTML 标签与公式/代码占位符，并在单段内去重）；
+    - 新增 `renderHlLegend()` 输出默认收起的 `<details class="hl-legend">` 图例；
+    - 重构 `renderMarkdownBlock()`、`buildIntroSection()`、`buildModelsSection()`、`buildTypesSection()`、`buildReviewSummarySection()`、`buildReviewDrillsSection()`、`buildPastPapersSection()`、`buildSectionBody()` 及 `buildFullBookHtml()`：移除全部旧式 `.story-box` / `.example-box` / `.pitfall-box` / `.proof-box` / `.math-box` / `.volume-banner` / `.pill-pitfall`；第 1–8 章拆分为「第一部分 · 正文精讲」与章末「第二部分 · 本章例题与术语精讲」（第 1 章无例题与名词解释，按实际条件调整导语）；
+    - 将 iframe `fontSize` 同步换算改为 `Math.max(13, Math.min(20, data.fontSize - 1.5)) + 'px'`，适配 `15.2px` 基准字号；
+    - 强化 `auditHtml()`，新增零旧式彩框、`chapter-header`/`hl-legend` 存在性与语义高亮色种数检查。
+- **QA 套件与版本更新**：
+  - 更新 [verify_suite.mjs](file:///e:/workspace/macroeconomics-study-console/verify_suite.mjs)，增加 KaTeX `0.19.1`（`.katex-base`）、Style 1 CSS 标记、全部 10 种高亮类实际使用及零旧式彩框断言（总计 55 项）。
+  - 更新 [package.json](file:///e:/workspace/macroeconomics-study-console/package.json) 版本号 `2.0.0` → `2.1.0`，同步更新 [README.md](file:///e:/workspace/macroeconomics-study-console/README.md) 徽标、实机截图与更新日志。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题 1：`verify_suite.mjs` 首次运行报 `ch1.html: missing examples-section`**
+  - **RCA**：第 1 章《宏观经济学导论》在题库中无对应作业例题与名词解释条目，因此未渲染空的第二部分；此外导语文案仍固定提到“第二部分拆解例题”。
+  - **解法**：在 `verify_suite.mjs` 中仅对包含例题/术语的 `ch2`–`ch8` 强制断言 `examples-section`，同时在 `build_handbook.ts` 将 `ch1` 导语改为导论专属说明。
+- **问题 2：视觉走查发现展开后的 `.hl-legend-grid` 在桌面端呈 `3+3+3+1` 孤行**
+  - **RCA**：`repeat(auto-fill, minmax(175px, 1fr))` 在 `736px` 内宽下自动排成 3 列，10 个图例项最后一项单独成行。
+  - **解法**：改为 `grid-template-columns: repeat(2, minmax(0, 1fr))`，形成整齐的 `2 × 5` 双列对称布局，无孤行且文字不挤压换行。
+- **问题 3：`npx tsx tests/verifyPracticeUI.tsx` 在 Windows 后台组合命令中静默卡住超过 30 秒**
+  - **RCA**：通过 `npx` 重复拉起进程与前序命令叠加耗时较长。
+  - **解法**：改用本地可执行文件 `.\node_modules\.bin\tsx.cmd tests\verifyPracticeUI.tsx` 直接执行，1 秒内正常退出并输出 `82 PASSED, 0 FAILED`。
+- **问题 4：Windows 无头 Chrome 最小窗口宽度限制导致 `window-size=375,812` 实际 `innerW=512`**
+  - **RCA**：桌面版 Chrome 对普通窗口最小宽度有下限限制，不足以验证真实 `375px` 手机视口。
+  - **解法**：在 Selenium 脚本中通过 CDP `Emulation.setDeviceMetricsOverride({ width: 375, height: 812, deviceScaleFactor: 2, mobile: true })` 模拟真实手机视口，实测 `ch2.html`、`models.html`、`past-papers.html` 均为 `scrollW: 375 === innerW: 375`。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    Raw["原始文本 / Markdown"] --> Tok["1. 占位提取<br/>$$...$$ / \\(...\\) / code"]
+    Tok --> Esc["2. HTML 转义<br/>+ bold / italic"]
+    Esc --> HL["3. applyMacroHighlights()<br/>最长词优先 + 单段去重<br/>跳过标签与占位符"]
+    HL --> Restore["4. 还原 KaTeX 0.19.1 与代码"]
+    Restore --> Out["Style 1 HTML<br/>(零公式破坏 / 十色语义清晰)"]
+```
+
+**机制解析**：十色高亮必须在公式与代码被抽离为占位符、且 Markdown 加粗/斜体转换完成之后再运行，否则会把 LaTeX 类名或代码片段里的中文误包进 `<span>`。同时通过 `Set` 做单段去重并按词条长度降序匹配，避免长词被短词截断或同一段落重复涂色。
+
+```mermaid
+flowchart TD
+    Skill["course-study-console 技能<br/>handbook-style1-spec.md"] --> CSS["handbook-section.css<br/>第1行 KaTeX 0.19.1<br/>第2行+ Style 1 + 10色 + 7纸"]
+    CSS --> Sections["14 节分章 HTML<br/>ch2–ch8 正文/例题双区分离"]
+    CSS --> Full["public/handbook/index.html<br/>(1,361,854 bytes)"]
+    CSS --> Offline["单文件离线 HTML<br/>(2,346,550 bytes)"]
+    Sections --> Verify["verify_suite (55/55)<br/>+ Chrome 1440×900 & 375×812"]
+```
+
+**机制解析**：CSS 的第 1 行严格固定为与 `package.json` 匹配的 KaTeX `0.19.1` 样式（`.katex-base`），Style 1 的留白、十色高亮与 SVG 批注全部接在其后，同时服务分章 iframe、全本合集和内联字体的单文件离线 HTML 三种交付形态。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 桌面端正文行高比达 **`1.98`**（`15.2px` / `30.096px`），外壳内边距 `44px 52px 58px`；手机端 `375×812` 下字号 `14.5px`、行高比 `1.90`、零横向溢出。
+- 10 类高亮（5 底色 + 5 字色）在全部 14 节讲义中全部实际命中；`review-drills.html` 经 `420 → 1440` 缩放后底部留白 `107px`（`< 120px`）。
+- 暗色模式下 `.hl-bg-*` 转为半透明高饱和底色，`.hl-fg-*` 提升亮度，避免浅色底刺眼或字色对比度不足。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+```powershell
+Set-Location "e:\workspace\macroeconomics-study-console"
+.\node_modules\.bin\tsx.cmd scripts\build_handbook.ts
+npx tsc --noEmit
+npx tsx tests/verifyData.ts
+npx tsx tests/verifyHomeworkHierarchy.ts
+.\node_modules\.bin\tsx.cmd tests\verifyPracticeUI.tsx
+node verify_suite.mjs
+npm run build
+```
+- `build_handbook.ts`：PASS（14 节 + `index.html` 1,361,854 bytes + 单文件离线 HTML 2,346,550 bytes，0 audit issues）
+- `tsc --noEmit`：PASS（exit 0）
+- `verifyData.ts`：**29 passed, 0 failed**
+- `verifyHomeworkHierarchy.ts`：**8 PASSED, 0 FAILED**
+- `verifyPracticeUI.tsx`：**82 PASSED, 0 FAILED**
+- `verify_suite.mjs`：**55 PASSED, 0 FAILED**（含 10 种高亮类全命中、KaTeX `0.19.1` 保留、零旧式彩框）
+- `npm run build`：PASS（4.41s）
+- 真实无头 Chrome 双视口 E2E（Selenium + CDP `375×812`）：桌面 `ch1`/`ch2`/`ch4`/`ch6`/`models`/`review-summary`/`review-drills`/`past-papers` 全部 `katexErr=0`、`canvases=0`、`legacy=0`、`images=100% loaded`、`tailGap=107px`、SVG 批注持久化 `stored_len=89 / paths_after_reload=1`；手机真实 `375×812` 下 `ch2`/`models`/`past-papers` 均为 `scrollW=375 === innerW=375`；两端控制台 SEVERE 报错均为 `[]`。

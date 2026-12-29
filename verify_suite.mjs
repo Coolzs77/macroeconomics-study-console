@@ -87,6 +87,8 @@ async function runTests() {
   assert(obsoleteCh.length === 0, `No obsolete ch9..ch16.html files remain (${obsoleteCh.join(', ')})`);
 
   const sectionIssues = [];
+  const globalHlClasses = new Set();
+  const legacyClasses = ['story-box', 'example-box', 'pitfall-box', 'proof-box', 'math-box', 'volume-banner', 'pill-pitfall'];
   expectedSections.forEach((id, idx) => {
     const f = `${id}.html`;
     const fp = path.join(sectionsDir, f);
@@ -101,11 +103,31 @@ async function runTests() {
     if (!html.includes('macro_stylus_v1:')) sectionIssues.push(`${f}: missing macro_stylus_v1 key`);
     if (!html.includes(`${idx + 1} / 14`)) sectionIssues.push(`${f}: missing page ${idx + 1} / 14`);
     if (/(?:src|href)=["']https?:\/\//i.test(html)) sectionIssues.push(`${f}: external CDN link`);
+    if (!html.includes('class="chapter-header"')) sectionIssues.push(`${f}: missing chapter-header`);
+    if (!html.includes('class="hl-legend"')) sectionIssues.push(`${f}: missing hl-legend`);
+    for (const lc of legacyClasses) {
+      if (new RegExp(`class="[^"]*\\b${lc}\\b`).test(html)) sectionIssues.push(`${f}: legacy class ${lc}`);
+    }
+    const hlHits = html.match(/\bhl-(?:bg|fg)-(?:yellow|blue|red|green|purple|teal|orange|magenta)\b/g) || [];
+    hlHits.forEach((c) => globalHlClasses.add(c));
+    if (!hlHits.some((c) => c.startsWith('hl-bg-')) || !hlHits.some((c) => c.startsWith('hl-fg-'))) {
+      sectionIssues.push(`${f}: missing bg/fg highlight pair`);
+    }
+    if (/^ch[1-8]$/.test(id)) {
+      if (!html.includes('class="part-marker"')) sectionIssues.push(`${f}: missing part-marker`);
+      if (id !== 'ch1' && !html.includes('class="examples-section"')) sectionIssues.push(`${f}: missing examples-section`);
+    }
     for (const ad of ['诚邀学', '扫码看答案', 'QQ3201177180', '稀缺资源']) {
       if (html.includes(ad)) sectionIssues.push(`${f}: watermark/ad leak (${ad})`);
     }
   });
-  assert(sectionIssues.length === 0, `All 14 handbook sections pass SVG/KaTeX/offline/ad-free/page checks (${sectionIssues.join('; ')})`);
+  assert(sectionIssues.length === 0, `All 14 handbook sections pass Style 1/SVG/KaTeX/offline/ad-free/page checks (${sectionIssues.join('; ')})`);
+  assert(globalHlClasses.size === 10, `All 10 semantic highlight classes are actively used across handbook (got ${globalHlClasses.size}: ${Array.from(globalHlClasses).sort().join(', ')})`);
+
+  const hbCss = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-section.css'), 'utf-8');
+  const style1Tokens = ['katex-base', '.chapter-header', '.hl-legend', '.examples-section', '.intuition-note', '.errata-note', '.hl-bg-yellow', '.hl-bg-blue', '.hl-bg-red', '.hl-bg-green', '.hl-bg-purple', '.hl-fg-blue', '.hl-fg-teal', '.hl-fg-green', '.hl-fg-orange', '.hl-fg-magenta'];
+  const missingTokens = style1Tokens.filter((t) => !hbCss.includes(t));
+  assert(missingTokens.length === 0, `handbook-section.css preserves KaTeX 0.19.1 (.katex-base) & defines all Style 1 + 10-color tokens (${missingTokens.join(', ')})`);
 
   const imgDir = path.join(ROOT_DIR, 'public/handbook/img');
   const expectedImgs = ['circular-flow.png', 'keynesian-cross.png', 'fiscal-ad-shift.jpg', 'lras-neutrality.jpg'];

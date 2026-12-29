@@ -62,10 +62,232 @@ function escapeHtml(raw: string): string {
 }
 
 /**
+ * 10-color semantic highlighting rules for Macroeconomics (Style 1 · 计量精粹 10 色法则).
+ * Applied strictly on escaped plain-text segments outside KaTeX, <code>, <a>, and existing spans.
+ * Sorted longest-phrase-first to prevent partial-word collisions.
+ */
+const MACRO_HL_RULES: Array<[string, string]> = [
+  // 1. hl-bg-red: 否定词 / 易错红线 / 原资料勘误
+  ['原资料勘误', 'hl-bg-red'],
+  ['重点勘误', 'hl-bg-red'],
+  ['不存在挤出效应', 'hl-bg-red'],
+  ['不计入当年 GDP', 'hl-bg-red'],
+  ['不计入 GDP', 'hl-bg-red'],
+  ['不包含进口品', 'hl-bg-red'],
+  ['不含进口品', 'hl-bg-red'],
+  ['不包括购买新建住房', 'hl-bg-red'],
+  ['不计入宏观投资', 'hl-bg-red'],
+  ['不可转嫁', 'hl-bg-red'],
+  ['不改变长期增速', 'hl-bg-red'],
+  ['漏印利率', 'hl-bg-red'],
+  ['印刷模糊', 'hl-bg-red'],
+  ['不计入', 'hl-bg-red'],
+  ['易错点', 'hl-bg-red'],
+  ['剔除', 'hl-bg-red'],
+  ['误写', 'hl-bg-red'],
+  ['误印', 'hl-bg-red'],
+  ['误得', 'hl-bg-red'],
+  ['漏写', 'hl-bg-red'],
+
+  // 2. hl-bg-yellow: 必背结论 / 核心得分词
+  ['平衡预算乘数', 'hl-bg-yellow'],
+  ['流动性陷阱', 'hl-bg-yellow'],
+  ['自动稳定器', 'hl-bg-yellow'],
+  ['黄金律水平', 'hl-bg-yellow'],
+  ['长期货币中性', 'hl-bg-yellow'],
+  ['充分就业产出', 'hl-bg-yellow'],
+  ['自然失业率', 'hl-bg-yellow'],
+  ['挤出效应', 'hl-bg-yellow'],
+  ['节俭悖论', 'hl-bg-yellow'],
+  ['货币中性', 'hl-bg-yellow'],
+  ['最终产品', 'hl-bg-yellow'],
+  ['市场价值', 'hl-bg-yellow'],
+  ['国土原则', 'hl-bg-yellow'],
+  ['国民原则', 'hl-bg-yellow'],
+  ['均衡产出', 'hl-bg-yellow'],
+  ['恒等闭合', 'hl-bg-yellow'],
+  ['避免重复计算', 'hl-bg-yellow'],
+  ['高估', 'hl-bg-yellow'],
+
+  // 3. hl-bg-blue: 核心概念 / 模型与术语名
+  ['蒙代尔-弗莱明模型', 'hl-bg-blue'],
+  ['GDP 平减指数', 'hl-bg-blue'],
+  ['GDP平减指数', 'hl-bg-blue'],
+  ['个人可支配收入', 'hl-bg-blue'],
+  ['国内生产总值', 'hl-bg-blue'],
+  ['国内生产净值', 'hl-bg-blue'],
+  ['消费者价格指数', 'hl-bg-blue'],
+  ['生产者价格指数', 'hl-bg-blue'],
+  ['边际消费倾向', 'hl-bg-blue'],
+  ['边际储蓄倾向', 'hl-bg-blue'],
+  ['法定准备金率', 'hl-bg-blue'],
+  ['公开市场业务', 'hl-bg-blue'],
+  ['菲利普斯曲线', 'hl-bg-blue'],
+  ['总需求曲线', 'hl-bg-blue'],
+  ['总供给曲线', 'hl-bg-blue'],
+  ['IS-LM 模型', 'hl-bg-blue'],
+  ['IS-LM模型', 'hl-bg-blue'],
+  ['AD-AS 模型', 'hl-bg-blue'],
+  ['AD-AS模型', 'hl-bg-blue'],
+  ['索洛模型', 'hl-bg-blue'],
+  ['潜在 GDP', 'hl-bg-blue'],
+  ['名义 GDP', 'hl-bg-blue'],
+  ['实际 GDP', 'hl-bg-blue'],
+  ['通货膨胀', 'hl-bg-blue'],
+  ['通货紧缩', 'hl-bg-blue'],
+  ['流动性偏好', 'hl-bg-blue'],
+  ['凯恩斯交叉图', 'hl-bg-blue'],
+  ['国民收入', 'hl-bg-blue'],
+  ['个人收入', 'hl-bg-blue'],
+  ['基础货币', 'hl-bg-blue'],
+  ['货币乘数', 'hl-bg-blue'],
+  ['奥肯定律', 'hl-bg-blue'],
+  ['托宾 q', 'hl-bg-blue'],
+  ['失业率', 'hl-bg-blue'],
+  ['PPI', 'hl-bg-blue'],
+  ['CPI', 'hl-bg-blue'],
+
+  // 4. hl-bg-green: 核心公式结论 / 核算口径
+  ['支出法核算', 'hl-bg-green'],
+  ['收入法公式', 'hl-bg-green'],
+  ['收入法核算', 'hl-bg-green'],
+  ['核心公式', 'hl-bg-green'],
+  ['比例税支出乘数', 'hl-bg-green'],
+  ['乘数效应', 'hl-bg-green'],
+  ['增值法', 'hl-bg-green'],
+
+  // 5. hl-bg-purple: 最终数值 / 参考答案标记
+  ['参考答案', 'hl-bg-purple'],
+  ['唯一数值解', 'hl-bg-purple'],
+  ['含参通解', 'hl-bg-purple'],
+  ['均衡解', 'hl-bg-purple'],
+
+  // 6. hl-fg-blue: 学派 / 假说 / 定理与方法名
+  ['实际经济周期理论', 'hl-fg-blue'],
+  ['乘数-加速数模型', 'hl-fg-blue'],
+  ['康德拉季耶夫周期', 'hl-fg-blue'],
+  ['生命周期假说', 'hl-fg-blue'],
+  ['永久收入假说', 'hl-fg-blue'],
+  ['流动偏好理论', 'hl-fg-blue'],
+  ['可贷资金理论', 'hl-fg-blue'],
+  ['朱格拉周期', 'hl-fg-blue'],
+  ['基钦周期', 'hl-fg-blue'],
+  ['拉氏指数', 'hl-fg-blue'],
+  ['帕氏指数', 'hl-fg-blue'],
+  ['古典学派', 'hl-fg-blue'],
+  ['凯恩斯效应', 'hl-fg-blue'],
+  ['财富效应', 'hl-fg-blue'],
+  ['利率效应', 'hl-fg-blue'],
+  ['汇率效应', 'hl-fg-blue'],
+  ['菜单成本', 'hl-fg-blue'],
+
+  // 7. hl-fg-teal: 核心变量 / 基本要素
+  ['政府转移支付', 'hl-fg-teal'],
+  ['国外净要素收入', 'hl-fg-teal'],
+  ['固定资产投资', 'hl-fg-teal'],
+  ['非意愿存货', 'hl-fg-teal'],
+  ['超额准备金', 'hl-fg-teal'],
+  ['预防性动机', 'hl-fg-teal'],
+  ['投机性动机', 'hl-fg-teal'],
+  ['交易性动机', 'hl-fg-teal'],
+  ['存货投资', 'hl-fg-teal'],
+  ['政府购买', 'hl-fg-teal'],
+  ['净出口', 'hl-fg-teal'],
+  ['劳动力', 'hl-fg-teal'],
+  ['折旧', 'hl-fg-teal'],
+  ['间接税', 'hl-fg-teal'],
+  ['直接税', 'hl-fg-teal'],
+
+  // 8. hl-fg-green: 成立条件 / 关键边界值 / 政策方向
+  ['充分就业状态', 'hl-fg-green'],
+  ['完全弹性', 'hl-fg-green'],
+  ['财政越有效', 'hl-fg-green'],
+  ['货币越有效', 'hl-fg-green'],
+  ['固定汇率', 'hl-fg-green'],
+  ['浮动汇率', 'hl-fg-green'],
+  ['当期价格', 'hl-fg-green'],
+  ['基期不变价格', 'hl-fg-green'],
+  ['固定篮子', 'hl-fg-green'],
+  ['变动篮子', 'hl-fg-green'],
+
+  // 9. hl-fg-orange: 逻辑机制 / 传导链条 / 曲线移动与单调性
+  ['向右下方倾斜', 'hl-fg-orange'],
+  ['向右上方倾斜', 'hl-fg-orange'],
+  ['向左上方移动', 'hl-fg-orange'],
+  ['向右移动', 'hl-fg-orange'],
+  ['双向反馈', 'hl-fg-orange'],
+  ['替代效应', 'hl-fg-orange'],
+  ['反向变动', 'hl-fg-orange'],
+  ['正相关', 'hl-fg-orange'],
+  ['负相关', 'hl-fg-orange'],
+  ['右移', 'hl-fg-orange'],
+  ['左移', 'hl-fg-orange'],
+
+  // 10. hl-fg-magenta: 易混概念对比辨析
+  ['流量而非存量', 'hl-fg-magenta'],
+  ['摩擦性失业', 'hl-fg-magenta'],
+  ['结构性失业', 'hl-fg-magenta'],
+  ['周期性失业', 'hl-fg-magenta'],
+  ['季节性失业', 'hl-fg-magenta'],
+  ['隐蔽性失业', 'hl-fg-magenta'],
+  ['自愿失业', 'hl-fg-magenta'],
+  ['中间产品', 'hl-fg-magenta'],
+  ['总投资', 'hl-fg-magenta'],
+  ['净投资', 'hl-fg-magenta'],
+  ['存量', 'hl-fg-magenta'],
+  ['流量', 'hl-fg-magenta'],
+].sort((a, b) => b[0].length - a[0].length);
+
+const MACRO_HL_MAP = new Map<string, string>(MACRO_HL_RULES);
+const MACRO_HL_REGEX = new RegExp(
+  MACRO_HL_RULES.map(([phrase]) => phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'),
+  'g'
+);
+
+/**
+ * Apply 10-color semantic highlighting to already-escaped HTML fragments,
+ * skipping tags, entities, and placeholder tokens. Deduplicates hits per block.
+ */
+function applyMacroHighlights(html: string): string {
+  const seen = new Set<string>();
+  const parts = html.split(/(<[^>]+>|\u0000HB_\d+\u0000)/g);
+  return parts
+    .map((seg) => {
+      if (!seg || seg.startsWith('<') || seg.startsWith('\u0000HB_')) return seg;
+      return seg.replace(MACRO_HL_REGEX, (match) => {
+        if (seen.has(match)) return match;
+        const cls = MACRO_HL_MAP.get(match);
+        if (!cls) return match;
+        seen.add(match);
+        return `<span class="${cls}">${match}</span>`;
+      });
+    })
+    .join('');
+}
+
+function renderHlLegend(): string {
+  return `<details class="hl-legend">
+  <summary>十色语义高亮图例（点击展开）</summary>
+  <div class="hl-legend-grid">
+    <div class="hl-legend-item"><span class="hl-bg-yellow">明黄底</span> 必背结论 / 核心得分词</div>
+    <div class="hl-legend-item"><span class="hl-bg-blue">天蓝底</span> 核心概念 / 模型与术语名</div>
+    <div class="hl-legend-item"><span class="hl-bg-red">浅红底</span> 否定词 / 易错红线 / 勘误</div>
+    <div class="hl-legend-item"><span class="hl-bg-green">柔绿底</span> 核心公式结论</div>
+    <div class="hl-legend-item"><span class="hl-bg-purple">淡紫底</span> 例题答案与最终数值</div>
+    <div class="hl-legend-item"><span class="hl-fg-blue">蓝色字</span> 学派 / 假说 / 周期与效应</div>
+    <div class="hl-legend-item"><span class="hl-fg-teal">青绿字</span> 核心变量 / 基本要素</div>
+    <div class="hl-legend-item"><span class="hl-fg-green">翠绿字</span> 成立条件 / 边界与汇率制</div>
+    <div class="hl-legend-item"><span class="hl-fg-orange">橙色字</span> 传导机制 / 移动方向</div>
+    <div class="hl-legend-item"><span class="hl-fg-magenta">玫红字</span> 易混概念对比辨析</div>
+  </div>
+</details>`;
+}
+
+/**
  * Render inline **bold**, *italic*, `code`, \(inline math\), and $$display math$$ statically via KaTeX.
  * Strictly zero external requests, throwOnError: true.
  */
-function renderInline(raw: string): string {
+function renderInline(raw: string, enableHighlight = true): string {
   if (!raw) return '';
   const parts: string[] = [];
   const token = (html: string) => {
@@ -83,7 +305,7 @@ function renderInline(raw: string): string {
       strict: 'ignore',
     });
     return token(
-      `<div class="hb-math-block" style="overflow-x:auto;max-width:100%;margin:0.75em 0;">${rendered}</div>`
+      `<div class="formula-card"><div class="eq-main">${rendered}</div></div>`
     );
   });
 
@@ -110,7 +332,12 @@ function renderInline(raw: string): string {
   // 6. Italic *...*
   work = work.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
 
-  // 7. Restore tokens
+  // 7. Apply disciplined 10-color semantic highlighting outside tags & math tokens
+  if (enableHighlight) {
+    work = applyMacroHighlights(work);
+  }
+
+  // 8. Restore tokens
   return work.replace(/\u0000HB_(\d+)\u0000/g, (_m, idx: string) => parts[Number(idx)]);
 }
 
@@ -138,7 +365,7 @@ function renderMarkdownBlock(mdRaw: string): string {
         output: 'html',
         strict: 'ignore',
       });
-      out.push(`<div style="overflow-x:auto;max-width:100%;margin:0.75em 0;">${rendered}</div>`);
+      out.push(`<div class="formula-card"><div class="eq-main">${rendered}</div></div>`);
       i++;
       continue;
     }
@@ -148,7 +375,7 @@ function renderMarkdownBlock(mdRaw: string): string {
       const headers = trimmed
         .split('|')
         .slice(1, -1)
-        .map((c) => renderInline(c.trim()));
+        .map((c) => renderInline(c.trim(), false));
       i += 2;
       const rows: string[][] = [];
       while (i < lines.length && lines[i].trim().startsWith('|')) {
@@ -156,24 +383,24 @@ function renderMarkdownBlock(mdRaw: string): string {
           .trim()
           .split('|')
           .slice(1, -1)
-          .map((c) => renderInline(c.trim()));
+          .map((c) => renderInline(c.trim(), true));
         rows.push(cols);
         i++;
       }
-      out.push('<table class="data-table"><thead><tr>');
+      out.push('<div class="table-wrap"><table class="spec-table"><thead><tr>');
       out.push(headers.map((h) => `<th>${h}</th>`).join(''));
       out.push('</tr></thead><tbody>');
       for (const r of rows) {
         out.push(`<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`);
       }
-      out.push('</tbody></table>');
+      out.push('</tbody></table></div>');
       continue;
     }
 
     // Tier-4 source intro line
     if (/^-\s*根据/.test(trimmed)) {
       const body = trimmed.replace(/^-\s*/, '');
-      out.push(`<p style="color:#64748b;font-size:0.92em;margin:0.4em 0 0.65em;">${renderInline(body)}</p>`);
+      out.push(`<p class="rec-source-lead">${renderInline(body, true)}</p>`);
       i++;
       continue;
     }
@@ -181,9 +408,7 @@ function renderMarkdownBlock(mdRaw: string): string {
     // Tier-1 emerald subheading: `  - *（一）...*`
     const subMatch = trimmed.match(/^-\s*\*([^*]+)\*$/);
     if (subMatch) {
-      out.push(
-        `<h4 style="color:#059669;font-size:1.03em;font-weight:700;margin:0.95em 0 0.35em;">${renderInline(subMatch[1])}</h4>`
-      );
+      out.push(`<h5 class="rec-subhead">${renderInline(subMatch[1], false)}</h5>`);
       i++;
       continue;
     }
@@ -194,11 +419,11 @@ function renderMarkdownBlock(mdRaw: string): string {
       while (i < lines.length && /^-\s+/.test(lines[i].trim())) {
         const itemText = lines[i].trim().replace(/^-\s+/, '');
         if (/^\*[^*]+\*$/.test(itemText) || /^根据/.test(itemText)) break;
-        items.push(`<li>${renderInline(itemText)}</li>`);
+        items.push(`<li>${renderInline(itemText, true)}</li>`);
         i++;
       }
       if (items.length > 0) {
-        out.push(`<ul style="margin:0.25em 0 0.65em 1.3em;">${items.join('')}</ul>`);
+        out.push(`<ul class="clean-list">${items.join('')}</ul>`);
         continue;
       }
     }
@@ -208,15 +433,15 @@ function renderMarkdownBlock(mdRaw: string): string {
       const items: string[] = [];
       while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
         const itemText = lines[i].trim().replace(/^\d+\.\s+/, '');
-        items.push(`<li>${renderInline(itemText)}</li>`);
+        items.push(`<li>${renderInline(itemText, true)}</li>`);
         i++;
       }
-      out.push(`<ol style="margin:0.3em 0 0.65em 1.35em;">${items.join('')}</ol>`);
+      out.push(`<ol class="clean-list">${items.join('')}</ol>`);
       continue;
     }
 
     // Fallback paragraph
-    out.push(`<p style="margin:0.45em 0;">${renderInline(trimmed)}</p>`);
+    out.push(`<p>${renderInline(trimmed, true)}</p>`);
     i++;
   }
 
@@ -247,14 +472,14 @@ function renderDisplayMath(tex: string): string {
     output: 'html',
     strict: 'ignore',
   });
-  return `<div class="formula-card">${rendered}</div>`;
+  return `<div class="formula-card"><div class="eq-main">${rendered}</div></div>`;
 }
 
 function sourceBadgeHtml(cat?: string): string {
-  if (cat === 'past_exam') return '<span class="pill pill-pitfall">西农历年原题</span>';
-  if (cat === 'review_guide') return '<span class="pill pill-story">复习总结高频</span>';
-  if (cat === 'course_ppt') return '<span class="pill pill-prep">课堂课件</span>';
-  return '<span class="pill pill-example">教材/蜂考</span>';
+  if (cat === 'past_exam') return '<span class="tag-src tag-src-past">西农历年原题</span>';
+  if (cat === 'review_guide') return '<span class="tag-src tag-src-review">复习总结高频</span>';
+  if (cat === 'course_ppt') return '<span class="tag-src tag-src-ppt">课堂课件</span>';
+  return '<span class="tag-src">教材/蜂考</span>';
 }
 
 function buildIntroSection(): string {
@@ -286,92 +511,132 @@ function buildIntroSection(): string {
     essayQuestions.length;
 
   return `
-<h2 class="chapter new-page" id="intro">卷首导读：课堂 PPT 主线、资料来源与复习路径</h2>
+<header class="chapter-header" id="intro">
+  <div class="chapter-kicker">导读 · Course Overview</div>
+  <h1 class="chapter-title">卷首导读：课堂 PPT 主线、资料来源与复习路径</h1>
+  <p class="chapter-lead">本讲义采用<span class="hl-bg-blue">舒展纸感版式 + 十色语义高亮法则</span>编排，汇总五份真实课程资料：第 1–6 章对齐姜雅莉老师授课 PPT，第 7–8 章按马工程教材与真题考纲补齐。</p>
+  <nav class="chapter-outline" aria-label="本节结构">
+    <a href="#intro-sources">五源资料口径</a>
+    <a href="#intro-map">章节与题量对照</a>
+    <a href="#intro-structure">全书三卷结构</a>
+  </nav>
+</header>
 
-<div class="story-box">
-  <div class="box-title">五份真实课程资料口径说明（按老师 PPT 授课顺序编排）</div>
-  <ol>
+${renderHlLegend()}
+
+<div class="part-marker"><span>第一部分 · 资料口径与复习路线</span></div>
+
+<section class="chapter-sec" id="intro-sources">
+  <div class="sec-head"><span class="sec-num">00.1</span><h2>五份真实课程资料口径说明</h2></div>
+  <ol class="clean-list">
     <li><strong>课堂去重分章课件（第 1–6 章，共 540 页）</strong>：源自课迹 40 份按周次纯图 PPTX（第 2–15 周），经 MD5 精确去重（−79 页）与 dHash/MSE 动画帧合并（−35 帧）后保留 540 页，<strong>第 1–6 章命名与顺序严格对齐姜雅莉老师授课 PPT</strong>。</li>
     <li><strong>马工程《西方经济学（下册）（第 2 版）》</strong>：概念定义校对基准，并补齐老师 PPT 未覆盖的 <strong>第 7–8 章</strong>（失业/通胀/经济周期、经济增长与开放宏观）。</li>
-    <li><strong>《宏观经济学【蜂考突击课】》</strong>：66 页原生文本层复习资料，补充奥肯定律、菲利普斯曲线、索洛模型与开放宏观常见计算套路。</li>
-    <li><strong>《宏观经济学重点知识点超全整理》DOCX</strong>：提取核心概念辨析、计算模型与 4 张高清核验配图（已剔除含文字笔误的配图 <code>image19.jpeg</code>）。</li>
-    <li><strong>81 页《第一部分 复习总结》PDF</strong>：涵盖西北农林科技大学历年原题高频名词解释、知识点思维导图归纳、分章练习、2 套带参考答案模拟试卷（试卷一、二）以及 4 套本科期末真题（2016–17 A、2018–19 A、2020–21 A、2025–26 A）。原卷印误与缺漏已在各题旁明确勘误。</li>
+    <li><strong>《宏观经济学【蜂考突击课】》</strong>：66 页原生文本层复习资料，补充${renderInline('奥肯定律、菲利普斯曲线、索洛模型')}与开放宏观常见计算套路。</li>
+    <li><strong>《宏观经济学重点知识点超全整理》DOCX</strong>：提取核心概念辨析、计算模型与 4 张高清核验配图（已${renderInline('剔除')}含文字笔误的配图 <code>image19.jpeg</code>）。</li>
+    <li><strong>81 页《第一部分 复习总结》PDF</strong>：涵盖西北农林科技大学历年原题高频名词解释、知识点思维导图归纳、分章练习、2 套带${renderInline('参考答案')}模拟试卷（试卷一、二）以及 4 套本科期末真题（2016–17 A、2018–19 A、2020–21 A、2025–26 A）。原卷${renderInline('误印')}与缺漏已在各题旁明确勘误。</li>
   </ol>
-</div>
+</section>
 
-<table class="data-table">
-  <thead>
-    <tr>
-      <th style="width:28%">本讲义章节（PPT 顺序）</th>
-      <th style="width:16%">对应马工程课本</th>
-      <th style="width:30%">覆盖资料来源</th>
-      <th style="width:26%">控制台联动题量</th>
-    </tr>
-  </thead>
-  <tbody>
-    ${chRows}
-  </tbody>
-</table>
-
-<div class="cover-summary-card">
-  <div class="cover-toc-title">全书三卷结构与推荐复习顺序</div>
-  <div class="cover-toc-grid">
-    <div><strong>第一卷（第 1–8 章）</strong><br/>第 1–6 章紧跟课堂 PPT，第 7–8 章按真题考纲补齐；内文保持「章 → 节 → 核心考点 → 典型例题 → 名词解释」结构，嵌入 4 幅核验示意图。</div>
-    <div><strong>第二卷（专题 A–B）</strong><br/>高频必背公式总表、四大传导链条、五张对比三线表及 6 大题型 100 分参考作答模板。</div>
-    <div><strong>第三卷（复习总结与西农真题）</strong><br/>精编 44 条名词解释总表、分章高频精练、模拟卷一/二与 4 套西农真题全解及勘误表。</div>
-    <div><strong>离线批注与自测说明</strong><br/>右下角「✎ 批注」采用纯矢量 SVG 覆盖层，笔迹仅存本机浏览器；所有公式为本地预渲染 KaTeX，零外链依赖。</div>
+<section class="chapter-sec" id="intro-map">
+  <div class="sec-head"><span class="sec-num">00.2</span><h2>章节顺序、教材对应与控制台题量</h2></div>
+  <div class="table-wrap">
+    <table class="spec-table">
+      <thead>
+        <tr>
+          <th style="width:28%">本讲义章节（PPT 顺序）</th>
+          <th style="width:16%">对应马工程课本</th>
+          <th style="width:30%">覆盖资料来源</th>
+          <th style="width:26%">控制台联动题量</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${chRows}
+      </tbody>
+    </table>
   </div>
-</div>
+</section>
 
-<p style="margin-top:0.8em;color:#64748b;font-size:0.9em;">当前题库合计 <strong>${totalItems}</strong> 条学习条目：${recitationQuestions.length} 条速记、${homeworkQuestions.length} 道例题、${terminologyQuestions.length} 道名词解释、${fillInQuestions.length} 道填空、${singleChoiceQuestions.length} 道单选、${calculationQuestions.length} 道计算分析、${shortAnswerQuestions.length} 道简答、${essayQuestions.length} 道综合论述。</p>`;
+<section class="chapter-sec" id="intro-structure">
+  <div class="sec-head"><span class="sec-num">00.3</span><h2>全书三卷结构与使用说明</h2></div>
+  <div class="cover-summary-card">
+    <div class="cover-toc-title">全书三卷结构与推荐复习顺序</div>
+    <div class="cover-toc-grid">
+      <div><strong>第一卷（第 1–8 章）</strong><br/>第 1–6 章紧跟课堂 PPT，第 7–8 章按真题考纲补齐；每章均拆分为「正文精讲」与「本章例题与术语精讲」两部分，嵌入 4 幅核验示意图。</div>
+      <div><strong>第二卷（专题 A–B）</strong><br/>高频必背公式总表、四大传导链条、五张对比三线表及 6 大题型 100 分参考作答模板。</div>
+      <div><strong>第三卷（复习总结与西农真题）</strong><br/>精编 44 条名词解释总表、分章高频精练、模拟卷一/二与 4 套西农真题全解及勘误表。</div>
+      <div><strong>离线批注与自测说明</strong><br/>右下角「✎ 批注」采用纯矢量 SVG 覆盖层，笔迹仅存本机浏览器；所有公式为本地预渲染 KaTeX，零外链依赖。</div>
+    </div>
+  </div>
+  <aside class="intuition-note" data-label="题库统计">
+    当前题库合计 <strong>${totalItems}</strong> 条学习条目：${recitationQuestions.length} 条速记、${homeworkQuestions.length} 道例题、${terminologyQuestions.length} 道名词解释、${fillInQuestions.length} 道填空、${singleChoiceQuestions.length} 道单选、${calculationQuestions.length} 道计算分析、${shortAnswerQuestions.length} 道简答、${essayQuestions.length} 道综合论述。
+  </aside>
+</section>`;
 }
 
 function buildModelsSection(): string {
   const tableCards = [
-    { id: 'tbl-micro-macro', recId: 1, title: '表 1：微观经济学 vs 宏观经济学' },
-    { id: 'tbl-cpi-deflator', recId: 8, title: '表 2：CPI vs GDP 平减指数' },
-    { id: 'tbl-lm-regions', recId: 21, title: '表 3：LM 曲线三区域与政策有效性' },
-    { id: 'tbl-policy-mix', recId: 29, title: '表 4：财政政策与货币政策四种混合搭配' },
-    { id: 'tbl-mf-regime', recId: 40, title: '表 5：蒙代尔-弗莱明模型（固定 vs 浮动汇率）' },
+    { id: 'tbl-micro-macro', recId: 1, num: 'A.3', title: '表 1：微观经济学 vs 宏观经济学' },
+    { id: 'tbl-cpi-deflator', recId: 8, num: 'A.4', title: '表 2：CPI vs GDP 平减指数' },
+    { id: 'tbl-lm-regions', recId: 21, num: 'A.5', title: '表 3：LM 曲线三区域与政策有效性' },
+    { id: 'tbl-policy-mix', recId: 29, num: 'A.6', title: '表 4：财政政策与货币政策四种混合搭配' },
+    { id: 'tbl-mf-regime', recId: 40, num: 'A.7', title: '表 5：蒙代尔-弗莱明模型（固定 vs 浮动汇率）' },
   ]
     .map((item) => {
       const rec = recitationQuestions.find((r) => r.id === item.recId);
       const body = rec ? renderMarkdownBlock(rec.content) : '';
-      return `<section id="${item.id}" style="margin:1.2em 0 1.8em;"><h3>${escapeHtml(item.title)}</h3>${body}</section>`;
+      return `<section class="chapter-sec" id="${item.id}"><div class="sec-head"><span class="sec-num">${item.num}</span><h2>${escapeHtml(item.title)}</h2></div>${body}</section>`;
     })
     .join('\n');
 
   return `
-<div class="volume-banner">第二卷：核心模型、公式与题型专题</div>
-<h2 class="chapter new-page" id="models">专题 A：核心公式、传导链与对比三线表速查</h2>
+<header class="chapter-header" id="models">
+  <div class="chapter-kicker">第二卷 · 专题 A</div>
+  <h1 class="chapter-title">专题 A：核心公式、传导链与对比三线表速查</h1>
+  <p class="chapter-lead">集中汇总高频必背公式、四大宏观政策传导骨架与五张跨章对比三线表，考前快速串联 ${renderInline('IS-LM 模型')}、${renderInline('AD-AS 模型')} 与 ${renderInline('蒙代尔-弗莱明模型')}。</p>
+  <nav class="chapter-outline" aria-label="本节结构">
+    <a href="#model-chains">四大传导链</a>
+    <a href="#model-formulas">公式总表</a>
+    <a href="#tbl-micro-macro">表1 微观/宏观</a>
+    <a href="#tbl-cpi-deflator">表2 CPI/平减</a>
+    <a href="#tbl-lm-regions">表3 LM三区域</a>
+    <a href="#tbl-policy-mix">表4 政策搭配</a>
+    <a href="#tbl-mf-regime">表5 蒙代尔-弗莱明</a>
+  </nav>
+</header>
 
-<div class="story-box">
-  <div class="box-title">四大核心传导链条（考场大题得分骨架）</div>
-  <ol>
+${renderHlLegend()}
+
+<div class="part-marker"><span>核心速查 · 传导链与三线表</span></div>
+
+<section class="chapter-sec" id="model-chains">
+  <div class="sec-head"><span class="sec-num">A.1</span><h2>四大核心传导链条（考场大题得分骨架）</h2></div>
+  <ol class="clean-list">
     <li><strong>货币政策传导</strong>：${renderInline('\\(M \\uparrow \\Rightarrow r \\downarrow \\Rightarrow I \\uparrow \\Rightarrow Y \\uparrow\\)')}</li>
-    <li><strong>财政挤出效应</strong>：${renderInline('\\(G \\uparrow \\Rightarrow Y \\uparrow \\Rightarrow L_1 \\uparrow \\Rightarrow r \\uparrow \\Rightarrow I \\downarrow\\)')}</li>
-    <li><strong>AD 利率效应（凯恩斯效应）</strong>：${renderInline('\\(P \\uparrow \\Rightarrow M/P \\downarrow \\Rightarrow r \\uparrow \\Rightarrow I \\downarrow \\Rightarrow Y \\downarrow\\)')}</li>
-    <li><strong>浮动汇率货币扩张（蒙代尔-弗莱明）</strong>：${renderInline('\\(M \\uparrow \\Rightarrow r \\downarrow \\Rightarrow \\text{资本流出、本币贬值} \\Rightarrow NX \\uparrow \\Rightarrow Y \\uparrow\\)')}</li>
+    <li><strong>财政<span class="hl-bg-yellow">挤出效应</span></strong>：${renderInline('\\(G \\uparrow \\Rightarrow Y \\uparrow \\Rightarrow L_1 \\uparrow \\Rightarrow r \\uparrow \\Rightarrow I \\downarrow\\)')}</li>
+    <li><strong>AD <span class="hl-fg-blue">利率效应</span>（<span class="hl-fg-blue">凯恩斯效应</span>）</strong>：${renderInline('\\(P \\uparrow \\Rightarrow M/P \\downarrow \\Rightarrow r \\uparrow \\Rightarrow I \\downarrow \\Rightarrow Y \\downarrow\\)')}</li>
+    <li><strong><span class="hl-fg-green">浮动汇率</span>货币扩张（蒙代尔-弗莱明）</strong>：${renderInline('\\(M \\uparrow \\Rightarrow r \\downarrow \\Rightarrow \\text{资本流出、本币贬值} \\Rightarrow NX \\uparrow \\Rightarrow Y \\uparrow\\)')}</li>
   </ol>
-</div>
+</section>
 
-<section id="model-formulas" style="margin:1em 0 1.6em;">
-  <h3>高频必背公式总表</h3>
-  <table class="data-table">
-    <thead><tr><th style="width:28%">模块 / 概念</th><th style="width:44%">核心公式</th><th style="width:28%">易错提示</th></tr></thead>
-    <tbody>
-      <tr><td>支出法 GDP</td><td>${renderInline('\\(GDP = C + I + G + (X - M)\\)')}</td><td>新建住房计入 I，转移支付不计入 G</td></tr>
-      <tr><td>GDP 平减指数</td><td>${renderInline('\\(\\frac{\\text{名义GDP}}{\\text{实际GDP}} \\times 100\\)')}</td><td>基期平减指数恒为 100</td></tr>
-      <tr><td>三部门定量税乘数</td><td>${renderInline('\\(k_G = \\frac{1}{1-\\beta},\\; k_T = -\\frac{\\beta}{1-\\beta},\\; k_B = 1\\)')}</td><td>${renderInline('比例税分母改为 \\(1-\\beta(1-t)\\)')}</td></tr>
-      <tr><td>IS / LM 方程</td><td>${renderInline('\\(r = \\frac{\\alpha+e}{d}-\\frac{1-\\beta}{d}Y,\\; r = -\\frac{m}{h}+\\frac{k}{h}Y\\)')}</td><td>IS 越陡、LM 越平，财政越有效</td></tr>
-      <tr><td>IS-LM 政策乘数</td><td>${renderInline('\\(k_G\' = \\frac{h\\alpha}{h+kd\\alpha},\\; k_m\' = \\frac{d\\alpha}{h+kd\\alpha}\\)')}</td><td>${renderInline('此处 \\(\\alpha=\\frac{1}{1-b(1-t)}\\)，区别于货币创造乘数')}</td></tr>
-      <tr><td>托宾 q 与债券价格</td><td>${renderInline('\\(q = \\frac{\\text{股票市场价值}}{\\text{资本重置成本}},\\; P_B = \\frac{\\text{年收益}}{r}\\)')}</td><td>${renderInline('\\(q>1\\) 新建投资；利率与债价反向变动')}</td></tr>
-      <tr><td>完整货币乘数</td><td>${renderInline('\\(k_m = \\frac{1+r_c}{r_d+r_e+r_c},\\; M = k_m H\\)')}</td><td>分母别漏现金漏损率与超额准备金</td></tr>
-      <tr><td>奥肯定律</td><td>${renderInline('\\(\\frac{Y-Y^*}{Y^*} = -\\alpha(u-u^*)\\)')}</td><td>失业率高 1%，产出低约 2%</td></tr>
-      <tr><td>附加预期菲利普斯</td><td>${renderInline('\\(\\pi = \\pi^e - \\varepsilon(u-u^*)\\)')}</td><td>长期垂直于自然失业率</td></tr>
-      <tr><td>索洛稳态与黄金律</td><td>${renderInline('\\(sf(k^*)=(n+\\delta)k^*,\\; MPK=n+\\delta\\)')}</td><td>提高 s 仅提水平，不改长期增速</td></tr>
-    </tbody>
-  </table>
+<section class="chapter-sec" id="model-formulas">
+  <div class="sec-head"><span class="sec-num">A.2</span><h2>高频必背公式总表</h2></div>
+  <div class="table-wrap">
+    <table class="spec-table">
+      <thead><tr><th style="width:28%">模块 / 概念</th><th style="width:44%">核心公式</th><th style="width:28%">易错提示</th></tr></thead>
+      <tbody>
+        <tr><td>支出法 GDP</td><td>${renderInline('\\(GDP = C + I + G + (X - M)\\)')}</td><td>${renderInline('新建住房计入 I，政府转移支付不计入 G')}</td></tr>
+        <tr><td>GDP 平减指数</td><td>${renderInline('\\(\\frac{\\text{名义GDP}}{\\text{实际GDP}} \\times 100\\)')}</td><td>基期平减指数恒为 100</td></tr>
+        <tr><td>三部门定量税乘数</td><td>${renderInline('\\(k_G = \\frac{1}{1-\\beta},\\; k_T = -\\frac{\\beta}{1-\\beta},\\; k_B = 1\\)')}</td><td>${renderInline('比例税分母改为 \\(1-\\beta(1-t)\\)')}</td></tr>
+        <tr><td>IS / LM 方程</td><td>${renderInline('\\(r = \\frac{\\alpha+e}{d}-\\frac{1-\\beta}{d}Y,\\; r = -\\frac{m}{h}+\\frac{k}{h}Y\\)')}</td><td>${renderInline('IS 越陡、LM 越平，财政越有效')}</td></tr>
+        <tr><td>IS-LM 政策乘数</td><td>${renderInline('\\(k_G\' = \\frac{h\\alpha}{h+kd\\alpha},\\; k_m\' = \\frac{d\\alpha}{h+kd\\alpha}\\)')}</td><td>${renderInline('此处 \\(\\alpha=\\frac{1}{1-b(1-t)}\\)，区别于货币创造乘数')}</td></tr>
+        <tr><td>托宾 q 与债券价格</td><td>${renderInline('\\(q = \\frac{\\text{股票市场价值}}{\\text{资本重置成本}},\\; P_B = \\frac{\\text{年收益}}{r}\\)')}</td><td>${renderInline('\\(q>1\\) 新建投资；利率与债价反向变动')}</td></tr>
+        <tr><td>完整货币乘数</td><td>${renderInline('\\(k_m = \\frac{1+r_c}{r_d+r_e+r_c},\\; M = k_m H\\)')}</td><td>${renderInline('分母别漏现金漏损率与超额准备金')}</td></tr>
+        <tr><td>奥肯定律</td><td>${renderInline('\\(\\frac{Y-Y^*}{Y^*} = -\\alpha(u-u^*)\\)')}</td><td>失业率高 1%，产出低约 2%</td></tr>
+        <tr><td>附加预期菲利普斯</td><td>${renderInline('\\(\\pi = \\pi^e - \\varepsilon(u-u^*)\\)')}</td><td>${renderInline('长期垂直于自然失业率')}</td></tr>
+        <tr><td>索洛稳态与黄金律</td><td>${renderInline('\\(sf(k^*)=(n+\\delta)k^*,\\; MPK=n+\\delta\\)')}</td><td>${renderInline('提高 s 仅提水平，不改变长期增速')}</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 ${tableCards}`;
@@ -381,32 +646,53 @@ function buildTypesSection(): string {
   const calcDemos = calculationQuestions
     .slice(0, 3)
     .map(
-      (c) =>
-        `<div class="example-box">
-          <div class="box-title">计算 ${c.id}：${escapeHtml(c.title || '')}（${c.totalPoints} 分 · ${escapeHtml(c.sourceLabel || '')}）</div>
-          <p>${renderInline(c.question)}</p>
-          ${renderMarkdownBlock(c.sampleAnswer)}
-        </div>`
+      (c, i) =>
+        `<article class="example-item">
+          <div class="ex-header">
+            <span class="ex-badge">示范 ${i + 1} · ${c.totalPoints} 分</span>
+            <h3>${escapeHtml(c.title || `计算 ${c.id}`)}</h3>
+          </div>
+          <p class="ex-stem">${renderInline(c.question)}</p>
+          <aside class="intuition-note" data-label="来源">${escapeHtml(c.sourceLabel || '')}</aside>
+          <div class="ex-solution">${renderMarkdownBlock(c.sampleAnswer)}</div>
+        </article>`
     )
     .join('\n');
 
   return `
-<h2 class="chapter new-page" id="types">专题 B：6 大题型解题模板与避坑指南（100 分参考配置）</h2>
+<header class="chapter-header" id="types">
+  <div class="chapter-kicker">第二卷 · 专题 B</div>
+  <h1 class="chapter-title">专题 B：6 大题型解题模板与避坑指南</h1>
+  <p class="chapter-lead">对齐西农本科《宏观经济学》期末 100 分参考配比，明确每类题型的规范作答骨架与常见失分点。</p>
+  <nav class="chapter-outline" aria-label="本节结构">
+    <a href="#types-blueprint">100 分题型配比</a>
+    <a href="#types-demos">高频计算分步示范</a>
+  </nav>
+</header>
 
-<table class="data-table">
-  <thead><tr><th>题型</th><th>参考分值</th><th>得分要点与作答模板</th></tr></thead>
-  <tbody>
-    <tr id="type-term"><td><strong>一、名词解释</strong></td><td>5 × 3 = 15 分</td><td>按「<strong>定义 + 核心原则/公式 + 关键特征</strong>」三句话作答，写出英文缩写或公式（如 MPC、IS、MEC）。</td></tr>
-    <tr id="type-fill"><td><strong>二、填空题</strong></td><td>10 × 1 = 10 分</td><td>紧扣核心概念关键词（如国土原则、周期性失业、平衡预算乘数 1、流动陷阱、自然失业率）。</td></tr>
-    <tr id="type-choice"><td><strong>三、单项选择题</strong></td><td>10 × 1 = 10 分</td><td>重点辨析「计入/不计入 GDP」「IS vs LM 移动方向」「CPI vs 平减指数」「固定 vs 浮动汇率政策效果」。</td></tr>
-    <tr id="type-calc"><td><strong>四、计算分析题</strong></td><td>2 × 10 = 20 分</td><td>按「<strong>写出原始公式 → 代入已知条件 → 中间方程化简 → 标注单位与结论</strong>」四步拿满步骤分。</td></tr>
-    <tr id="type-short"><td><strong>五、简答题</strong></td><td>6+6+6+7 = 25 分</td><td>采用「1. 2. 3.」分点编号，先亮结论再补机理，对比类题目建议列表格或对称句式。</td></tr>
-    <tr id="type-essay"><td><strong>六、综合论述题</strong></td><td>1 × 20 = 20 分</td><td>严格按四维结构作答：<strong>理论框架（4分）→ 传导机制（8分）→ 情景/现实应用（6分）→ 政策结论（2分）</strong>。</td></tr>
-  </tbody>
-</table>
+${renderHlLegend()}
 
-<section style="margin-top:1.2em;">
-  <h3>高频计算题分步示范（精选 3 题）</h3>
+<div class="part-marker"><span>第一部分 · 题型配比与得分模板</span></div>
+
+<section class="chapter-sec" id="types-blueprint">
+  <div class="sec-head"><span class="sec-num">B.1</span><h2>6 大题型分值结构与作答模板</h2></div>
+  <div class="table-wrap">
+    <table class="spec-table">
+      <thead><tr><th style="width:20%">题型</th><th style="width:18%">参考分值</th><th>得分要点与作答模板</th></tr></thead>
+      <tbody>
+        <tr id="type-term"><td><strong>一、名词解释</strong></td><td>5 × 3 = 15 分</td><td>按「<strong>定义 + 核心原则/公式 + 关键特征</strong>」三句话作答，写出英文缩写或公式（如 MPC、IS、MEC）。</td></tr>
+        <tr id="type-fill"><td><strong>二、填空题</strong></td><td>10 × 1 = 10 分</td><td>${renderInline('紧扣核心概念关键词（如国土原则、周期性失业、平衡预算乘数 1、流动性陷阱、自然失业率）。')}</td></tr>
+        <tr id="type-choice"><td><strong>三、单项选择题</strong></td><td>10 × 1 = 10 分</td><td>${renderInline('重点辨析「计入/不计入 GDP」「IS vs LM 移动方向」「CPI vs GDP 平减指数」「固定汇率 vs 浮动汇率政策效果」。')}</td></tr>
+        <tr id="type-calc"><td><strong>四、计算分析题</strong></td><td>2 × 10 = 20 分</td><td>按「<strong>写出原始公式 → 代入已知条件 → 中间方程化简 → 标注单位与结论</strong>」四步拿满步骤分。</td></tr>
+        <tr id="type-short"><td><strong>五、简答题</strong></td><td>6+6+6+7 = 25 分</td><td>采用「1. 2. 3.」分点编号，先亮结论再补机理，对比类题目建议列表格或对称句式。</td></tr>
+        <tr id="type-essay"><td><strong>六、综合论述题</strong></td><td>1 × 20 = 20 分</td><td>严格按四维结构作答：<strong>理论框架（4分）→ 传导机制（8分）→ 情景/现实应用（6分）→ 政策结论（2分）</strong>。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="examples-section" id="types-demos">
+  <div class="part-marker examples-marker"><span>第二部分 · 高频计算题分步示范（精选 3 题）</span></div>
   ${calcDemos}
 </section>`;
 }
@@ -419,20 +705,22 @@ function buildReviewSummarySection(): string {
       const rows = list
         .map(
           (t) => `<tr>
-            <td><strong>${renderInline(t.term)}</strong><br/>${sourceBadgeHtml(t.sourceCategory)}</td>
+            <td><strong>${renderInline(t.term, false)}</strong><br/>${sourceBadgeHtml(t.sourceCategory)}</td>
             <td>${renderInline(t.definition)}${
               t.functionOrFeature
-                ? `<div style="margin-top:3px;font-size:0.9em;color:#64748b;">要点：${renderInline(t.functionOrFeature)}</div>`
+                ? `<div class="rec-source-lead" style="margin-top:4px !important;">要点：${renderInline(t.functionOrFeature)}</div>`
                 : ''
             }</td>
           </tr>`
         )
         .join('\n');
-      return `<h3 class="sec">${escapeHtml(ch.title)}（${list.length} 条）</h3>
-      <table class="data-table">
-        <thead><tr><th style="width:28%">术语与来源</th><th>规范定义与得分要点</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>`;
+      return `<h3 class="sec-inline-h" style="margin:24px 0 8px;color:var(--hb-accent);">${escapeHtml(ch.title)}（${list.length} 条）</h3>
+      <div class="table-wrap">
+        <table class="spec-table">
+          <thead><tr><th style="width:28%">术语与来源</th><th>规范定义与得分要点</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
     })
     .join('\n');
 
@@ -440,72 +728,93 @@ function buildReviewSummarySection(): string {
     .filter((r) => r.id >= 41)
     .map((r) => {
       const cleanTitle = r.title.replace(/\s*[（(][^()（）]*(?:p\d|马工程|蜂考|讲义|PDF)[^()（）]*[）)]\s*$/, '').trim();
-      return `<section id="rs-rec-${r.id}" style="margin:1.05em 0 1.4em;padding-bottom:0.8em;border-bottom:1px dashed rgba(148,163,184,0.35);">
-        <h4 style="margin:0 0 0.35em;color:#1e3a8a;">${r.id}. ${escapeHtml(cleanTitle)}</h4>
+      return `<div class="rec-topic" id="rs-rec-${r.id}">
+        <h4 class="rec-topic-title">${r.id}. ${escapeHtml(cleanTitle)}</h4>
         ${renderMarkdownBlock(r.content)}
-      </section>`;
+      </div>`;
     })
     .join('\n');
 
   return `
-<div class="volume-banner">第三卷：复习总结、高频精练与西农本科真题精讲</div>
-<h2 class="chapter new-page" id="review-summary">第一部分：复习总结（44 条全量名词解释、核心归纳与原资料勘误）</h2>
+<header class="chapter-header" id="review-summary">
+  <div class="chapter-kicker">第三卷 · 第一部分</div>
+  <h1 class="chapter-title">复习总结：44 条名词解释总表、核心归纳与原资料勘误</h1>
+  <p class="chapter-lead">依据 81 页《第一部分 复习总结》PDF、《重点知识点超全整理》DOCX 与课堂课件去重整合，已清除原始扫描件中的水印、广告与二维码提示，并对错字和原答案数学错误逐条勘误。</p>
+  <nav class="chapter-outline" aria-label="本节结构">
+    <a href="#rs-terms">44 条名词解释</a>
+    <a href="#rs-qa">核心概念脉络</a>
+    <a href="#rs-extra">补充速记 #41–#${recitationQuestions.length}</a>
+    <a href="#rs-errata">原资料勘误清单</a>
+  </nav>
+</header>
 
-<div class="story-box">
-  <div class="box-title">讲义打磨说明</div>
-  <p>本节依据 81 页《第一部分 复习总结》PDF（第 1–18 页）、《重点知识点超全整理》DOCX 与课堂课件去重整合而成，已清除原始扫描件中的水印、招生广告与二维码提示，并对扫描错字和原答案数学错误做了逐条核对与勘误。</p>
-</div>
+${renderHlLegend()}
 
-<section id="rs-terms">
-  <h3 class="sec">一、全书名词解释总表（${terminologyQuestions.length} 条，标红为西农历年原题）</h3>
+<div class="part-marker"><span>第三卷 · 复习总结与勘误核对</span></div>
+
+<section class="chapter-sec" id="rs-terms">
+  <div class="sec-head"><span class="sec-num">总.1</span><h2>全书名词解释总表（${terminologyQuestions.length} 条，标红为西农历年原题）</h2></div>
   ${termByChapter}
 </section>
 
-<section id="rs-qa" style="margin-top:1.5em;">
-  <h3 class="sec">二、核心概念脉络与高频问答精编（P05–P18 梳理）</h3>
+<section class="chapter-sec" id="rs-qa">
+  <div class="sec-head"><span class="sec-num">总.2</span><h2>核心概念脉络与高频问答精编（P05–P18 梳理）</h2></div>
 
-  <div class="math-box">
-    <div class="box-title">1. 国民收入五大核算指标换算链（马工程第 9 章）</div>
-    ${renderDisplayMath('\\text{GDP} - \\text{折旧} = \\text{NDP} \\;\\xrightarrow{-\\text{间接税}-\\text{企业转移支付}+\\text{政府补助}}\\; \\text{NI} \\;\\xrightarrow{-\\text{未分配利润}-\\text{公司所得税}-\\text{社保}+\\text{转移支付}+\\text{利息}}\\; \\text{PI} \\;\\xrightarrow{-\\text{个人所得税}-\\text{非税支出}}\\; \\text{DPI}')}
-    <ul>
-      <li><strong>易错点</strong>：${renderInline('\\(\\text{GNP} = \\text{GDP} + \\text{NFP}\\)')}（本国要素在国外收入减外国要素在本国收入）；股票债券买卖、二手房转让、政府转移支付均<strong>不计入</strong>当年 GDP。</li>
-    </ul>
-  </div>
+  <details class="derivation" open>
+    <summary><span>1. 国民收入五大核算指标换算链（马工程第 9 章）</span></summary>
+    <div class="derivation-body">
+      ${renderDisplayMath('\\text{GDP} - \\text{折旧} = \\text{NDP} \\;\\xrightarrow{-\\text{间接税}-\\text{企业转移支付}+\\text{政府补助}}\\; \\text{NI} \\;\\xrightarrow{-\\text{未分配利润}-\\text{公司所得税}-\\text{社保}+\\text{转移支付}+\\text{利息}}\\; \\text{PI} \\;\\xrightarrow{-\\text{个人所得税}-\\text{非税支出}}\\; \\text{DPI}')}
+      <ul class="clean-list">
+        <li>${renderInline('易错点：\\(\\text{GNP} = \\text{GDP} + \\text{NFP}\\)（本国要素在国外收入减外国要素在本国收入）；股票债券买卖、二手房转让、政府转移支付均不计入当年 GDP。')}</li>
+      </ul>
+    </div>
+  </details>
 
-  <div class="proof-box">
-    <div class="box-title">2. 简单收入决定、节俭悖论与托宾 q（马工程第 10–11 章）</div>
-    <ul>
-      <li><strong>三部门/四部门代数符号口诀</strong>：税收 ${renderInline('\\(T\\)')} 与转移支付 ${renderInline('\\(Tr\\)')} 放入可支配收入 ${renderInline('\\(Y_d = Y - T + Tr\\)')} 括号内，再乘边际消费倾向 ${renderInline('\\(b\\)')}；而 ${renderInline('\\(G\\)')} 与净出口 ${renderInline('\\(NX = X - M\\)')} 直接加到总支出项中。</li>
-      <li><strong>节俭悖论</strong>：短期总需求不足时，全社会同时增加储蓄会减少消费支出，通过乘数导致均衡国民收入下降，最终总储蓄反而可能不变甚至减少。</li>
-      <li><strong>托宾 q 理论</strong>：${renderInline('\\(q = \\frac{\\text{企业股票市场价值}}{\\text{资本重置成本}}\\)')}；当 ${renderInline('\\(q > 1\\)')} 时，企业增加新投资有利可图。</li>
-      <li><strong>IS-LM 政策斜率规律</strong>：IS 越陡、LM 越平，挤出效应越小，财政政策越有效；IS 越平、LM 越陡，货币政策越有效。</li>
-    </ul>
-  </div>
+  <details class="derivation" open>
+    <summary><span>2. 简单收入决定、节俭悖论与托宾 q（马工程第 10–11 章）</span></summary>
+    <div class="derivation-body">
+      <ul class="clean-list">
+        <li>${renderInline('三部门/四部门代数符号口诀：税收 \\(T\\) 与转移支付 \\(Tr\\) 放入可支配收入 \\(Y_d = Y - T + Tr\\) 括号内，再乘边际消费倾向 \\(b\\)；而 \\(G\\) 与净出口 \\(NX = X - M\\) 直接加到总支出项中。')}</li>
+        <li>${renderInline('节俭悖论：短期总需求不足时，全社会同时增加储蓄会减少消费支出，通过乘数效应导致均衡国民收入下降，最终总储蓄反而可能不变甚至减少。')}</li>
+        <li>${renderInline('托宾 q 理论：\\(q = \\frac{\\text{企业股票市场价值}}{\\text{资本重置成本}}\\)；当 \\(q > 1\\) 时，企业增加新投资有利可图。')}</li>
+        <li>${renderInline('IS-LM 政策斜率规律：IS 越陡、LM 越平，挤出效应越小，财政越有效；IS 越平、LM 越陡，货币越有效。')}</li>
+      </ul>
+    </div>
+  </details>
 
-  <div class="story-box">
-    <div class="box-title">3. AD 三大效应、通货紧缩与经济周期三学派（马工程第 12–13 章）</div>
-    <ul>
-      <li><strong>AD 向右下方倾斜三大效应</strong>：财富效应（实际余额效应）、利率效应（凯恩斯效应）、国际贸易效应（汇率效应）。</li>
-      <li><strong>经济周期按长度分类</strong>：基钦周期（短周期，约 3–4 年，存货变动驱动）；朱格拉周期（中周期，约 9–10 年，设备投资驱动）；康德拉季耶夫周期（长周期，约 50–60 年，重大技术创新驱动；<em>注：原复习 PDF 第 17 页误写“全过程 140 年包括两个半长周期”，实指完整波动跨度或含多次长波，应记住单个长波约 50–60 年</em>）。</li>
-      <li><strong>三大周期解释视角</strong>：乘数-加速数模型（内生投资波动）、政治/货币周期理论（政策与货币冲击）、实际经济周期理论（RBC，外生技术进步冲击）。</li>
-    </ul>
-  </div>
+  <details class="derivation" open>
+    <summary><span>3. AD 三大效应、通货紧缩与经济周期三学派（马工程第 12–13 章）</span></summary>
+    <div class="derivation-body">
+      <ul class="clean-list">
+        <li>${renderInline('AD 向右下方倾斜三大效应：财富效应（实际余额效应）、利率效应（凯恩斯效应）、国际贸易效应（汇率效应）。')}</li>
+        <li>${renderInline('经济周期按长度分类：基钦周期（短周期，约 3–4 年，存货变动驱动）；朱格拉周期（中周期，约 9–10 年，设备投资驱动）；康德拉季耶夫周期（长周期，约 50–60 年，重大技术创新驱动；注：原复习 PDF 第 17 页误写“全过程 140 年包括两个半长周期”，应记住单个长波约 50–60 年）。')}</li>
+        <li>${renderInline('三大周期解释视角：乘数-加速数模型（内生投资波动）、政治/货币周期理论（政策与货币冲击）、实际经济周期理论（RBC，外生技术进步冲击）。')}</li>
+      </ul>
+    </div>
+  </details>
+</section>
 
-  <h3 class="sec">三、新增高频补充速记卡片（#41–#${recitationQuestions.length}）</h3>
+<section class="chapter-sec" id="rs-extra">
+  <div class="sec-head"><span class="sec-num">总.3</span><h2>新增高频补充速记卡片（#41–#${recitationQuestions.length}）</h2></div>
   ${extraRecs}
+</section>
 
-  <div class="pitfall-box">
-    <div class="box-title">四、原资料勘误清单一览（复习避坑必看）</div>
-    <table class="data-table">
+<section class="chapter-sec" id="rs-errata">
+  <div class="sec-head"><span class="sec-num">总.4</span><h2>原资料勘误清单一览（复习避坑必看）</h2></div>
+  <aside class="errata-note" data-label="勘误说明">
+    以下错误均已通过代数重算与教材核对验证，对应题卡与真题解析内均已同步修正。
+  </aside>
+  <div class="table-wrap">
+    <table class="spec-table">
       <thead><tr><th style="width:24%">原始位置</th><th style="width:36%">原文印误 / 疏漏</th><th style="width:40%">核对后正确结论</th></tr></thead>
       <tbody>
-        <tr><td>模拟卷二 计算题 2（P60）</td><td>净出口漏减 ${renderInline('\\(-0.04Y\\)')}，误得 ${renderInline('\\(Y=2000-5000r,\\; Y^*=1500,\\; r^*=10\\%\\)')}</td><td>正确 IS：${renderInline('\\(0.44Y=800-2000r\\)')}；均衡解：${renderInline('\\(Y^*\\approx 1436.17,\\; r^*\\approx 8.40\\%\\)')}</td></tr>
-        <tr><td>2020–21 A 卷 名解 1（P75）</td><td>误印为「移动稳定器」</td><td>应为财政制度「自动稳定器」</td></tr>
-        <tr><td>2020–21 A 卷 计算 2（P78）</td><td>扫描识别易把 ${renderInline('\\(P=2, M=90\\)')} 误读为 ${renderInline('\\(D=2, M=9D\\)')}</td><td>按原题 ${renderInline('\\(P=2, M=90\\)')} 求解，见真题卷精解</td></tr>
-        <tr><td>2016–17 A 卷 计算 1/2（P70）</td><td>#1 题干漏印利率 ${renderInline('\\(r\\)')}，#2(3) 漏印 AS 方程</td><td>已如实标注缺参，给出含参通解</td></tr>
-        <tr><td>超全整理 DOCX（P287）</td><td>写 MPC 与乘数呈「反比关系」</td><td>应为正相关：${renderInline('\\(k=\\frac{1}{1-\\text{MPC}}\\)')}，MPC 越大乘数越大</td></tr>
-        <tr><td>超全整理 DOCX（image19）</td><td>配图标注「LM 曲线向外移动」</td><td>已剔除该配图，货币紧缩应为 LM 向左上方移动</td></tr>
-        <tr><td>复习 PDF（P35–37）</td><td>AD 斜率 ${renderInline('\\(|dP/dY|\\)')} 方向文字写反</td><td>已在速记 #45 修正</td></tr>
+        <tr><td>模拟卷二 计算题 2（P60）</td><td>${renderInline('净出口漏减 \\(-0.04Y\\)，误得 \\(Y=2000-5000r,\\; Y^*=1500,\\; r^*=10\\%\\)')}</td><td>${renderInline('正确 IS：\\(0.44Y=800-2000r\\)；均衡解：\\(Y^*\\approx 1436.17,\\; r^*\\approx 8.40\\%\\)')}</td></tr>
+        <tr><td>2020–21 A 卷 名解 1（P75）</td><td>${renderInline('误印为「移动稳定器」')}</td><td>${renderInline('应为财政制度「自动稳定器」')}</td></tr>
+        <tr><td>2020–21 A 卷 计算 2（P78）</td><td>${renderInline('扫描识别易把 \\(P=2, M=90\\) 误读为 \\(D=2, M=9D\\)')}</td><td>${renderInline('按原题 \\(P=2, M=90\\) 求解，见真题卷精解')}</td></tr>
+        <tr><td>2016–17 A 卷 计算 1/2（P70）</td><td>${renderInline('#1 题干漏印利率 \\(r\\)，#2(3) 漏印 AS 方程')}</td><td>${renderInline('已如实标注缺参，给出含参通解')}</td></tr>
+        <tr><td>超全整理 DOCX（P287）</td><td>${renderInline('写 MPC 与乘数呈「反比关系」')}</td><td>${renderInline('应为正相关：\\(k=\\frac{1}{1-\\text{MPC}}\\)，MPC 越大乘数越大')}</td></tr>
+        <tr><td>超全整理 DOCX（image19）</td><td>${renderInline('配图标注「LM 曲线向外移动」')}</td><td>${renderInline('已剔除该配图，货币紧缩应为 LM 向左上方移动')}</td></tr>
+        <tr><td>复习 PDF（P35–37）</td><td>${renderInline('AD 斜率 \\(|dP/dY|\\) 方向文字写反')}</td><td>已在速记 #45 修正</td></tr>
       </tbody>
     </table>
   </div>
@@ -519,7 +828,7 @@ function buildReviewDrillsSection(): string {
       if (items.length === 0) return '';
       const cards = items
         .map(
-          (sc) => `<div style="margin:0.75em 0;padding:0.7em 0.95em;border:1px solid var(--hb-border-soft);border-radius:8px;page-break-inside:avoid;">
+          (sc) => `<div class="drill-card">
             <p class="exam-q"><strong>单选 ${sc.id}.</strong> ${sourceBadgeHtml(sc.sourceCategory)} ${renderInline(sc.stem)}</p>
             <div class="mcq-options-lines">
               <span class="mcq-opt-line">A. ${renderInline(sc.options.A)}</span>
@@ -531,7 +840,7 @@ function buildReviewDrillsSection(): string {
           </div>`
         )
         .join('\n');
-      return `<h4 style="color:#1e3a8a;margin:1.1em 0 0.45em;">${escapeHtml(ch.title)}（${items.length} 题）</h4>${cards}`;
+      return `<h3 class="sec-inline-h" style="margin:24px 0 8px;color:var(--hb-accent);">${escapeHtml(ch.title)}（${items.length} 题）</h3>${cards}`;
     })
     .join('\n');
 
@@ -540,8 +849,8 @@ function buildReviewDrillsSection(): string {
       (f) => `<tr>
         <td style="width:8%"><strong>${f.id}</strong></td>
         <td style="width:58%">${sourceBadgeHtml(f.sourceCategory)} ${renderInline(f.stem)}</td>
-        <td style="width:34%"><strong>${f.answers.map((a) => renderInline(a)).join('；')}</strong>${
-          f.explanation ? `<div style="font-size:0.88em;color:#64748b;margin-top:2px;">${renderInline(f.explanation)}</div>` : ''
+        <td style="width:34%"><span class="hl-bg-purple">${f.answers.map((a) => renderInline(a, false)).join('；')}</span>${
+          f.explanation ? `<div class="rec-source-lead" style="margin-top:4px !important;">${renderInline(f.explanation)}</div>` : ''
         }</td>
       </tr>`
     )
@@ -549,7 +858,7 @@ function buildReviewDrillsSection(): string {
 
   const shortCards = shortAnswerQuestions
     .map(
-      (sa) => `<div style="margin:0.8em 0;padding:0.75em 0.95em;border:1px solid var(--hb-border-soft);border-radius:8px;page-break-inside:avoid;">
+      (sa) => `<div class="drill-card">
         <p class="exam-q"><strong>简答 ${sa.id}${sa.title ? '：' + escapeHtml(sa.title) : ''}</strong> ${sourceBadgeHtml(sa.sourceCategory)}（${sa.totalPoints} 分）</p>
         <p>${renderInline(sa.question)}</p>
         <div class="ans-block">${renderMarkdownBlock(sa.sampleAnswer)}</div>
@@ -560,189 +869,208 @@ function buildReviewDrillsSection(): string {
   const calcCards = calculationQuestions
     .filter((c) => c.id >= 11)
     .map(
-      (c) => `<div class="example-box">
-        <div class="box-title">新增精选计算 ${c.id}：${escapeHtml(c.title || '')}（${c.totalPoints} 分 · ${escapeHtml(c.sourceLabel || '')}）</div>
-        <p>${renderInline(c.question)}</p>
-        ${renderMarkdownBlock(c.sampleAnswer)}
-      </div>`
+      (c) => `<article class="example-item">
+        <div class="ex-header">
+          <span class="ex-badge">新增计算 ${c.id} · ${c.totalPoints} 分</span>
+          <h3>${escapeHtml(c.title || '')}</h3>
+        </div>
+        <p class="ex-stem">${renderInline(c.question)}</p>
+        <aside class="intuition-note" data-label="来源">${escapeHtml(c.sourceLabel || '')}</aside>
+        <div class="ex-solution">${renderMarkdownBlock(c.sampleAnswer)}</div>
+      </article>`
     )
     .join('\n');
 
   return `
-<h2 class="chapter new-page" id="review-drills">第二部分：分章高频单选、填空、简答与新增计算精练</h2>
+<header class="chapter-header" id="review-drills">
+  <div class="chapter-kicker">第三卷 · 第二部分</div>
+  <h1 class="chapter-title">分章高频单选、填空、简答与新增计算精练</h1>
+  <p class="chapter-lead">汇总控制台全量 ${singleChoiceQuestions.length} 道单选、${fillInQuestions.length} 道填空、${shortAnswerQuestions.length} 道简答及新增计算 #11–#${calculationQuestions.length}。推荐先在「专项练习 → 整卷 + 考场」闭卷自测，再来本页对照复盘。</p>
+  <nav class="chapter-outline" aria-label="本节结构">
+    <a href="#drill-choice">单项选择 (${singleChoiceQuestions.length})</a>
+    <a href="#drill-fill">高频填空 (${fillInQuestions.length})</a>
+    <a href="#drill-short">核心简答 (${shortAnswerQuestions.length})</a>
+    <a href="#drill-calc">新增计算</a>
+  </nav>
+</header>
 
-<div class="story-box">
-  <div class="box-title">使用建议</div>
-  <p>本节汇总控制台全量 ${singleChoiceQuestions.length} 道单选、${fillInQuestions.length} 道填空、${shortAnswerQuestions.length} 道简答及新增计算 #11–#${calculationQuestions.length}。推荐先在网页控制台「专项练习 → 整卷 + 考场」闭卷自测，再来本页对照解析与标红勘误复盘。</p>
-</div>
+${renderHlLegend()}
 
-<section id="drill-choice">
-  <h3 class="sec">一、分章单项选择题精练（共 ${singleChoiceQuestions.length} 题）</h3>
+<div class="part-marker"><span>第一部分 · 客观与简答精练</span></div>
+
+<section class="chapter-sec" id="drill-choice">
+  <div class="sec-head"><span class="sec-num">练.1</span><h2>分章单项选择题精练（共 ${singleChoiceQuestions.length} 题）</h2></div>
   ${choiceBlocks}
 </section>
 
-<section id="drill-fill" style="margin-top:1.4em;">
-  <h3 class="sec">二、高频填空题速刷表（共 ${fillInQuestions.length} 题）</h3>
-  <table class="data-table">
-    <thead><tr><th>题号</th><th>题干</th><th>参考答案与简析</th></tr></thead>
-    <tbody>${fillRows}</tbody>
-  </table>
+<section class="chapter-sec" id="drill-fill">
+  <div class="sec-head"><span class="sec-num">练.2</span><h2>高频填空题速刷表（共 ${fillInQuestions.length} 题）</h2></div>
+  <div class="table-wrap">
+    <table class="spec-table">
+      <thead><tr><th>题号</th><th>题干</th><th>参考答案与简析</th></tr></thead>
+      <tbody>${fillRows}</tbody>
+    </table>
+  </div>
 </section>
 
-<section id="drill-short" style="margin-top:1.4em;">
-  <h3 class="sec">三、核心简答题精编（共 ${shortAnswerQuestions.length} 题）</h3>
+<section class="chapter-sec" id="drill-short">
+  <div class="sec-head"><span class="sec-num">练.3</span><h2>核心简答题精编（共 ${shortAnswerQuestions.length} 题）</h2></div>
   ${shortCards}
 </section>
 
-<section id="drill-calc" style="margin-top:1.4em;">
-  <h3 class="sec">四、复习讲义与真题新增计算精解（#11–#${calculationQuestions.length}）</h3>
+<section class="examples-section" id="drill-calc">
+  <div class="part-marker examples-marker"><span>第二部分 · 复习讲义与真题新增计算精解（#11–#${calculationQuestions.length}）</span></div>
   ${calcCards}
 </section>`;
 }
 
 function buildPastPapersSection(): string {
   return `
-<h2 class="chapter new-page" id="past-papers">第三部分：期末模拟卷一/二与西农本科真题全解</h2>
+<header class="chapter-header" id="past-papers">
+  <div class="chapter-kicker">第三卷 · 第三部分</div>
+  <h1 class="chapter-title">期末模拟卷一/二与西农本科真题全解</h1>
+  <p class="chapter-lead">完整收录 2 套带答案模拟试卷及 4 套西北农林科技大学本科期末真题（2016–17 A、2018–19 A、2020–21 A、2025–26 A），原卷漏印与${renderInline('原资料勘误')}均如实标红提示。</p>
+  <nav class="chapter-outline" aria-label="卷面导航">
+    <a href="#paper-sim1">模拟卷一</a>
+    <a href="#paper-sim2">模拟卷二（重点勘误）</a>
+    <a href="#paper-2016">2016–17 A卷</a>
+    <a href="#paper-2018">2018–19 A卷</a>
+    <a href="#paper-2020">2020–21 A卷</a>
+    <a href="#paper-2025">2025–26 A卷</a>
+  </nav>
+</header>
 
-<div class="story-box">
-  <div class="box-title">卷面导航（点击快速跳转）</div>
-  <p>
-    <a href="#paper-sim1" style="margin-right:12px;">模拟卷一（含参考答案）</a>
-    <a href="#paper-sim2" style="margin-right:12px;">模拟卷二（含重点勘误）</a>
-    <a href="#paper-2016" style="margin-right:12px;">2016–17 A卷</a>
-    <a href="#paper-2018" style="margin-right:12px;">2018–19 A卷</a>
-    <a href="#paper-2020" style="margin-right:12px;">2020–21 A卷</a>
-    <a href="#paper-2025">2025–26 A卷（部分还原）</a>
-  </p>
-</div>
+${renderHlLegend()}
 
-<section id="paper-sim1">
-  <h3 class="sec">试卷一：西北农林科技大学本科《宏观经济学》模拟试卷一</h3>
-  <p><strong>一、名词解释（每题 3 分）</strong>：1. GDP；2. 均衡产出；3. 资本积累的“黄金律水平”；4. 流动性偏好；5. 通货膨胀（规范定义见「<a href="./review-summary.html#rs-terms">复习总结 → 名词解释总表</a>」）。</p>
-  <p><strong>二、客观题高频易错点提示</strong>：灵活偏好曲线接近水平（流动性陷阱）时利率微动即导致货币需求大幅变动；IS 左下方且 LM 左上方意味着 ${renderInline('\\(I > S\\)')} 且 ${renderInline('\\(L < M\\)')}；生命周期假说下，预期退休后每年多得 1 万元会在 T 年后余生均匀平滑消费；平衡预算及挤出效应需结合斜率判断。</p>
-  <div class="example-box">
-    <div class="box-title">计算题 1（10 分）：国民收入核算五指标求解</div>
-    <p>已知 ${renderInline('\\(GDP=4800,\\; I=800,\\; I_{\\text{net}}=300,\\; C=3000,\\; G=960,\\; BS=30\\)')}（亿美元）。</p>
+<div class="part-marker"><span>真题与模拟卷 · 逐卷精解</span></div>
+
+<section class="chapter-sec" id="paper-sim1">
+  <div class="sec-head"><span class="sec-num">卷.1</span><h2>西北农林科技大学本科《宏观经济学》模拟试卷一</h2></div>
+  <p>${renderInline('**一、名词解释（每题 3 分）**：1. GDP；2. 均衡产出；3. 资本积累的“黄金律水平”；4. 流动性偏好；5. 通货膨胀（规范定义见「')} <a href="./review-summary.html#rs-terms">复习总结 → 名词解释总表</a>」）。</p>
+  <p>${renderInline('**二、客观题高频易错点提示**：灵活偏好曲线接近水平（流动性陷阱）时利率微动即导致货币需求大幅变动；IS 左下方且 LM 左上方意味着 \\(I > S\\) 且 \\(L < M\\)；生命周期假说下，预期退休后每年多得 1 万元会在 T 年后余生均匀平滑消费；平衡预算及挤出效应需结合斜率判断。')}</p>
+  <article class="example-item">
+    <div class="ex-header"><span class="ex-badge">计算题 1 · 10 分</span><h3>国民收入核算五指标求解</h3></div>
+    <p class="ex-stem">已知 ${renderInline('\\(GDP=4800,\\; I=800,\\; I_{\\text{net}}=300,\\; C=3000,\\; G=960,\\; BS=30\\)')}（亿美元）。</p>
     ${renderDisplayMath('\\text{折旧} = 800 - 300 = 500 \\implies NDP = 4800 - 500 = 4300')}
     ${renderDisplayMath('NX = GDP - C - I - G = 4800 - 3000 - 800 - 960 = 40')}
-    ${renderDisplayMath('T = BS + G = 30 + 960 = 990,\\quad Y_d = 4300 - 990 = 3310,\\quad S = Y_d - C = 310')}
-  </div>
-  <div class="example-box">
-    <div class="box-title">计算题 2（10 分）：两部门 IS-LM 联合均衡</div>
-    <p>已知 ${renderInline('\\(C=100+0.8Y,\\; I=150-6r,\\; m=150,\\; L=0.2Y-4r\\)')}（亿美元）。</p>
+    <div class="ans-block">${renderDisplayMath('T = BS + G = 30 + 960 = 990,\\quad Y_d = 4300 - 990 = 3310,\\quad S = Y_d - C = 310')}</div>
+  </article>
+  <article class="example-item">
+    <div class="ex-header"><span class="ex-badge">计算题 2 · 10 分</span><h3>两部门 IS-LM 联合均衡</h3></div>
+    <p class="ex-stem">已知 ${renderInline('\\(C=100+0.8Y,\\; I=150-6r,\\; m=150,\\; L=0.2Y-4r\\)')}（亿美元）。</p>
     ${renderDisplayMath('IS: Y = 1250 - 30r,\\qquad LM: Y = 750 + 20r')}
-    ${renderDisplayMath('1250 - 30r = 750 + 20r \\implies r^* = 10\\%,\\quad Y^* = 950\\text{（亿美元）}')}
-  </div>
-  <p><strong>五/六、简答与论述要点</strong>：GNP（国民原则）与 GDP（地域原则）区别；恶性通胀下“坐出租车比公交划算”在于持有现金贬值的机会成本极高；央行七大货币政策工具（控制发行、对政府贷款、公开市场业务、法定准备金率、再贴现率、选择性信用管制、直接信用管制）。</p>
+    <div class="ans-block">${renderDisplayMath('1250 - 30r = 750 + 20r \\implies r^* = 10\\%,\\quad Y^* = 950\\text{（亿美元）}')}</div>
+  </article>
+  <p>${renderInline('**五/六、简答与论述要点**：GNP（国民原则）与 GDP（国土原则）区别；恶性通胀下“坐出租车比公交划算”在于持有现金贬值的机会成本极高；央行七大货币政策工具（控制发行、对政府贷款、公开市场业务、法定准备金率、再贴现率、选择性信用管制、直接信用管制）。')}</p>
 </section>
 
-<section id="paper-sim2" class="paper-divider">
-  <h3 class="sec">试卷二：西北农林科技大学本科《宏观经济学》模拟试卷二</h3>
-  <p><strong>一、名词解释（每题 3 分）</strong>：1. 预防性动机；2. 边际消费倾向；3. 充分就业预算盈余；4. 总需求；5. 周期性失业。</p>
-  <div class="example-box">
-    <div class="box-title">计算题 1（10 分）：劳动力参与率与失业率</div>
-    <p>工作年龄人口 1.9 亿，就业 1.2 亿，失业求职 0.1 亿，不愿工作 0.45 亿（其余为非劳动力）。</p>
-    ${renderDisplayMath('LF = 1.2 + 0.1 = 1.3\\text{（亿）},\\quad LFPR = \\frac{1.3}{1.9}\\approx 68.42\\%,\\quad u = \\frac{0.1}{1.3}\\approx 7.69\\%')}
-  </div>
-  <div class="pitfall-box">
-    <div class="box-title">计算题 2（10 分 · 重点勘误）：四部门 IS-LM 均衡</div>
-    <p>已知 ${renderInline('\\(C=300+0.8Y_d,\\; I=200-1500r,\\; NX=100-0.04Y-500r,\\; L=0.5Y+200-2000r,\\; G=200,\\; t=0.25,\\; M=750,\\; P=1\\)')}。</p>
-    <p><strong>【原资料勘误】</strong>：PDF 第 60 页参考答案列式时漏写了净出口中的 ${renderInline('\\(-0.04Y\\)')}，误得出 ${renderInline('\\(IS: Y=2000-5000r,\\; r^*=10\\%,\\; Y^*=1500\\)')}。严格代数计算如下：</p>
+<section class="chapter-sec paper-divider" id="paper-sim2">
+  <div class="sec-head"><span class="sec-num">卷.2</span><h2>西北农林科技大学本科《宏观经济学》模拟试卷二</h2></div>
+  <p>${renderInline('**一、名词解释（每题 3 分）**：1. 预防性动机；2. 边际消费倾向；3. 充分就业预算盈余；4. 总需求；5. 周期性失业。')}</p>
+  <article class="example-item">
+    <div class="ex-header"><span class="ex-badge">计算题 1 · 10 分</span><h3>劳动力参与率与失业率</h3></div>
+    <p class="ex-stem">工作年龄人口 1.9 亿，就业 1.2 亿，失业求职 0.1 亿，不愿工作 0.45 亿（其余为非劳动力）。</p>
+    <div class="ans-block">${renderDisplayMath('LF = 1.2 + 0.1 = 1.3\\text{（亿）},\\quad LFPR = \\frac{1.3}{1.9}\\approx 68.42\\%,\\quad u = \\frac{0.1}{1.3}\\approx 7.69\\%')}</div>
+  </article>
+  <article class="example-item">
+    <div class="ex-header"><span class="ex-badge">计算题 2 · 10 分 · 重点勘误</span><h3>四部门 IS-LM 均衡</h3></div>
+    <p class="ex-stem">已知 ${renderInline('\\(C=300+0.8Y_d,\\; I=200-1500r,\\; NX=100-0.04Y-500r,\\; L=0.5Y+200-2000r,\\; G=200,\\; t=0.25,\\; M=750,\\; P=1\\)')}。</p>
+    <aside class="errata-note" data-label="原资料勘误">${renderInline('PDF 第 60 页参考答案列式时漏写了净出口中的 \\(-0.04Y\\)，误得出 \\(IS: Y=2000-5000r,\\; r^*=10\\%,\\; Y^*=1500\\)。严格代数计算如下：')}</aside>
     ${renderDisplayMath('Y = 300 + 0.8(0.75Y) + 200 - 1500r + 200 + 100 - 0.04Y - 500r \\implies 0.44Y = 800 - 2000r')}
     ${renderDisplayMath('LM: 750 = 0.5Y + 200 - 2000r \\implies 0.5Y - 2000r = 550')}
-    ${renderDisplayMath('\\text{两式相减：} 0.94Y = 1350 \\implies Y^* \\approx 1436.17,\\quad r^* = \\frac{0.5Y^* - 550}{2000} \\approx 8.40\\%')}
-  </div>
-  <p><strong>五/六、简答与论述要点</strong>：IS-LM 刻画产品市场与货币市场双向反馈（利率连接产品投资，收入连接货币交易需求）；政府稳定经济的四大关联目标（充分就业、物价稳定、持续均衡增长、国际收支平衡）。</p>
+    <div class="ans-block">${renderDisplayMath('\\text{两式相减：} 0.94Y = 1350 \\implies Y^* \\approx 1436.17,\\quad r^* = \\frac{0.5Y^* - 550}{2000} \\approx 8.40\\%')}</div>
+  </article>
+  <p>${renderInline('**五/六、简答与论述要点**：IS-LM 刻画产品市场与货币市场双向反馈（利率连接产品投资，收入连接货币交易需求）；政府稳定经济的四大关联目标（充分就业、物价稳定、持续均衡增长、国际收支平衡）。')}</p>
 </section>
 
-<section id="paper-2016" class="paper-divider">
-  <h3 class="sec">真题一：2016–2017 学年第 2 学期《宏观经济学》A 卷</h3>
-  <p><strong>一、名词解释</strong>：边际消费倾向、法定准备金率、经济增长、挤出效应、公开市场业务。</p>
-  <p><strong>二–四、选判与简答要点</strong>：DPI = 570 − 90 = 480；净税收增 10 亿美元使 IS 左移 ${renderInline('\\(10\\times|k_T|\\)')}；基础货币 = 流通中现金 + 银行在央行准备金；菜单成本指重印价目表的费用；政府购买与转移支付等量反向变动时收入增加（因 ${renderInline('\\(k_G > k_{Tr}\\)')}）；IS-LM 交点不一定是充分就业收入；库存增加和出口计入当年 GDP，买债券和救济金不计入。</p>
-  <div class="pitfall-box">
-    <div class="box-title">计算题 1 与 2（原卷印刷缺参诚实说明）</div>
-    <ul>
-      <li><strong>计算 1</strong>：原扫描卷给出 ${renderInline('\\(C=100+0.8Y_d,\\; I=200-25r,\\; G=50,\\; T=20+0.25Y\\)')}，漏印利率 ${renderInline('\\(r\\)')} 数值。含参通解为 ${renderInline('\\(Y=\\frac{334-25r}{0.4}=835-62.5r\\)')}，比例税支出乘数 ${renderInline('\\(k=\\frac{1}{1-0.8(1-0.25)}=2.5\\)')}。</li>
-      <li><strong>计算 2</strong>：原扫描卷给出 ${renderInline('\\(C=300+0.8Y,\\; I=200-1500r,\\; P=2\\)')}，但漏印货币需求 ${renderInline('\\(L\\)')}、货币供给 ${renderInline('\\(M\\)')}、政府支出 ${renderInline('\\(G\\)')} 及第 (3) 问总供给 AS 方程，无法给出唯一数值解。</li>
+<section class="chapter-sec paper-divider" id="paper-2016">
+  <div class="sec-head"><span class="sec-num">真.1</span><h2>2016–2017 学年第 2 学期《宏观经济学》A 卷</h2></div>
+  <p>${renderInline('**一、名词解释**：边际消费倾向、法定准备金率、经济增长、挤出效应、公开市场业务。')}</p>
+  <p>${renderInline('**二–四、选判与简答要点**：DPI = 570 − 90 = 480；净税收增 10 亿美元使 IS 左移 \\(10\\times|k_T|\\)；基础货币 = 流通中现金 + 银行在央行准备金；菜单成本指重印价目表的费用；政府购买与转移支付等量反向变动时收入增加（因 \\(k_G > k_{Tr}\\)）；IS-LM 交点不一定是充分就业收入；库存增加和出口计入当年 GDP，买债券和救济金不计入。')}</p>
+  <aside class="errata-note" data-label="原卷缺参说明">
+    <ul class="clean-list" style="margin:4px 0 0;">
+      <li>${renderInline('**计算 1**：原扫描卷给出 \\(C=100+0.8Y_d,\\; I=200-25r,\\; G=50,\\; T=20+0.25Y\\)，漏印利率 \\(r\\) 数值。含参通解为 \\(Y=\\frac{334-25r}{0.4}=835-62.5r\\)，比例税支出乘数 \\(k=\\frac{1}{1-0.8(1-0.25)}=2.5\\)。')}</li>
+      <li>${renderInline('**计算 2**：原扫描卷给出 \\(C=300+0.8Y,\\; I=200-1500r,\\; P=2\\)，但漏印货币需求 \\(L\\)、货币供给 \\(M\\)、政府支出 \\(G\\) 及第 (3) 问总供给 AS 方程，无法给出唯一数值解。')}</li>
     </ul>
-  </div>
-  <div class="example-box">
-    <div class="box-title">计算题 3：名义 GDP、GDP 平减指数与实际 GDP 增长率（基年 1978 年）</div>
-    <p>1999 年：名义 GDP = 65948.32，平减指数 = 632.54%；2000 年：名义 GDP = 87654.63，平减指数 = 784.26%。</p>
+  </aside>
+  <article class="example-item">
+    <div class="ex-header"><span class="ex-badge">计算题 3</span><h3>名义 GDP、GDP 平减指数与实际 GDP 增长率（基年 1978 年）</h3></div>
+    <p class="ex-stem">${renderInline('1999 年：名义 GDP = 65948.32，平减指数 = 632.54%；2000 年：名义 GDP = 87654.63，平减指数 = 784.26%。')}</p>
     ${renderDisplayMath('\\text{平减指数增速} = \\frac{784.26 - 632.54}{632.54} \\approx 23.99\\%,\\qquad \\text{名义 GDP 增速} = \\frac{87654.63 - 65948.32}{65948.32} \\approx 32.91\\%')}
     ${renderDisplayMath('RGDP_{1999} = \\frac{65948.32}{6.3254} \\approx 10425.95,\\qquad RGDP_{2000} = \\frac{87654.63}{7.8426} \\approx 11176.73')}
-    ${renderDisplayMath('\\text{实际 GDP 增速} = \\frac{11176.73 - 10425.95}{10425.95} \\approx 7.20\\%')}
-  </div>
+    <div class="ans-block">${renderDisplayMath('\\text{实际 GDP 增速} = \\frac{11176.73 - 10425.95}{10425.95} \\approx 7.20\\%')}</div>
+  </article>
 </section>
 
-<section id="paper-2018" class="paper-divider">
-  <h3 class="sec">真题二：2018–2019 学年第 2 学期《宏观经济学》A 卷</h3>
-  <p><strong>一、名词解释</strong>：财政制度的自动稳定器、乘数效应、边际消费倾向递减规律、菲利普斯曲线、国内生产总值（GDP）。</p>
-  <p><strong>二–四、客观与简答要点</strong>：判断关键点——自然失业率<strong>包含</strong>摩擦性与结构性失业（F）；LM 越陡财政效果越小（F）；圣诞季繁荣属季节波动不是经济周期（T）；CPI 含进口消费品但范围窄于 GDP 平减指数（F）。简答核心：企业公车计入投资而发补贴给个人买车计入消费；买本国货增 GDP，买进口货计入 C 同时减 NX 对 GDP 净影响为 0；减税直接右移 IS 不直接改变货币供给；公开市场传导环节 ${renderInline('\\(OM \\to H \\to M \\to r \\to I \\to AD\\)')} 及其干扰因素（超额准备金、流动性陷阱、投资利率弹性小、时滞）。</p>
-  <div class="example-box">
-    <div class="box-title">计算题 1（12 分 · 反直觉陷阱）：垂直 IS 曲线无挤出效应</div>
-    <p>已知 ${renderInline('\\(L=0.20Y-10r,\\; M/P=200,\\; C=60+0.8Y_d,\\; T=100,\\; I=150,\\; G=100\\)')}（亿美元）。</p>
+<section class="chapter-sec paper-divider" id="paper-2018">
+  <div class="sec-head"><span class="sec-num">真.2</span><h2>2018–2019 学年第 2 学期《宏观经济学》A 卷</h2></div>
+  <p>${renderInline('**一、名词解释**：财政制度的自动稳定器、乘数效应、边际消费倾向递减规律、菲利普斯曲线、国内生产总值（GDP）。')}</p>
+  <p>${renderInline('**二–四、客观与简答要点**：判断关键点——自然失业率**包含**摩擦性失业与结构性失业（F）；LM 越陡财政效果越小（F）；圣诞季繁荣属季节波动不是经济周期（T）；CPI 含进口消费品但范围窄于 GDP 平减指数（F）。简答核心：企业公车计入投资而发补贴给个人买车计入消费；买本国货增 GDP，买进口货计入 C 同时减 NX 对 GDP 净影响为 0；减税直接右移 IS 不直接改变货币供给；公开市场传导环节 \\(OM \\to H \\to M \\to r \\to I \\to AD\\) 及其干扰因素（超额准备金、流动性陷阱、投资利率弹性小、时滞）。')}</p>
+  <article class="example-item">
+    <div class="ex-header"><span class="ex-badge">计算题 1 · 12 分</span><h3>垂直 IS 曲线无挤出效应（反直觉陷阱）</h3></div>
+    <p class="ex-stem">已知 ${renderInline('\\(L=0.20Y-10r,\\; M/P=200,\\; C=60+0.8Y_d,\\; T=100,\\; I=150,\\; G=100\\)')}（亿美元）。</p>
     ${renderDisplayMath('IS: Y = 60 + 0.8(Y - 100) + 150 + 100 \\implies Y = 1150\\quad (\\text{垂直线})')}
     ${renderDisplayMath('LM: 0.2Y - 10r = 200 \\implies Y = 1000 + 50r \\implies r^* = 3\\%')}
-    <p>${renderInline('\\(\\Delta G = +20\\)')} 后，${renderInline('\\(Y_1 = 1150 + \\frac{20}{0.2} = 1250\\)')}（增加 100），${renderInline('\\(r_1 = 5\\%\\)')}（上升 2 个百分点），但由于投资 ${renderInline('\\(I=150\\)')} 不含利率项（${renderInline('\\(d=0\\)')}），${renderInline('\\(\\Delta I = 0\\)')}，<strong>不存在挤出效应</strong>。</p>
-  </div>
-  <div class="example-box">
-    <div class="box-title">计算题 2（12 分）：三部门四类乘数与政策缺口填补</div>
-    <p>已知 ${renderInline('\\(C=100+0.8Y_d,\\; I=50,\\; G=200,\\; Tr=62.5,\\; T=250\\)')}（亿美元），目标 ${renderInline('\\(Y_f=1200\\)')}。</p>
+    <div class="ans-block">${renderInline('\\(\\Delta G = +20\\) 后，\\(Y_1 = 1150 + \\frac{20}{0.2} = 1250\\)（增加 100），\\(r_1 = 5\\%\\)（上升 2 个百分点），但由于投资 \\(I=150\\) 不含利率项（\\(d=0\\)），\\(\\Delta I = 0\\)，不存在挤出效应。')}</div>
+  </article>
+  <article class="example-item">
+    <div class="ex-header"><span class="ex-badge">计算题 2 · 12 分</span><h3>三部门四类乘数与政策缺口填补</h3></div>
+    <p class="ex-stem">已知 ${renderInline('\\(C=100+0.8Y_d,\\; I=50,\\; G=200,\\; Tr=62.5,\\; T=250\\)')}（亿美元），目标 ${renderInline('\\(Y_f=1200\\)')}。</p>
     ${renderDisplayMath('Y^* = \\frac{100 + 0.8(62.5 - 250) + 50 + 200}{1 - 0.8} = \\frac{200}{0.2} = 1000')}
-    ${renderDisplayMath('k_I = k_G = 5,\\quad k_{Tr} = 4,\\quad k_T = -4 \\implies \\Delta G = \\frac{200}{5} = 40,\\quad \\Delta T = \\frac{200}{-4} = -50')}
-  </div>
-  <div class="example-box">
-    <div class="box-title">计算题 3（6 分）：劳动力与失业率</div>
-    <p>同模拟卷二计算题 1：${renderInline('\\(LF = 1.3\\text{ 亿},\\; LFPR \\approx 68.42\\%,\\; u \\approx 7.69\\%\\)')}。</p>
-  </div>
+    <div class="ans-block">${renderDisplayMath('k_I = k_G = 5,\\quad k_{Tr} = 4,\\quad k_T = -4 \\implies \\Delta G = \\frac{200}{5} = 40,\\quad \\Delta T = \\frac{200}{-4} = -50')}</div>
+  </article>
+  <article class="example-item">
+    <div class="ex-header"><span class="ex-badge">计算题 3 · 6 分</span><h3>劳动力与失业率</h3></div>
+    <p class="ex-stem">同模拟卷二计算题 1：${renderInline('\\(LF = 1.3\\text{ 亿},\\; LFPR \\approx 68.42\\%,\\; u \\approx 7.69\\%\\)')}。</p>
+  </article>
 </section>
 
-<section id="paper-2020" class="paper-divider">
-  <h3 class="sec">真题三：2020–2021 学年第 1 学期《宏观经济学》A 卷</h3>
-  <p><strong>一、名词解释</strong>：<strong>自动稳定器</strong>（原扫描件误印为“移动稳定器”）、潜在 GDP、边际消费倾向、菲利普斯曲线、通货膨胀。</p>
-  <p><strong>二–四、客观与简答要点</strong>：2009 年名义 14、实际 11 ⇒ GDP 平减指数 ${renderInline('\\(14/11\\approx 1.27\\)')}（题干选项 1.30 约等于或扫描字迹误差，按公式掌握即可）；存货投资 = 741 − 524 − 222 = −5；等量增转移支付与税收时 GDP 增加；买卖股票和买二手房不计入当年 GDP，新房窗户属中间产品不重复计入，自行粉刷未发生市场交易不计入。</p>
-  <div class="example-box">
-    <div class="box-title">计算题 1：两部门均衡、非意愿存货与乘数变动</div>
-    <p>已知 ${renderInline('\\(C=100+0.9Y,\\; I=50\\)')}（10 亿美元）。</p>
+<section class="chapter-sec paper-divider" id="paper-2020">
+  <div class="sec-head"><span class="sec-num">真.3</span><h2>2020–2021 学年第 1 学期《宏观经济学》A 卷</h2></div>
+  <p>${renderInline('**一、名词解释**：**自动稳定器**（原扫描件误印为“移动稳定器”）、潜在 GDP、边际消费倾向、菲利普斯曲线、通货膨胀。')}</p>
+  <p>${renderInline('**二–四、客观与简答要点**：2009 年名义 14、实际 11 ⇒ GDP 平减指数 \\(14/11\\approx 1.27\\)（题干选项 1.30 约等于或扫描字迹误差，按公式掌握即可）；存货投资 = 741 − 524 − 222 = −5；等量增转移支付与税收时 GDP 增加；买卖股票和买二手房不计入当年 GDP，新房窗户属中间产品不重复计入，自行粉刷未发生市场交易不计入。')}</p>
+  <article class="example-item">
+    <div class="ex-header"><span class="ex-badge">计算题 1</span><h3>两部门均衡、非意愿存货与乘数变动</h3></div>
+    <p class="ex-stem">已知 ${renderInline('\\(C=100+0.9Y,\\; I=50\\)')}（10 亿美元）。</p>
     ${renderDisplayMath('(1)\\; Y^* = \\frac{100+50}{0.1} = 1500,\\quad C = 1450,\\quad S = 50')}
     ${renderDisplayMath('(2)\\; GDP=2000 \\implies AE = 100 + 0.9(2000) + 50 = 1950 \\implies IU = 2000 - 1950 = 50')}
-    ${renderDisplayMath('(3)\\; I:50\\to 100 \\implies \\Delta Y = 50 \\times 10 = 500\\quad (4)\\; b:0.9\\to 0.6 \\implies k: 10 \\to 2.5')}
-  </div>
-  <div class="example-box">
-    <div class="box-title">计算题 2（IS-LM-AS 联动，原件 ${renderInline('\\(M=9D, D=2\\)')} 系印刷模糊，按原题 ${renderInline('\\(M=90, P=2\\)')} 求解）</div>
-    <p>已知 ${renderInline('\\(C=80+0.8Y_d,\\; I=20-5r,\\; G=20,\\; T=0.25Y,\\; Y_f=285,\\; L=0.4Y-10r,\\; M=90\\)')}。</p>
+    <div class="ans-block">${renderDisplayMath('(3)\\; I:50\\to 100 \\implies \\Delta Y = 50 \\times 10 = 500\\quad (4)\\; b:0.9\\to 0.6 \\implies k: 10 \\to 2.5')}</div>
+  </article>
+  <article class="example-item">
+    <div class="ex-header"><span class="ex-badge">计算题 2</span><h3>IS-LM-AS 联动求解</h3></div>
+    <aside class="errata-note" data-label="扫描勘误">${renderInline('原件 \\(M=9D, D=2\\) 系印刷模糊，按原题 \\(M=90, P=2\\) 求解。')}</aside>
+    <p class="ex-stem">已知 ${renderInline('\\(C=80+0.8Y_d,\\; I=20-5r,\\; G=20,\\; T=0.25Y,\\; Y_f=285,\\; L=0.4Y-10r,\\; M=90\\)')}。</p>
     ${renderDisplayMath('IS: 0.4Y + 5r = 120,\\qquad LM: 0.4Y - 10r = \\frac{90}{P} \\implies AD: 0.6Y = 120 + \\frac{45}{P} \\Rightarrow Y = 200 + \\frac{75}{P}')}
     ${renderDisplayMath('(1)\\; P = 2 \\implies Y = 237.5,\\quad r = 5\\%')}
     ${renderDisplayMath('(2)\\; AS: Y = 235 + 40P \\implies 40P^2 + 35P - 75 = 0 \\implies P = 1,\\quad Y = 275')}
     ${renderDisplayMath('(3)\\; Y_f = 285 \\implies P = \\frac{285-235}{40} = 1.25,\\quad 0.6(285) = 120 + \\Delta G + \\frac{45}{1.25} \\implies \\Delta G = 15')}
-    ${renderDisplayMath('(4)\\; \\text{货币政策达 } Y_f=285\\text{：} 171 = 120 + \\frac{0.5M}{1.25} \\implies M = 127.5,\\quad \\Delta M = +37.5')}
-  </div>
+    <div class="ans-block">${renderDisplayMath('(4)\\; \\text{货币政策达 } Y_f=285\\text{：} 171 = 120 + \\frac{0.5M}{1.25} \\implies M = 127.5,\\quad \\Delta M = +37.5')}</div>
+  </article>
 </section>
 
-<section id="paper-2025" class="paper-divider">
-  <h3 class="sec">真题四：2025–2026 学年第 1 学期《宏观经济学》A 卷（原扫描件部分还原版）</h3>
-  <p><strong>一、名词解释</strong>：消费者价格指数（CPI）、乘数效应、投机性货币需求、古典总供给曲线、充分就业预算盈余。</p>
-  <div class="example-box">
-    <div class="box-title">计算题 1：比例税三部门均衡与储蓄恒等式校验</div>
-    <p>已知 ${renderInline('\\(C=1000+0.75Y_d,\\; I=800,\\; G=750,\\; T=600+0.2Y\\)')}（原卷印作 ${renderInline('\\(0.2Q\\)')}）。</p>
+<section class="chapter-sec paper-divider" id="paper-2025">
+  <div class="sec-head"><span class="sec-num">真.4</span><h2>2025–2026 学年第 1 学期《宏观经济学》A 卷（部分还原版）</h2></div>
+  <p>${renderInline('**一、名词解释**：消费者价格指数（CPI）、乘数效应、投机性货币需求、古典总供给曲线、充分就业预算盈余。')}</p>
+  <article class="example-item">
+    <div class="ex-header"><span class="ex-badge">计算题 1</span><h3>比例税三部门均衡与储蓄恒等式校验</h3></div>
+    <p class="ex-stem">已知 ${renderInline('\\(C=1000+0.75Y_d,\\; I=800,\\; G=750,\\; T=600+0.2Y\\)')}（原卷印作 ${renderInline('\\(0.2Q\\)')}）。</p>
     ${renderDisplayMath('Y = 1000 + 0.75(0.8Y - 600) + 800 + 750 = 2100 + 0.6Y \\implies Y^* = 5250')}
     ${renderDisplayMath('T = 1650,\\quad Y_d = 3600,\\quad k_I = \\frac{1}{1-0.75(0.8)} = 2.5,\\quad C = 3700')}
-    ${renderDisplayMath('S_p = Y_d - C = -100,\\quad S_g = T - G = 900 \\implies S_p + S_g = 800 = I\\; (\\text{恒等闭合})')}
-  </div>
-  <div class="example-box">
-    <div class="box-title">计算题 2：劳动市场均衡与凯恩斯粘性工资总供给方程</div>
-    <p>已知 ${renderInline('\\(Y=100N-0.2N^2,\\; N_s=100+2.5(W/P),\\; N_d=250-2.5(W/P)\\)')}。</p>
+    <div class="ans-block">${renderDisplayMath('S_p = Y_d - C = -100,\\quad S_g = T - G = 900 \\implies S_p + S_g = 800 = I\\; (\\text{恒等闭合})')}</div>
+  </article>
+  <article class="example-item">
+    <div class="ex-header"><span class="ex-badge">计算题 2</span><h3>劳动市场均衡与凯恩斯粘性工资总供给方程</h3></div>
+    <p class="ex-stem">已知 ${renderInline('\\(Y=100N-0.2N^2,\\; N_s=100+2.5(W/P),\\; N_d=250-2.5(W/P)\\)')}。</p>
     ${renderDisplayMath('(1)\\; 100 + 2.5\\frac{W}{P} = 250 - 2.5\\frac{W}{P} \\implies \\left(\\frac{W}{P}\\right)^* = 30,\\quad N^* = 175,\\quad Y^* = 100(175)-0.2(175)^2 = 11375')}
-    ${renderDisplayMath('(2)\\; W=20\\text{ 且劳动供给完全弹性时，由 } N = N_d = 250 - \\frac{50}{P}\\text{ 得：} AS: Y = 12500 - \\frac{500}{P^2}')}
-  </div>
-  <div class="example-box">
-    <div class="box-title">计算题 3：IS-LM 均衡与总需求方程推导</div>
-    <p>已知 ${renderInline('\\(C=400+0.75Y,\\; I=1200-50r,\\; G=400,\\; M=1000,\\; L=0.5Y-100r\\)')}。</p>
+    <div class="ans-block">${renderDisplayMath('(2)\\; W=20\\text{ 且劳动供给完全弹性时，由 } N = N_d = 250 - \\frac{50}{P}\\text{ 得：} AS: Y = 12500 - \\frac{500}{P^2}')}</div>
+  </article>
+  <article class="example-item">
+    <div class="ex-header"><span class="ex-badge">计算题 3</span><h3>IS-LM 均衡与总需求方程推导</h3></div>
+    <p class="ex-stem">已知 ${renderInline('\\(C=400+0.75Y,\\; I=1200-50r,\\; G=400,\\; M=1000,\\; L=0.5Y-100r\\)')}。</p>
     ${renderDisplayMath('IS: Y = 8000 - 200r,\\qquad LM: \\frac{1000}{P} = 0.5Y - 100r \\Rightarrow Y - 200r = \\frac{2000}{P}')}
-    ${renderDisplayMath('(1)\\; P = 1 \\implies 2Y = 10000 \\implies Y^* = 5000,\\quad r^* = 15\\%\\qquad (2)\\; AD: Y = 4000 + \\frac{1000}{P}')}
-  </div>
-  <p><strong>三、简答题要点</strong>：① 收入从富人转给穷人通常能提高国民收入（因低收入群体边际消费倾向更高，总消费支出上升）；② 均衡利率由货币供求（流动偏好理论）或储蓄-投资（可贷资金理论）决定；③ 减税短期使 AD 右移，产出、就业、物价、消费与利率上升，而投资受产出带动上升与利率挤出下降双重影响，净效应视相对强度而定。</p>
+    <div class="ans-block">${renderDisplayMath('(1)\\; P = 1 \\implies 2Y = 10000 \\implies Y^* = 5000,\\quad r^* = 15\\%\\qquad (2)\\; AD: Y = 4000 + \\frac{1000}{P}')}</div>
+  </article>
+  <p>${renderInline('**三、简答题要点**：① 收入从富人转给穷人通常能提高国民收入（因低收入群体边际消费倾向更高，总消费支出上升）；② 均衡利率由货币供求（流动偏好理论）或储蓄-投资（可贷资金理论）决定；③ 减税短期使 AD 右移，产出、就业、物价、消费与利率上升，而投资受产出带动上升与利率挤出下降双重影响，净效应视相对强度而定。')}</p>
 </section>`;
 }
 
@@ -754,13 +1082,14 @@ function buildSectionBody(meta: HandbookSectionMeta, resolveImg: ImgResolver): s
   if (meta.id === 'review-drills') return buildReviewDrillsSection();
   if (meta.id === 'past-papers') return buildPastPapersSection();
 
-  // Chapters ch1..ch8 (Professor PPT order 1..6 + exam supplements 7..8, section-grouped layout)
+  // Chapters ch1..ch8 (Style 1: Part I exposition strictly separated from Part II worked examples & terms)
   const chNum = Number(meta.id.replace('ch', ''));
   const chMeta = chaptersMeta.find((c) => c.id === chNum)!;
   const chRecs = recitationQuestions.filter((q) => q.chapterId === chNum);
   const chHws = homeworkQuestions.filter((h) => h.chapterId === chNum);
   const chTerms = terminologyQuestions.filter((t) => t.chapterId === chNum);
   const chSourceNote = PPT_COVERAGE_NOTE[chNum] || '课堂课件与马工程《西方经济学（下册）第 2 版》。';
+  const marxRef = CHAPTER_TO_MARX[chNum] || '';
 
   let diagramHtml = '';
   if (chNum === 1) {
@@ -789,9 +1118,14 @@ function buildSectionBody(meta: HandbookSectionMeta, resolveImg: ImgResolver): s
       );
   }
 
-  // Group recitations by section (章 -> 节 -> 考点)
+  const outlineLinks = chMeta.sections
+    .map((sec, idx) => `<a href="#sec-${sec.id.replace('.', '-')}">§${chNum}.${idx + 1} ${escapeHtml(sec.title.replace(/^第[一二三四五六七八九十]+节\s*/, ''))}</a>`)
+    .concat(chHws.length > 0 ? [`<a href="#ch${chNum}-examples">本章例题 (${chHws.length})</a>`] : [])
+    .concat(chTerms.length > 0 ? [`<a href="#ch${chNum}-terms">名词解释 (${chTerms.length})</a>`] : [])
+    .join('\n    ');
+
   const sectionBlocks = chMeta.sections
-    .map((sec) => {
+    .map((sec, secIdx) => {
       const secRecs = chRecs.filter((q) => q.sectionId === sec.id);
       if (secRecs.length === 0) return '';
       const cards = secRecs
@@ -799,75 +1133,88 @@ function buildSectionBody(meta: HandbookSectionMeta, resolveImg: ImgResolver): s
           const cleanTitle = q.title
             .replace(/\s*[（(][^()（）]*(?:p\d|马工程|蜂考|讲义|PDF)[^()（）]*[）)]\s*$/, '')
             .trim();
-          const coreBadge = q.isCore
-            ? ' <span class="pill pill-pitfall" style="font-size:0.75em;vertical-align:middle;">核心必背</span>'
-            : '';
-          return `
-<section id="rec-${q.id}" style="margin:1.05em 0 1.35em;padding-bottom:0.85em;border-bottom:1px dashed rgba(148,163,184,0.35);">
-  <h4 style="margin:0.25em 0 0.35em;font-size:1.04em;color:var(--hb-heading);">${q.id}. ${escapeHtml(cleanTitle)}${coreBadge}</h4>
+          const coreBadge = q.isCore ? '<span class="tag-core">核心必背</span>' : '';
+          return `<div class="rec-topic" id="rec-${q.id}">
+  <h4 class="rec-topic-title">${q.id}. ${escapeHtml(cleanTitle)}${coreBadge}</h4>
   ${renderMarkdownBlock(q.content)}
-</section>`;
+</div>`;
         })
         .join('\n');
-      return `<section id="sec-${sec.id.replace('.', '-')}" style="margin-top:1.15em;">
-  <h3 class="sec">${escapeHtml(sec.title)}</h3>
+      const numCode = `${String(chNum).padStart(2, '0')}.${secIdx + 1}`;
+      return `<section class="chapter-sec" id="sec-${sec.id.replace('.', '-')}">
+  <div class="sec-head"><span class="sec-num">${numCode}</span><h2>${escapeHtml(sec.title)}</h2></div>
   ${cards}
 </section>`;
     })
     .join('\n');
 
-  const topDiagram = diagramHtml;
-
-  const hwHtml =
+  const hwItemsHtml =
     chHws.length > 0
-      ? `<section id="ch${chNum}-examples" style="margin-top:1.6em;">
-          <h3 class="sec">本章典型计算与推导例题（${chHws.length} 题）</h3>
-          ${chHws
-            .map(
-              (h) => `<div class="example-box">
-                <div class="box-title">例题 ${h.id}（${escapeHtml(h.sourceLabel || '')} · ${h.points} 分）</div>
-                <p>${renderInline(h.question)}</p>
-                ${renderMarkdownBlock(h.answer)}
-              </div>`
-            )
-            .join('\n')}
-        </section>`
+      ? chHws
+          .map(
+            (h, idx) => `<article class="example-item">
+          <div class="ex-header">
+            <span class="ex-badge">例题 ${chNum}-${idx + 1} · ${h.points} 分</span>
+            <h3>${escapeHtml(h.sourceLabel || `第 ${chNum} 章典型例题`)}</h3>
+          </div>
+          <p class="ex-stem">${renderInline(h.question)}</p>
+          <div class="ex-solution">${renderMarkdownBlock(h.answer)}</div>
+        </article>`
+          )
+          .join('\n')
       : '';
 
   const termsHtml =
     chTerms.length > 0
-      ? `<section id="ch${chNum}-terms" style="margin-top:1.4em;">
-          <h3 class="sec">本章名词解释速览（${chTerms.length} 条）</h3>
-          <table class="data-table">
-            <thead><tr><th style="width:28%">术语</th><th>精准定义</th></tr></thead>
-            <tbody>
-              ${chTerms
-                .map(
-                  (t) =>
-                    `<tr><td><strong>${renderInline(t.term)}</strong></td><td>${renderInline(t.definition)}</td></tr>`
-                )
-                .join('\n')}
-            </tbody>
-          </table>
+      ? `<div id="ch${chNum}-terms" style="margin-top:30px;">
+          <h3 class="sec-inline-h" style="margin:0 0 10px;color:var(--hb-accent);">本章名词解释速览（${chTerms.length} 条）</h3>
+          <div class="table-wrap">
+            <table class="spec-table">
+              <thead><tr><th style="width:28%">术语</th><th>精准定义</th></tr></thead>
+              <tbody>
+                ${chTerms
+                  .map(
+                    (t) =>
+                      `<tr><td><strong>${renderInline(t.term, false)}</strong></td><td>${renderInline(t.definition)}</td></tr>`
+                  )
+                  .join('\n')}
+              </tbody>
+            </table>
+          </div>
+        </div>`
+      : '';
+
+  const part2Html =
+    chHws.length > 0 || chTerms.length > 0
+      ? `<section class="examples-section" id="ch${chNum}-examples">
+          <div class="part-marker examples-marker"><span>第二部分 · 本章例题与术语精讲</span></div>
+          ${hwItemsHtml}
+          ${termsHtml}
         </section>`
       : '';
 
-  const volBanner =
-    chNum === 1
-      ? '<div class="volume-banner">第一卷：按课堂 PPT 顺序编排（第 1–6 章主线 + 第 7–8 章考纲补齐）</div>'
-      : '';
+  const leadText =
+    chHws.length > 0 || chTerms.length > 0
+      ? '第一部分按课堂知识点顺序精讲概念、公式与机制；第二部分集中拆解本章典型计算推导例题与名词解释。'
+      : '本章为导论章节，按课堂 PPT 顺序精讲宏观经济学的研究对象、分析方法与理论演进脉络。';
 
   return `
-${volBanner}
-<h2 class="chapter new-page" id="ch${chNum}">${escapeHtml(chMeta.title)}</h2>
-<div class="story-box">
-  <div class="box-title">本章资料来源</div>
-  <p>${escapeHtml(chSourceNote)}</p>
-</div>
-${topDiagram}
+<header class="chapter-header" id="ch${chNum}">
+  <div class="chapter-kicker">第 ${chNum} 章 · ${escapeHtml(marxRef || '核心章节')}</div>
+  <h1 class="chapter-title">${escapeHtml(chMeta.title)}</h1>
+  <p class="chapter-lead">${leadText}</p>
+  <nav class="chapter-outline" aria-label="本章结构">
+    ${outlineLinks}
+  </nav>
+</header>
+
+${renderHlLegend()}
+
+<div class="part-marker"><span>第一部分 · 正文精讲</span></div>
+<aside class="intuition-note" data-label="资料范围">${escapeHtml(chSourceNote)}</aside>
+${diagramHtml}
 ${sectionBlocks}
-${hwHtml}
-${termsHtml}`;
+${part2Html}`;
 }
 
 function buildSyncAndStylusScript(sectionId: string): string {
@@ -892,7 +1239,7 @@ function buildSyncAndStylusScript(sectionId: string): string {
       document.documentElement.classList.toggle('dark', darkVal);
     }
     if (typeof data.fontSize === 'number' && data.fontSize >= 12 && data.fontSize <= 24 && shell) {
-      shell.style.fontSize = Math.round(data.fontSize * 0.62 * 10) / 10 + 'pt';
+      shell.style.fontSize = Math.max(13, Math.min(20, data.fontSize - 1.5)) + 'px';
     }
   }
 
@@ -1234,15 +1581,16 @@ ${buildSyncAndStylusScript(meta.id)}
 function buildFullBookHtml(resolveImg: ImgResolver, inlineCss?: string): string {
   const tocLinks = HANDBOOK_SECTIONS.map(
     (s, idx) =>
-      `<li><a href="#${s.id}" style="color:inherit;text-decoration:none;"><strong>${idx + 1}.</strong> ${escapeHtml(s.label)}</a></li>`
+      `<li><a href="#${s.id}"><strong>${idx + 1}.</strong> ${escapeHtml(s.label)}</a></li>`
   ).join('\n');
 
   const allBodies = HANDBOOK_SECTIONS.map((s) => {
     const raw = buildSectionBody(s, resolveImg);
-    // For single-file full-book HTML, rewrite cross-section links like ./review-summary.html#rs-terms -> #rs-terms
-    const local = raw.replace(/href="\.\/[a-z0-9-]+\.html(#[^"]+)"/g, 'href="$1"');
-    return `<div style="margin-bottom:2.2em;">${local}</div>`;
-  }).join('\n<hr style="border:none;border-top:1px dashed rgba(148,163,184,0.45);margin:2em 0;" />\n');
+    const local = raw
+      .replace(/href="\.\/[a-z0-9-]+\.html(#[^"]+)"/g, 'href="$1"')
+      .replace(/<h1 class="chapter-title">([\s\S]*?)<\/h1>/g, '<h2 class="chapter-title">$1</h2>');
+    return `<div class="hb-full-section">${local}</div>`;
+  }).join('\n<hr class="full-book-divider" />\n');
 
   const styleTag = inlineCss
     ? `<style>\n${inlineCss}\n</style>`
@@ -1260,15 +1608,18 @@ ${styleTag}
   <div class="sec-wrap">
     <article class="doc-shell sec-shell" id="doc-shell">
       <div class="sec-eyebrow">
-        <span class="sec-eyebrow-group">全本合集</span>
+        <span class="sec-eyebrow-group">全本合集 · Style 1 舒展纸感版</span>
         <span class="sec-eyebrow-idx">共 ${HANDBOOK_SECTIONS.length} 节</span>
       </div>
       <div class="sec-body">
-        <h1>《宏观经济学》复习总结与精编讲义</h1>
-        <p style="color:#64748b;">课堂 540 页去重课件（第 1–6 章） + 马工程《西方经济学（下册）第 2 版》 + 《蜂考突击课》 + 《重点知识点超全整理》 + 81 页《第一部分 复习总结》（含模拟卷一/二与 4 套西农本科真题）</p>
-        <div class="cover-toc-card" style="margin:1em 0 2em;">
+        <header class="chapter-header">
+          <div class="chapter-kicker">Full Handbook · 合订本</div>
+          <h1 class="chapter-title">《宏观经济学》复习总结与精编讲义</h1>
+          <p class="chapter-lead">课堂 540 页去重课件（第 1–6 章） + 马工程《西方经济学（下册）第 2 版》 + 《蜂考突击课》 + 《重点知识点超全整理》 + 81 页《第一部分 复习总结》（含模拟卷一/二与 4 套西农本科真题）</p>
+        </header>
+        <div class="cover-toc-card">
           <div class="cover-toc-title">全书三卷目录</div>
-          <ol style="columns:2;gap:1.5em;margin:0.4em 0 0 1.2em;">${tocLinks}</ol>
+          <ol class="full-toc-list">${tocLinks}</ol>
         </div>
         ${allBodies}
       </div>
@@ -1305,6 +1656,18 @@ function auditHtml(filePath: string, html: string) {
   if (/\\\(|\\\[|\$\$/.test(noStyleScript)) {
     issues.push('unrendered math delimiter');
   }
+  for (const legacy of ['story-box', 'example-box', 'pitfall-box', 'proof-box', 'math-box', 'volume-banner', 'pill-pitfall']) {
+    if (new RegExp(`class="[^"]*\\b${legacy}\\b`).test(noStyleScript)) {
+      issues.push(`legacy class present: ${legacy}`);
+    }
+  }
+  if (!noStyleScript.includes('class="chapter-header"')) issues.push('missing chapter-header');
+  if (!noStyleScript.includes('class="hl-legend"')) issues.push('missing hl-legend');
+  const hlHits = new Set<string>();
+  for (const m of noStyleScript.matchAll(/\bhl-(?:bg|fg)-[a-z]+\b/g)) {
+    hlHits.add(m[0]);
+  }
+  if (hlHits.size < 5) issues.push(`insufficient semantic highlight variety (${hlHits.size})`);
   const ids = new Map<string, number>();
   for (const m of noStyleScript.matchAll(/\bid="([^"]+)"/g)) {
     ids.set(m[1], (ids.get(m[1]) || 0) + 1);
