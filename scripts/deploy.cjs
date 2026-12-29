@@ -107,7 +107,7 @@ async function main() {
 
   execSync('git add -A', { cwd: rootDir, stdio: 'inherit' });
   try {
-    execSync('git commit -m "feat: initial release of Macroeconomics Study Console & 100-pt Mock Exam"', {
+    execSync('git commit -m "feat(v2.0.0): Scheme-1 + T2/M2/L4 UI, 14-section vector handbook, dweet.cc sync & XNUFU past exam fusion"', {
       cwd: rootDir,
       stdio: 'inherit'
     });

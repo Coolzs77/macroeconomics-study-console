@@ -109,7 +109,7 @@ function buildMarkdown(): string {
     `> 由课程备考控制台 \`src/data/\` 题库自动无损导出（共 **${totalItems}** 条学习条目）。`
   );
   lines.push(
-    '> 数据来源：课堂去重分章课件（第 1–6 章）、马工程《西方经济学（下册）第2版》官方教材与《宏观经济学【蜂考突击课】》。'
+    '> 数据来源：课堂 540 页去重分章课件（第 1–6 章）、马工程《西方经济学（下册）第2版》、《宏观经济学【蜂考突击课】》、《宏观经济学重点知识点超全整理》与 81 页《第一部分 复习总结》（含 2 套模拟卷参考答案与 4 套西农本科真题）。'
   );
   lines.push('> 在线练习控制台：https://coolzs77.github.io/macroeconomics-study-console/');
   lines.push('');
@@ -117,20 +117,20 @@ function buildMarkdown(): string {
   lines.push('');
 
   // Exam blueprint table
-  lines.push('## 最新期末考纲与六大题型结构');
+  lines.push('## 期末复习考纲与六大题型结构（参考配置）');
   lines.push('');
-  lines.push('- **考试时长**：120 分钟（2 小时）｜ **满分**：100 分 ｜ **考查范围**：第 1–8 章基础核心知识');
-  lines.push('- **计算题答题要求**：必须写清操作市场、买卖方向、所用价格（买价/卖价）及分步计算过程，避免只写最终数字被扣步骤分。');
+  lines.push('- **考试时长**：120 分钟（2 小时）｜ **满分**：100 分 ｜ **考查范围**：第 1–8 章（第 1–6 章对齐课堂课件，第 7–8 章据马工程教材与蜂考突击补齐）');
+  lines.push('- **计算题答题要求**：须写明核心公式（如支出法恒等式、乘数、IS/LM 方程、货币乘数、奥肯定律、索洛稳态与黄金律）及分步求解过程。');
   lines.push('');
   lines.push('| 题型 | 期末题量参考 | 模考分值配置 | 对应专项题库规模 |');
   lines.push('| :--- | :---: | :---: | :---: |');
-  lines.push(`| 一、名词解释 | 5~6 题 | 5 × 3 = **15 分** | ${terminologyQuestions.length} 题 |`);
-  lines.push(`| 二、单项选择题 | 10 题左右 | 10 × 1 = **10 分** | ${singleChoiceQuestions.length} 题（含 28 道样板原题） |`);
+  lines.push(`| 一、名词解释 | 5 题左右 | 5 × 3 = **15 分** | ${terminologyQuestions.length} 题 |`);
+  lines.push(`| 二、单项选择题 | 10 题左右 | 10 × 1 = **10 分** | ${singleChoiceQuestions.length} 题 |`);
   lines.push(`| 三、填空题 | 10 题/空左右 | 10 × 1 = **10 分** | ${fillInQuestions.length} 题 |`);
-  lines.push(`| 四、计算题 | 1~2 题 | 2 × 10 = **20 分** | ${calculationQuestions.length} 题 |`);
-  lines.push(`| 五、简答题 | 4~5 题 | 6+6+6+7 = **25 分** | ${shortAnswerQuestions.length} 题 |`);
+  lines.push(`| 四、计算题 | 2 题左右 | 2 × 10 = **20 分** | ${calculationQuestions.length} 题 |`);
+  lines.push(`| 五、简答题 | 4 题左右 | 6+6+6+7 = **25 分** | ${shortAnswerQuestions.length} 题 |`);
   lines.push(`| 六、论述题 | 1 题 | 1 × 20 = **20 分** | ${essayQuestions.length} 题 |`);
-  lines.push(`| **合计** | **约 32~34 题** | **100 分** | **${practiceTotal} 题** |`);
+  lines.push(`| **合计** | **约 32 题** | **100 分** | **${practiceTotal} 题** |`);
   lines.push('');
 
   // TOC
@@ -140,11 +140,11 @@ function buildMarkdown(): string {
   for (const ch of chaptersMeta) {
     lines.push(`   - ${ch.title}（${ch.totalQuestions} 题）`);
   }
-  lines.push(`2. [第二部分：两次平时作业精讲（共 ${homeworkQuestions.length} 题）](#第二部分两次平时作业精讲共-${homeworkQuestions.length}-题)`);
+  lines.push(`2. [第二部分：核心例题与计算演练本（共 ${homeworkQuestions.length} 题）](#第二部分核心例题与计算演练本共-${homeworkQuestions.length}-题)`);
   lines.push(`3. [第三部分：六大期末题型专项题库（共 ${practiceTotal} 题）](#第三部分六大期末题型专项题库共-${practiceTotal}-题)`);
   lines.push(`   - 一、名词解释（${terminologyQuestions.length} 题）`);
   lines.push(`   - 二、填空题（${fillInQuestions.length} 题）`);
-  lines.push(`   - 三、单项选择题（${singleChoiceQuestions.length} 题，#1–#28 为考前样板原题）`);
+  lines.push(`   - 三、单项选择题（${singleChoiceQuestions.length} 题）`);
   lines.push(`   - 四、计算题（${calculationQuestions.length} 题）`);
   lines.push(`   - 五、简答题（${shortAnswerQuestions.length} 题）`);
   lines.push(`   - 六、论述题（${essayQuestions.length} 题）`);
@@ -179,11 +179,12 @@ function buildMarkdown(): string {
   lines.push('');
 
   // Part 2: Homework
-  lines.push(`## 第二部分：两次平时作业精讲（共 ${homeworkQuestions.length} 题）`);
+  lines.push(`## 第二部分：核心例题与计算演练本（共 ${homeworkQuestions.length} 题）`);
   lines.push('');
   for (const h of homeworkQuestions) {
-    const pptRef = HOMEWORK_PPT_REFS[h.id] ? `（${HOMEWORK_PPT_REFS[h.id]}）` : '';
-    lines.push(`### 作业 ${h.id}｜${h.chapterTitle}${pptRef}`);
+    const srcText = h.sourceLabel || HOMEWORK_PPT_REFS[h.id] || '';
+    const pptRef = srcText ? `（${srcText}）` : '';
+    lines.push(`### 例题 ${h.id}｜${h.chapterTitle}${pptRef}`);
     lines.push('');
     lines.push(`**题目**：${cleanMarkdown(stripTrailingPptTag(h.question))}`);
     lines.push('');
@@ -205,8 +206,8 @@ function buildMarkdown(): string {
   lines.push(`### 一、名词解释（${terminologyQuestions.length} 题）`);
   lines.push('');
   for (const t of terminologyQuestions) {
-    const pptRef = TERM_PPT_REFS[t.id] ? `（${TERM_PPT_REFS[t.id]}）` : '';
-    lines.push(`**${t.id}. ${cleanMarkdown(t.term)}**（${chapterName(t.chapterId)}${pptRef ? ' · ' + TERM_PPT_REFS[t.id] : ''}）`);
+    const srcText = t.sourceLabel || TERM_PPT_REFS[t.id] || '';
+    lines.push(`**${t.id}. ${cleanMarkdown(t.term)}**（${chapterName(t.chapterId)}${srcText ? ' · ' + srcText : ''}）`);
     lines.push('');
     lines.push(`> ${cleanMarkdown(t.definition)}`);
     if (t.nature || t.functionOrFeature) {
@@ -222,7 +223,8 @@ function buildMarkdown(): string {
   lines.push(`### 二、填空题（${fillInQuestions.length} 题）`);
   lines.push('');
   for (const f of fillInQuestions) {
-    const refTag = FILL_PPT_REFS[f.id] ? ` · ${FILL_PPT_REFS[f.id]}` : '';
+    const srcText = f.sourceLabel || FILL_PPT_REFS[f.id] || '';
+    const refTag = srcText ? ` · ${srcText}` : '';
     lines.push(`**${f.id}.** （${chapterName(f.chapterId)}${refTag}）${cleanMarkdown(f.stem)}`);
     lines.push('');
     const expl = f.explanation ? ` ｜ **解析**：${cleanMarkdown(f.explanation)}` : '';
@@ -233,10 +235,11 @@ function buildMarkdown(): string {
   lines.push('');
 
   // 3.3 Single Choice
-  lines.push(`### 三、单项选择题（${singleChoiceQuestions.length} 题，#1–#28 为考前样板原题）`);
+  lines.push(`### 三、单项选择题（${singleChoiceQuestions.length} 题）`);
   lines.push('');
   for (const sc of singleChoiceQuestions) {
-    const refTag = CHOICE_PPT_REFS[sc.id] ? ` · ${CHOICE_PPT_REFS[sc.id]}` : '';
+    const srcText = sc.sourceLabel || CHOICE_PPT_REFS[sc.id] || '';
+    const refTag = srcText ? ` · ${srcText}` : '';
     lines.push(`**${sc.id}.** （${chapterName(sc.chapterId)}${refTag}）${cleanMarkdown(sc.stem)}`);
     lines.push('');
     lines.push(`- A. ${cleanMarkdown(sc.options.A)}`);
@@ -254,7 +257,8 @@ function buildMarkdown(): string {
   lines.push(`### 四、计算题（${calculationQuestions.length} 题）`);
   lines.push('');
   for (const calc of calculationQuestions) {
-    const refTag = CALC_PPT_REFS[calc.id] ? ` · ${CALC_PPT_REFS[calc.id]}` : '';
+    const srcText = calc.sourceLabel || CALC_PPT_REFS[calc.id] || '';
+    const refTag = srcText ? ` · ${srcText}` : '';
     const titleStr = calc.title ? `：${calc.title}` : '';
     lines.push(`#### 计算 ${calc.id}${titleStr}（${chapterName(calc.chapterId)}${refTag} · ${calc.totalPoints} 分）`);
     lines.push('');
@@ -280,7 +284,8 @@ function buildMarkdown(): string {
   lines.push(`### 五、简答题（${shortAnswerQuestions.length} 题）`);
   lines.push('');
   for (const sa of shortAnswerQuestions) {
-    const refTag = SHORT_PPT_REFS[sa.id] ? ` · ${SHORT_PPT_REFS[sa.id]}` : '';
+    const srcText = sa.sourceLabel || SHORT_PPT_REFS[sa.id] || '';
+    const refTag = srcText ? ` · ${srcText}` : '';
     const titleSuffix = sa.title ? `：${sa.title}` : '';
     lines.push(`#### 简答 ${sa.id}${titleSuffix}（${chapterName(sa.chapterId)}${refTag} · ${sa.totalPoints} 分）`);
     lines.push('');
@@ -306,7 +311,8 @@ function buildMarkdown(): string {
   lines.push(`### 六、论述题（${essayQuestions.length} 题）`);
   lines.push('');
   for (const eq of essayQuestions) {
-    const refTag = ESSAY_PPT_REFS[eq.id] ? ` · ${ESSAY_PPT_REFS[eq.id]}` : '';
+    const srcText = eq.sourceLabel || ESSAY_PPT_REFS[eq.id] || '';
+    const refTag = srcText ? ` · ${srcText}` : '';
     lines.push(`#### 论述 ${eq.id}：${eq.title}（${eq.chapterRange}${refTag} · ${eq.totalPoints} 分）`);
     lines.push('');
     lines.push(`**题目**：${cleanMarkdown(eq.question)}`);

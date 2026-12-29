@@ -17,199 +17,176 @@ function assert(condition, message) {
 
 async function runTests() {
   console.log('====================================================');
-  console.log('  International Finance Study Console - QA Suite    ');
+  console.log('  Macroeconomics Study Console v2.0 - QA Suite      ');
   console.log('====================================================\n');
 
-  console.log('--- Phase 1: File Existence Verification ---');
+  console.log('--- Phase 1: File Existence & Handbook Verification ---');
   const requiredFiles = [
     'src/data/types.ts',
     'src/data/chapters.ts',
+    'src/data/handbookSections.ts',
+    'src/data/macroeconomicsData.ts',
     'src/data/recitation.ts',
+    'src/data/homeworkData.ts',
     'src/data/homework.ts',
     'src/data/terminology.ts',
     'src/data/examData.ts',
+    'src/data/exam.ts',
     'src/data/keywords.ts',
+    'src/data/index.ts',
     'src/services/syncService.ts',
+    'src/services/annotationStorage.ts',
     'src/components/common/MarkdownViewer.tsx',
     'src/components/common/ClayQuestionNav.tsx',
-    'src/components/MiddleNav.tsx',
+    'src/components/common/ChapterSelect.tsx',
+    'src/components/common/SourceSelect.tsx',
+    'src/components/common/StylusOverlay.tsx',
     'src/components/Header.tsx',
     'src/components/LeftSidebar.tsx',
     'src/components/RightSidebar.tsx',
     'src/components/RecitationCanvas.tsx',
     'src/components/HomeworkCanvas.tsx',
     'src/components/PracticeCanvas.tsx',
+    'src/components/PracticePaperView.tsx',
     'src/components/MockExamCanvas.tsx',
+    'src/components/HandbookCanvas.tsx',
     'src/components/SyncModal.tsx',
     'src/App.tsx',
-    'src/index.css'
+    'src/index.css',
+    'public/handbook/index.html',
+    'public/handbook/handbook-section.css',
+    'docs/宏观经济学_期末复习全书汇总.md',
   ];
 
   for (const file of requiredFiles) {
-    const filePath = path.join(ROOT_DIR, file);
-    assert(fs.existsSync(filePath), `File exists: ${file}`);
+    assert(fs.existsSync(path.join(ROOT_DIR, file)), `File exists: ${file}`);
   }
 
-  console.log('\n--- Phase 2: Code & Feature Verification ---');
-  try {
-    // 1. Check Header full-width
-    const headerCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/Header.tsx'), 'utf-8');
-    assert(!headerCode.includes('max-w-[1600px] mx-auto'), 'Header does NOT contain max-w-[1600px] mx-auto (full width achieved)');
+  const sectionsDir = path.join(ROOT_DIR, 'public/handbook/sections');
+  const expectedSections = [
+    'intro',
+    'ch1',
+    'ch2',
+    'ch3',
+    'ch4',
+    'ch5',
+    'ch6',
+    'ch7',
+    'ch8',
+    'models',
+    'types',
+    'review-summary',
+    'review-drills',
+    'past-papers',
+  ];
+  const sectionFiles = fs.existsSync(sectionsDir)
+    ? fs.readdirSync(sectionsDir).filter((f) => f.endsWith('.html'))
+    : [];
+  assert(sectionFiles.length === 14, `public/handbook/sections has exactly 14 HTML files (got ${sectionFiles.length})`);
 
-    // 2. Check App full-width
-    const appCode = fs.readFileSync(path.join(ROOT_DIR, 'src/App.tsx'), 'utf-8');
-    assert(!appCode.includes('max-w-[1600px] w-full mx-auto'), 'App does NOT contain max-w-[1600px] w-full mx-auto (full width layout)');
+  const sectionIssues = [];
+  expectedSections.forEach((id, idx) => {
+    const f = `${id}.html`;
+    const fp = path.join(sectionsDir, f);
+    if (!fs.existsSync(fp)) {
+      sectionIssues.push(`${f}: missing`);
+      return;
+    }
+    const html = fs.readFileSync(fp, 'utf-8');
+    if (html.includes('<span class="katex-error"')) sectionIssues.push(`${f}: katex-error`);
+    if (/<canvas|createElement\(['"]canvas['"]\)/.test(html)) sectionIssues.push(`${f}: legacy canvas`);
+    if (!html.includes('hb-stylus-svg')) sectionIssues.push(`${f}: missing hb-stylus-svg`);
+    if (!html.includes('macro_stylus_v1:')) sectionIssues.push(`${f}: missing macro_stylus_v1 key`);
+    if (!html.includes(`${idx + 1} / 14`)) sectionIssues.push(`${f}: missing page ${idx + 1} / 14`);
+    if (/(?:src|href)=["']https?:\/\//i.test(html)) sectionIssues.push(`${f}: external CDN link`);
+    for (const ad of ['诚邀学', '扫码看答案', 'QQ3201177180', '稀缺资源']) {
+      if (html.includes(ad)) sectionIssues.push(`${f}: watermark/ad leak (${ad})`);
+    }
+  });
+  assert(sectionIssues.length === 0, `All 14 handbook sections pass SVG/KaTeX/offline/ad-free/page checks (${sectionIssues.join('; ')})`);
 
-    // 3. Check RightSidebar is rendered in all modes
-    assert(appCode.includes('<RightSidebar'), 'RightSidebar is mounted');
-    assert(!appCode.includes("{currentMode === 'recitation' && (\n          <RightSidebar"), 'RightSidebar is NOT restricted only to recitation mode');
+  const imgDir = path.join(ROOT_DIR, 'public/handbook/img');
+  const expectedImgs = ['circular-flow.png', 'keynesian-cross.png', 'fiscal-ad-shift.jpg', 'lras-neutrality.jpg'];
+  const missingImgs = expectedImgs.filter((fn) => !fs.existsSync(path.join(imgDir, fn)));
+  assert(missingImgs.length === 0, `public/handbook/img has all 4 verified diagrams (${missingImgs.join(', ')})`);
 
-    // 4. Check that "已吃透" is discarded
-    assert(!appCode.includes('masteredList') && !appCode.includes('toggleMastered'), 'Study state uses clean memorized array, discarded old 已吃透');
+  const fullBookHtml = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/index.html'), 'utf-8');
+  const fullBookBad = ['诚邀学', '扫码看答案', 'QQ3201177180', '稀缺资源'].filter((ad) => fullBookHtml.includes(ad));
+  assert(fullBookBad.length === 0, `public/handbook/index.html has zero watermark/ad leaks (${fullBookBad.join(', ')})`);
 
-    // 5. Check SyncService uses textdb.online
-    const syncCode = fs.readFileSync(path.join(ROOT_DIR, 'src/services/syncService.ts'), 'utf-8');
-    assert(syncCode.includes('textdb.online') && syncCode.includes('SHA-256'), 'SyncService uses textdb.online SHA-256 cloud KV sync');
+  const fontsDir = path.join(ROOT_DIR, 'public/handbook/fonts');
+  const woffCount = fs.existsSync(fontsDir)
+    ? fs.readdirSync(fontsDir).filter((f) => f.endsWith('.woff2')).length
+    : 0;
+  assert(woffCount >= 20, `public/handbook/fonts contains >= 20 KaTeX woff2 files (got ${woffCount})`);
 
-    // 6. Check MarkdownViewer supports cute washi tape (贴纸胶带) cloze masking (NO ...揭开, NO blurry shadow)
-    const mdViewerCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/common/MarkdownViewer.tsx'), 'utf-8');
-    assert(mdViewerCode.includes('maskKeywords') && mdViewerCode.includes('repeating-linear-gradient') && mdViewerCode.includes('role="button"'), 'MarkdownViewer applies cute washi tape (贴纸胶带) overlay directly over keyword');
+  console.log('\n--- Phase 2: Architecture & Zero-Leak Guardrails ---');
+  const read = (rel) => fs.readFileSync(path.join(ROOT_DIR, rel), 'utf-8');
 
-    // 7. Check that "共 N 点" is RETAINED per user explicit demand!
-    assert(mdViewerCode.includes('共 {badgeNum} 点'), 'MarkdownViewer RETAINS the "共 N 点" amber badge per user demand');
+  const headerCode = read('src/components/Header.tsx');
+  assert(headerCode.includes('宏观经济学') && headerCode.includes('全本讲义') && headerCode.includes('onGoHome'), 'Header has 宏观经济学, 全本讲义 & onGoHome logo');
+  assert(headerCode.includes('h-14') && !/<header[^>]*border-b/.test(headerCode), 'Header is h-14 without border-b');
 
-    // 8. Check that outline subheadings like （一）/（二）use green text color (NO background boxes!)
-    assert(mdViewerCode.includes('isSubheading') && mdViewerCode.includes('text-emerald-600') && !mdViewerCode.includes('bg-indigo-50'), 'MarkdownViewer styles summary subheadings (（一）/（二）) in distinct green text color without background boxes');
+  const indexCss = read('src/index.css');
+  assert(indexCss.includes('.paper-canvas > header') && indexCss.includes('z-index: 40'), 'index.css enforces .paper-canvas > header { z-index: 40 }');
+  assert(indexCss.includes(':not(header):not([data-portal-modal])'), 'index.css protects [data-portal-modal]');
+  assert(indexCss.includes('.paper-btn') && indexCss.includes('.paper-t2-tab') && indexCss.includes('.paper-mask-m2'), 'index.css includes Scheme-1, T2, and M2 classes');
 
-    // 9. Check that keywords use cute rose-pink font (NOT black, NOT green!) and 4-tier hierarchy is present
-    assert(mdViewerCode.includes('CENTRAL_BANKING_KEYWORDS') && mdViewerCode.includes('text-rose-600 dark:text-rose-400'), 'MarkdownViewer renders keywords in cute rose-pink font (NEITHER black NOR green)');
-    assert(
-      mdViewerCode.includes('text-indigo-700 dark:text-indigo-300') &&
-      mdViewerCode.includes('根据课件|根据教材') &&
-      mdViewerCode.includes('text-slate-500 dark:text-slate-400'),
-      'MarkdownViewer implements 4-tier hierarchy (indigo lead phrases + slate-500 source lines)'
-    );
+  const syncCode = read('src/services/syncService.ts');
+  assert(
+    syncCode.includes('dweet.cc') &&
+      syncCode.includes('sha256Hex') &&
+      syncCode.includes("CLOUD_NAMESPACE = 'macro_v2:'") &&
+      syncCode.includes("SYNC_CODE_PREFIX = 'MACRO:'") &&
+      !syncCode.includes('textdb.online'),
+    'syncService uses dweet.cc + pure-JS sha256Hex + macro_v2: + MACRO:'
+  );
 
-    // 10. Check MockExamCanvas has vertical scrolling and pinned countdown bar
-    const mockExamCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/MockExamCanvas.tsx'), 'utf-8');
-    assert(mockExamCode.includes('overflow-y-auto'), 'MockExamCanvas includes overflow-y-auto for smooth paper scrolling');
-    assert(mockExamCode.includes('Fixed Top Exam Header (Pinned permanently'), 'MockExamCanvas pins top timer bar to prevent floating overlap');
-    assert(!mockExamCode.includes('规范3分答题法：定义1.5分+性质1分+职能0.5分'), 'MockExamCanvas removes artificial 3-pt formula text');
+  const studyStateCode = read('src/hooks/useStudyState.ts');
+  assert(studyStateCode.includes('macro_study_state_v1') && studyStateCode.includes('didMountRef'), 'useStudyState keeps macro_study_state_v1 & didMountRef guard');
 
-    // 11. Check RecitationCanvas does NOT contain "标准答案与采分要点" or "背诵与参考解答"
-    const recitationCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/RecitationCanvas.tsx'), 'utf-8');
-    assert(!recitationCode.includes('标准答案与采分要点'), 'RecitationCanvas does NOT contain "标准答案与采分要点"');
-    assert(!recitationCode.includes('背诵与参考解答'), 'RecitationCanvas does NOT contain "背诵与参考解答" (redundant banner removed)');
-    assert(recitationCode.includes('{currentQ.id}.') && recitationCode.includes('text-slate-900 dark:text-white'), 'RecitationCanvas displays question number in pure black font');
+  const stylusSrc = read('src/components/common/StylusOverlay.tsx');
+  assert(!/canvas\.style\.(width|height)\s*=/.test(stylusSrc) && stylusSrc.includes('16384') && stylusSrc.includes('headerLeft'), 'StylusOverlay supports L4 unified header & caps height at 16384');
 
-    // 12. Check HomeworkCanvas restores question title, black 1. question number, and passes curated keywords
-    const homeworkCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/HomeworkCanvas.tsx'), 'utf-8');
-    assert(!homeworkCode.includes('作业标准参考解答'), 'HomeworkCanvas does NOT contain "作业标准参考解答"');
-    assert(homeworkCode.includes('{currentQ.id}.') && homeworkCode.includes('{currentQ.question}'), 'HomeworkCanvas correctly renders question stem and id');
-    assert(homeworkCode.includes('keywords={currentQ.keywords}'), 'HomeworkCanvas passes curated keywords={currentQ.keywords} to MarkdownViewer');
+  const mockSrc = read('src/components/MockExamCanvas.tsx');
+  assert(!mockSrc.includes('<select') && mockSrc.includes('返回模考封面'), 'MockExamCanvas has 0 <select> and 返回模考封面 button');
 
-    // 13. Check RightSidebar does NOT contain "考点分值："
-    const rightSidebarCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/RightSidebar.tsx'), 'utf-8');
-    assert(!rightSidebarCode.includes('考点分值：') && !rightSidebarCode.includes('pointFilter'), 'RightSidebar does NOT divide questions by score or pointFilter');
+  const viteCfg = read('vite.config.ts');
+  assert(viteCfg.includes("base: '/macroeconomics-study-console/'"), "vite.config.ts base is '/macroeconomics-study-console/'");
 
-    // 14. Check LeftSidebar has wider width, clean chapter title, and supports collapsing
-    const leftSidebarCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/LeftSidebar.tsx'), 'utf-8');
-    assert(leftSidebarCode.includes('w-76 lg:w-80'), 'LeftSidebar has widened width w-76 lg:w-80');
-    assert(leftSidebarCode.includes('cleanTitle'), 'LeftSidebar formats clean chapter title without redundant prefix');
-    assert(leftSidebarCode.includes('isCollapsed') && leftSidebarCode.includes('onToggleCollapse'), 'LeftSidebar supports collapsing and expanding');
-
-    // 15. Check PracticeCanvas properly accesses single choice and calculation fields, and avoids flapping verbose buttons
-    const practiceCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/PracticeCanvas.tsx'), 'utf-8');
-    assert(practiceCode.includes('currentChoice.options[key]') && practiceCode.includes('currentChoice.rationale'), 'PracticeCanvas accesses singleChoice options and rationale correctly');
-    assert(practiceCode.includes('currentCalc.question') && practiceCode.includes('currentCalc.sampleAnswer'), 'PracticeCanvas accesses calculation question and sampleAnswer correctly');
-    assert(practiceCode.includes('currentChoiceIndex') && practiceCode.includes('currentCalcIndex'), 'PracticeCanvas supports external question index jumping');
-    assert(!practiceCode.includes('揭开参考关键词 (Space)'), 'PracticeCanvas eliminated verbose 揭开参考关键词 (Space) button');
-
-    // 16. Check RightSidebar has clickable buttons for all 6 practice types
-    assert(
-      rightSidebarCode.includes('onSelectChoiceIndex') &&
-      rightSidebarCode.includes('onSelectCalcIndex') &&
-      rightSidebarCode.includes('onSelectFillIndex') &&
-      rightSidebarCode.includes('onSelectShortIndex') &&
-      rightSidebarCode.includes('onSelectEssayIndex'),
-      'RightSidebar has clickable buttons for choice, calc, fill, short, and essay drills'
-    );
-
-    // 16b. Check redesigned RightSidebar tabs, clickable outline, dynamic term count, collapse, and a11y
-    assert(
-      rightSidebarCode.includes('role="tablist"') &&
-      rightSidebarCode.includes('role="tab"') &&
-      rightSidebarCode.includes('aria-selected') &&
-      rightSidebarCode.includes('onSelectSection') &&
-      rightSidebarCode.includes('onJumpToPracticeTerm') &&
-      rightSidebarCode.includes('isCollapsed') &&
-      rightSidebarCode.includes('onToggleCollapse') &&
-      rightSidebarCode.includes('terminologyList.length') &&
-      !rightSidebarCode.includes('核心名词 (30)') &&
-      !rightSidebarCode.includes('transition-all') &&
-      rightSidebarCode.includes('overscroll-contain') &&
-      rightSidebarCode.includes('sec-terms') &&
-      rightSidebarCode.includes('sec-essay'),
-      'RightSidebar implements redesigned 3-tab segmented control, clickable onSelectSection outline, dynamic terminology count, collapse, and a11y'
-    );
-
-    // 17. Check ClayQuestionNav has fixed concise button labels, zero hover tooltips, and NO undefined memorizedLabel
-    const navCode = fs.readFileSync(path.join(ROOT_DIR, 'src/components/common/ClayQuestionNav.tsx'), 'utf-8');
-    assert(navCode.includes('actionLabel') && !navCode.includes('title=') && !navCode.includes('memorizedLabel'), 'ClayQuestionNav uses invariant concise labels, zero title tooltips, and zero undefined memorizedLabel crash');
-
-    // 18. Check PracticeCanvas aligns all 6 practice tabs with exact labels and ClayQuestionNav + 掌握/收藏
-    assert(
-      practiceCode.includes('key="terms"') &&
-      practiceCode.includes('key="fill"') &&
-      practiceCode.includes('key="choice"') &&
-      practiceCode.includes('key="calc"') &&
-      practiceCode.includes('key="short"') &&
-      practiceCode.includes('key="essay"') &&
-      practiceCode.includes('modeBadge="名词解释"') &&
-      practiceCode.includes('modeBadge="填空题"') &&
-      practiceCode.includes('modeBadge="单选题"') &&
-      practiceCode.includes('modeBadge="计算题"') &&
-      practiceCode.includes('modeBadge="简答题"') &&
-      practiceCode.includes('modeBadge="论述题"') &&
-      practiceCode.includes('onToggleChoiceMemorized') &&
-      practiceCode.includes('onToggleChoiceStarred') &&
-      practiceCode.includes('onToggleCalcMemorized') &&
-      practiceCode.includes('onToggleCalcStarred') &&
-      practiceCode.includes('onToggleFillMemorized') &&
-      practiceCode.includes('onToggleFillStarred') &&
-      practiceCode.includes('onToggleShortMemorized') &&
-      practiceCode.includes('onToggleShortStarred') &&
-      practiceCode.includes('onToggleEssayMemorized') &&
-      practiceCode.includes('onToggleEssayStarred'),
-      'PracticeCanvas unifies ClayQuestionNav, exact tab/badge names, 掌握, and 收藏 across all 6 practice modes'
-    );
-
-    // 19. Check App.tsx resets chapter selection to index 0 and uses filtered indices (prevents jumping to last question & broken prev button)
-    assert(
-      appCode.includes('safeRecitationIndex') &&
-      appCode.includes('safeHomeworkIndex') &&
-      appCode.includes('filteredHomeworkQuestions.findIndex'),
-      'App.tsx bounds filtered indices and jumps within filtered lists when selecting chapters or questions'
-    );
-    // 20. Check International Finance rebranding & if_ localStorage keys
-    const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf-8');
-    const studyStateCode = fs.readFileSync(path.join(ROOT_DIR, 'src/hooks/useStudyState.ts'), 'utf-8');
-    assert(headerCode.includes('国际金融') && !headerCode.includes('中央银行学'), 'Header displays 国际金融 without 中央银行学');
-    assert(indexHtml.includes('《国际金融》备考控制台') && indexHtml.includes('if_theme'), 'index.html uses 《国际金融》备考控制台 and if_theme');
-    assert(studyStateCode.includes('if_study_state_v3') && !appCode.includes('cb_'), 'App and useStudyState use if_ storage keys with zero cb_ keys');
-    assert(!fs.existsSync(path.join(ROOT_DIR, 'src/data/centralBankingData.ts')), 'Legacy centralBankingData.ts has been removed');
-  } catch (err) {
-    console.error('Error checking layout & features:', err.message);
-    failedAssertions++;
+  // Zero legacy leaks or native <select> across src/
+  const walk = (dir) => {
+    let res = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) res = res.concat(walk(full));
+      else if (/\.(ts|tsx|css)$/.test(entry.name)) res.push(full);
+    }
+    return res;
+  };
+  const srcFiles = walk(path.join(ROOT_DIR, 'src'));
+  const leaks = [];
+  const selects = [];
+  for (const f of srcFiles) {
+    const txt = fs.readFileSync(f, 'utf-8');
+    for (const bad of ['econ_', 'ECON:', 'IF3:', 'CENTRAL_BANKING_KEYWORDS', '计量经济学', '国际金融', 'textdb.online', 'QuestionNoteModal', 'EViewsTableCard']) {
+      if (txt.includes(bad)) leaks.push(`${path.relative(ROOT_DIR, f)} -> ${bad}`);
+    }
+    if (/\.tsx$/.test(f) && txt.includes('<select')) {
+      selects.push(path.relative(ROOT_DIR, f));
+    }
   }
+  assert(leaks.length === 0, `Zero legacy token leaks in src/ (${leaks.join(', ')})`);
+  assert(selects.length === 0, `Zero native <select> elements in src/ (${selects.join(', ')})`);
+
+  const md = read('docs/宏观经济学_期末复习全书汇总.md');
+  assert(!md.includes('\\(') && !/==\d+==/.test(md), 'Exported MD has zero leftover \\( or ==N==');
 
   console.log('\n====================================================');
   console.log(`   QA Suite Finished: ${passedAssertions} PASSED, ${failedAssertions} FAILED`);
   console.log('====================================================\n');
 
-  if (failedAssertions > 0) {
-    process.exit(1);
-  }
+  if (failedAssertions > 0) process.exit(1);
 }
 
 runTests();

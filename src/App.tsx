@@ -20,12 +20,16 @@ const MockExamCanvas = lazy(() =>
 const PracticeCanvas = lazy(() =>
   import('./components/PracticeCanvas').then((m) => ({ default: m.PracticeCanvas }))
 );
+const HandbookCanvas = lazy(() =>
+  import('./components/HandbookCanvas').then((m) => ({ default: m.HandbookCanvas }))
+);
 const SyncModal = lazy(() =>
   import('./components/SyncModal').then((m) => ({ default: m.SyncModal }))
 );
 
 // Authoritative datasets
 import { chaptersMeta } from './data/chapters';
+import { resolveHandbookTarget } from './data/handbookSections';
 import { recitationQuestions } from './data/recitation';
 import { homeworkQuestions } from './data/homework';
 import { terminologyList } from './data/terminology';
@@ -36,6 +40,11 @@ import {
   shortAnswerQuestions,
   essayQuestions,
 } from './data/examData';
+import * as examDataModule from './data/examData';
+import type { MultiChoiceQuestion } from './data/types';
+
+const multiChoiceQuestions: MultiChoiceQuestion[] =
+  (examDataModule as { multiChoiceQuestions?: MultiChoiceQuestion[] }).multiChoiceQuestions || [];
 
 export function App() {
   const {
@@ -47,6 +56,8 @@ export function App() {
     toggleTermStarred,
     toggleChoiceMemorized,
     toggleChoiceStarred,
+    toggleMultiMemorized,
+    toggleMultiStarred,
     toggleCalcMemorized,
     toggleCalcStarred,
     toggleFillMemorized,
@@ -58,14 +69,17 @@ export function App() {
     setChoiceAnswer,
     clearChoiceAnswer,
     clearAllChoiceAnswers,
+    setMultiAnswer,
+    clearMultiAnswer,
+    clearAllMultiAnswers,
     markPracticeAttempted,
     addExamRecord,
     importState,
   } = useStudyState();
 
-  // Load persisted navigation state (mode, chapter, practiceTab, and per-mode indices)
   const initialNavState = useMemo(() => {
     try {
+      if (typeof localStorage === 'undefined' || typeof localStorage.getItem !== 'function') return {};
       const raw = localStorage.getItem('macro_nav_state');
       if (raw) return JSON.parse(raw);
     } catch {
@@ -74,8 +88,8 @@ export function App() {
     return {};
   }, []);
 
-  // Navigation & filters state
   const [currentMode, setCurrentMode] = useState<AppMode>(initialNavState.currentMode || 'recitation');
+  const [handbookAnchor, setHandbookAnchor] = useState<string>(initialNavState.handbookAnchor || 'ch1');
   const [selectedChapterId, setSelectedChapterId] = useState<number | null>(
     initialNavState.selectedChapterId ?? null
   );
@@ -83,33 +97,35 @@ export function App() {
   const [activeFilter, setActiveFilter] = useState<'all' | 'memorized' | 'unmemorized' | 'starred'>('all');
   const [homeworkFilter, setHomeworkFilter] = useState<'all' | 'completed' | 'uncompleted' | 'starred'>('all');
   const [practiceFilter, setPracticeFilter] = useState<'all' | 'unmemorized' | 'memorized' | 'wrong' | 'starred'>('all');
-  const [practiceTab, setPracticeTab] = useState<'terms' | 'fill' | 'choice' | 'calc' | 'short' | 'essay'>(
-    initialNavState.practiceTab === 'truefalse' ? 'calc' : initialNavState.practiceTab || 'terms'
+  const [practiceTab, setPracticeTab] = useState<'terms' | 'fill' | 'choice' | 'multi' | 'calc' | 'short' | 'essay'>(
+    initialNavState.practiceTab || 'terms'
   );
 
-  // Single Source of Truth for question navigation indices (0-based)
   const [recitationIndex, setRecitationIndex] = useState<number>(initialNavState.recitationIndex || 0);
   const [homeworkIndex, setHomeworkIndex] = useState<number>(initialNavState.homeworkIndex || 0);
   const [practiceTermIndex, setPracticeTermIndex] = useState<number>(initialNavState.practiceTermIndex || 0);
   const [practiceChoiceIndex, setPracticeChoiceIndex] = useState<number>(initialNavState.practiceChoiceIndex || 0);
+  const [practiceMultiIndex, setPracticeMultiIndex] = useState<number>(initialNavState.practiceMultiIndex || 0);
   const [practiceCalcIndex, setPracticeCalcIndex] = useState<number>(initialNavState.practiceCalcIndex || 0);
   const [practiceFillIndex, setPracticeFillIndex] = useState<number>(initialNavState.practiceFillIndex || 0);
   const [practiceShortIndex, setPracticeShortIndex] = useState<number>(initialNavState.practiceShortIndex || 0);
   const [practiceEssayIndex, setPracticeEssayIndex] = useState<number>(initialNavState.practiceEssayIndex || 0);
 
-  // Persist navigation state on change
   useEffect(() => {
     try {
+      if (typeof localStorage === 'undefined' || typeof localStorage.setItem !== 'function') return;
       localStorage.setItem(
         'macro_nav_state',
         JSON.stringify({
           currentMode,
+          handbookAnchor,
           selectedChapterId,
           practiceTab,
           recitationIndex,
           homeworkIndex,
           practiceTermIndex,
           practiceChoiceIndex,
+          practiceMultiIndex,
           practiceCalcIndex,
           practiceFillIndex,
           practiceShortIndex,
@@ -121,19 +137,20 @@ export function App() {
     }
   }, [
     currentMode,
+    handbookAnchor,
     selectedChapterId,
     practiceTab,
     recitationIndex,
     homeworkIndex,
     practiceTermIndex,
     practiceChoiceIndex,
+    practiceMultiIndex,
     practiceCalcIndex,
     practiceFillIndex,
     practiceShortIndex,
     practiceEssayIndex,
   ]);
 
-  // Modals & UI state
   const [syncModalOpen, setSyncModalOpen] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
@@ -147,6 +164,7 @@ export function App() {
   const [mobileRightDrawerOpen, setMobileRightDrawerOpen] = useState<boolean>(false);
   const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState<boolean>(() => {
     try {
+      if (typeof localStorage === 'undefined' || typeof localStorage.getItem !== 'function') return false;
       return localStorage.getItem('macro_left_sidebar_collapsed') === 'true';
     } catch {
       return false;
@@ -154,32 +172,39 @@ export function App() {
   });
   const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState<boolean>(() => {
     try {
+      if (typeof localStorage === 'undefined' || typeof localStorage.getItem !== 'function') return false;
       return localStorage.getItem('macro_right_sidebar_collapsed') === 'true';
     } catch {
       return false;
     }
   });
-  const [immersivePractice, setImmersivePractice] = useState<boolean>(() => {
+  const [immersiveMode, setImmersiveMode] = useState<boolean>(() => {
     try {
+      if (typeof localStorage === 'undefined' || typeof localStorage.getItem !== 'function') return false;
       return localStorage.getItem('macro_practice_immersive') === 'true';
     } catch {
       return false;
     }
   });
-  const toggleImmersivePractice = useCallback(() => {
-    setImmersivePractice((prev) => {
+  const toggleImmersive = useCallback(() => {
+    setImmersiveMode((prev) => {
       const next = !prev;
       try {
-        localStorage.setItem('macro_practice_immersive', String(next));
+        if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
+          localStorage.setItem('macro_practice_immersive', String(next));
+        }
       } catch {
         // Ignore storage errors
       }
       return next;
     });
   }, []);
-  const isPracticeImmersiveActive = currentMode === 'practice' && immersivePractice;
+  const isImmersiveActive =
+    (currentMode === 'practice' || currentMode === 'handbook') && immersiveMode;
+
   const [paperTheme, setPaperTheme] = useState<PaperThemeId>(() => {
     try {
+      if (typeof localStorage === 'undefined' || typeof localStorage.getItem !== 'function') return 'ivory';
       return (localStorage.getItem('macro_paper_theme') as PaperThemeId) || 'ivory';
     } catch {
       return 'ivory';
@@ -187,6 +212,7 @@ export function App() {
   });
   const [fontTheme, setFontTheme] = useState<FontThemeId>(() => {
     try {
+      if (typeof localStorage === 'undefined' || typeof localStorage.getItem !== 'function') return 'system';
       return (localStorage.getItem('macro_font_theme') as FontThemeId) || 'system';
     } catch {
       return 'system';
@@ -194,6 +220,7 @@ export function App() {
   });
   const [fontSize, setFontSize] = useState<number>(() => {
     try {
+      if (typeof localStorage === 'undefined' || typeof localStorage.getItem !== 'function') return FONT_SIZE_DEFAULT;
       const raw = Number(localStorage.getItem('macro_font_size'));
       if (Number.isFinite(raw) && raw >= FONT_SIZE_MIN && raw <= FONT_SIZE_MAX) return raw;
     } catch {
@@ -204,39 +231,41 @@ export function App() {
 
   const handleChangePaperTheme = useCallback((next: PaperThemeId) => {
     setPaperTheme(next);
-    try {
-      localStorage.setItem('macro_paper_theme', next);
-    } catch {
-      // Ignore storage errors
-    }
+    try { localStorage.setItem('macro_paper_theme', next); } catch {}
   }, []);
 
   const handleChangeFontTheme = useCallback((next: FontThemeId) => {
     setFontTheme(next);
-    try {
-      localStorage.setItem('macro_font_theme', next);
-    } catch {
-      // Ignore storage errors
-    }
+    try { localStorage.setItem('macro_font_theme', next); } catch {}
   }, []);
 
   const handleChangeFontSize = useCallback((next: number) => {
     const clamped = Math.min(FONT_SIZE_MAX, Math.max(FONT_SIZE_MIN, Math.round(next)));
     setFontSize(clamped);
+    try { localStorage.setItem('macro_font_size', String(clamped)); } catch {}
+  }, []);
+
+  const handleOpenHandbook = useCallback((anchor?: string) => {
+    if (anchor) setHandbookAnchor(anchor);
+    setCurrentMode('handbook');
+  }, []);
+
+  const handleGoHome = useCallback(() => {
+    setCurrentMode('recitation');
+    setImmersiveMode(false);
     try {
-      localStorage.setItem('macro_font_size', String(clamped));
+      if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
+        localStorage.setItem('macro_practice_immersive', 'false');
+      }
     } catch {
       // Ignore storage errors
     }
   }, []);
 
-  // Close mobile right drawer on Escape
   useEffect(() => {
     if (!mobileRightDrawerOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setMobileRightDrawerOpen(false);
-      }
+      if (e.key === 'Escape') setMobileRightDrawerOpen(false);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -245,11 +274,7 @@ export function App() {
   const toggleLeftSidebarCollapsed = useCallback(() => {
     setLeftSidebarCollapsed((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem('macro_left_sidebar_collapsed', String(next));
-      } catch {
-        // Ignore storage errors
-      }
+      try { localStorage.setItem('macro_left_sidebar_collapsed', String(next)); } catch {}
       return next;
     });
   }, []);
@@ -257,11 +282,7 @@ export function App() {
   const toggleRightSidebarCollapsed = useCallback(() => {
     setRightSidebarCollapsed((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem('macro_right_sidebar_collapsed', String(next));
-      } catch {
-        // Ignore storage errors
-      }
+      try { localStorage.setItem('macro_right_sidebar_collapsed', String(next)); } catch {}
       return next;
     });
   }, []);
@@ -272,9 +293,7 @@ export function App() {
       if (selectedChapterId && q.chapterId !== selectedChapterId) return false;
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase();
-        const matchesTitle = q.title.toLowerCase().includes(query);
-        const matchesContent = q.content.toLowerCase().includes(query);
-        if (!matchesTitle && !matchesContent) return false;
+        if (!q.title.toLowerCase().includes(query) && !q.content.toLowerCase().includes(query)) return false;
       }
       if (activeFilter === 'memorized' && !state.memorized.includes(q.id)) return false;
       if (activeFilter === 'unmemorized' && state.memorized.includes(q.id)) return false;
@@ -289,9 +308,7 @@ export function App() {
       if (selectedChapterId && q.chapterId !== selectedChapterId) return false;
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase();
-        const matchTitle = q.question.toLowerCase().includes(query);
-        const matchAns = q.answer.toLowerCase().includes(query);
-        if (!matchTitle && !matchAns) return false;
+        if (!q.question.toLowerCase().includes(query) && !q.answer.toLowerCase().includes(query)) return false;
       }
       if (homeworkFilter === 'completed' && !state.homeworkCompleted.includes(q.id)) return false;
       if (homeworkFilter === 'uncompleted' && state.homeworkCompleted.includes(q.id)) return false;
@@ -300,7 +317,6 @@ export function App() {
     });
   }, [selectedChapterId, searchQuery, homeworkFilter, state.homeworkCompleted, state.starred]);
 
-  // Chapter-scoped counts for filter pills
   const chapterRecitationBase = useMemo(
     () => recitationQuestions.filter((q) => !selectedChapterId || q.chapterId === selectedChapterId),
     [selectedChapterId]
@@ -345,14 +361,12 @@ export function App() {
     []
   );
 
-  // Handle Chapter selection from LeftSidebar (filtered list starts at index 0)
   const handleSelectChapter = useCallback((chId: number | null) => {
     setSelectedChapterId(chId);
     setRecitationIndex(0);
     setHomeworkIndex(0);
   }, []);
 
-  // Jump to specific recitation question by absolute question id
   const handleJumpToRecitationId = useCallback((qId: number) => {
     const filteredIdx = filteredRecitationQuestions.findIndex((q) => q.id === qId);
     if (filteredIdx !== -1) {
@@ -362,20 +376,13 @@ export function App() {
     const idx = recitationQuestions.findIndex((q) => q.id === qId);
     if (idx !== -1) {
       const targetQ = recitationQuestions[idx];
-      if (selectedChapterId && targetQ.chapterId !== selectedChapterId) {
-        setSelectedChapterId(null);
-      }
-      if (activeFilter !== 'all') {
-        setActiveFilter('all');
-      }
-      if (searchQuery.trim()) {
-        setSearchQuery('');
-      }
+      if (selectedChapterId && targetQ.chapterId !== selectedChapterId) setSelectedChapterId(null);
+      if (activeFilter !== 'all') setActiveFilter('all');
+      if (searchQuery.trim()) setSearchQuery('');
       setRecitationIndex(idx);
     }
   }, [filteredRecitationQuestions, selectedChapterId, activeFilter, searchQuery]);
 
-  // Jump to specific homework question by absolute question id
   const handleJumpToHomeworkId = useCallback((qId: number) => {
     const filteredIdx = filteredHomeworkQuestions.findIndex((q) => q.id === qId);
     if (filteredIdx !== -1) {
@@ -385,20 +392,13 @@ export function App() {
     const idx = homeworkQuestions.findIndex((q) => q.id === qId);
     if (idx !== -1) {
       const targetQ = homeworkQuestions[idx];
-      if (selectedChapterId && targetQ.chapterId !== selectedChapterId) {
-        setSelectedChapterId(null);
-      }
-      if (homeworkFilter !== 'all') {
-        setHomeworkFilter('all');
-      }
-      if (searchQuery.trim()) {
-        setSearchQuery('');
-      }
+      if (selectedChapterId && targetQ.chapterId !== selectedChapterId) setSelectedChapterId(null);
+      if (homeworkFilter !== 'all') setHomeworkFilter('all');
+      if (searchQuery.trim()) setSearchQuery('');
       setHomeworkIndex(idx);
     }
   }, [filteredHomeworkQuestions, selectedChapterId, homeworkFilter, searchQuery]);
 
-  // Jump to a specific chapter section in recitation mode
   const handleJumpToSection = useCallback((chapterId: number, sectionId: string) => {
     setCurrentMode('recitation');
     setSelectedChapterId(chapterId);
@@ -409,17 +409,13 @@ export function App() {
     setRecitationIndex(secIdx !== -1 ? secIdx : 0);
   }, []);
 
-  // Jump to a specific terminology item in practice mode
   const handleJumpToPracticeTerm = useCallback((termId: number) => {
     setCurrentMode('practice');
     setPracticeTab('terms');
     const idx = terminologyList.findIndex((t) => t.id === termId);
-    if (idx !== -1) {
-      setPracticeTermIndex(idx);
-    }
+    if (idx !== -1) setPracticeTermIndex(idx);
   }, []);
 
-  // Bounded indices & current active questions
   const safeRecitationIndex = Math.min(
     Math.max(0, recitationIndex),
     Math.max(0, filteredRecitationQuestions.length - 1)
@@ -440,24 +436,13 @@ export function App() {
       return `${currentHomeworkQ.question}\n${currentHomeworkQ.answer}`;
     }
     if (currentMode === 'practice') {
-      if (practiceTab === 'terms' && currentTerm) {
-        return `${currentTerm.term}\n${currentTerm.definition}`;
-      }
-      if (practiceTab === 'fill' && fillInQuestions[practiceFillIndex]) {
-        return fillInQuestions[practiceFillIndex].stem;
-      }
-      if (practiceTab === 'choice' && singleChoiceQuestions[practiceChoiceIndex]) {
-        return singleChoiceQuestions[practiceChoiceIndex].stem;
-      }
-      if (practiceTab === 'calc' && calculationQuestions[practiceCalcIndex]) {
-        return calculationQuestions[practiceCalcIndex].question;
-      }
-      if (practiceTab === 'short' && shortAnswerQuestions[practiceShortIndex]) {
-        return shortAnswerQuestions[practiceShortIndex].question;
-      }
-      if (practiceTab === 'essay' && essayQuestions[practiceEssayIndex]) {
-        return essayQuestions[practiceEssayIndex].question;
-      }
+      if (practiceTab === 'terms' && currentTerm) return `${currentTerm.term}\n${currentTerm.definition}`;
+      if (practiceTab === 'fill' && fillInQuestions[practiceFillIndex]) return fillInQuestions[practiceFillIndex].stem;
+      if (practiceTab === 'choice' && singleChoiceQuestions[practiceChoiceIndex]) return singleChoiceQuestions[practiceChoiceIndex].stem;
+      if (practiceTab === 'multi' && multiChoiceQuestions[practiceMultiIndex]) return multiChoiceQuestions[practiceMultiIndex].stem;
+      if (practiceTab === 'calc' && calculationQuestions[practiceCalcIndex]) return calculationQuestions[practiceCalcIndex].question;
+      if (practiceTab === 'short' && shortAnswerQuestions[practiceShortIndex]) return shortAnswerQuestions[practiceShortIndex].question;
+      if (practiceTab === 'essay' && essayQuestions[practiceEssayIndex]) return essayQuestions[practiceEssayIndex].question;
     }
     return '';
   }, [
@@ -468,32 +453,19 @@ export function App() {
     currentTerm,
     practiceFillIndex,
     practiceChoiceIndex,
+    practiceMultiIndex,
     practiceCalcIndex,
     practiceShortIndex,
     practiceEssayIndex,
   ]);
 
-  // Check URL query parameters for QR code sync handoff (?account=xxx&sync=pull)
+  // Handle ?account=...&p=MACRO:... direct snapshot or ?account=...&sync=pull on startup
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const acc = params.get('account');
-    const shouldSync = params.get('sync') === 'pull';
-    if (acc) {
-      syncService.setAccount(acc);
-      if (shouldSync) {
-        syncService.pullFromCloud().then((res) => {
-          if (res.ok && res.found && res.state) {
-            importState(res.state as any);
-          }
-        });
-      }
-    }
+    syncService.checkUrlParamsOnStartup(importState);
   }, [importState]);
 
   const rightSidebarProps = {
-    currentMode: (currentMode === 'mock-exam' ? 'exam' : currentMode) as 'recitation' | 'homework' | 'practice' | 'exam',
-    // Recitation props
+    currentMode: (currentMode === 'mock-exam' ? 'exam' : currentMode === 'handbook' ? 'recitation' : currentMode) as 'recitation' | 'homework' | 'practice' | 'exam',
     recitationQuestions,
     currentRecitationQuestionId: currentRecitationQ?.id || 1,
     onSelectRecitationQuestionId: handleJumpToRecitationId,
@@ -501,14 +473,12 @@ export function App() {
     starredList: state.starred,
     activeFilter,
     onSelectFilter: setActiveFilter,
-    // Homework props
     homeworkQuestions,
     currentHomeworkQuestionId: currentHomeworkQ?.id || 1,
     onSelectHomeworkQuestionId: handleJumpToHomeworkId,
     homeworkCompletedList: state.homeworkCompleted,
     selectedHomeworkChapter: selectedChapterId,
     onSelectHomeworkChapter: handleSelectChapter,
-    // Terminology & Practice props
     terminologyList,
     currentTermId: currentTerm?.id || 1,
     onSelectTermId: (termId: number) => {
@@ -519,6 +489,8 @@ export function App() {
     termStarredList: state.termStarred || [],
     choiceMemorizedList: state.choiceMemorized || [],
     choiceStarredList: state.choiceStarred || [],
+    multiMemorizedList: state.multiMemorized || [],
+    multiStarredList: state.multiStarred || [],
     calcMemorizedList: state.calcMemorized || [],
     calcStarredList: state.calcStarred || [],
     fillMemorizedList: state.fillMemorized || [],
@@ -529,12 +501,15 @@ export function App() {
     essayStarredList: state.essayStarred || [],
     practiceTab,
     choiceCount: singleChoiceQuestions.length,
+    multiCount: multiChoiceQuestions.length,
     calcCount: calculationQuestions.length,
     fillCount: fillInQuestions.length,
     shortCount: shortAnswerQuestions.length,
     essayCount: essayQuestions.length,
     currentChoiceIndex: practiceChoiceIndex,
     onSelectChoiceIndex: setPracticeChoiceIndex,
+    currentMultiIndex: practiceMultiIndex,
+    onSelectMultiIndex: setPracticeMultiIndex,
     currentCalcIndex: practiceCalcIndex,
     onSelectCalcIndex: setPracticeCalcIndex,
     currentFillIndex: practiceFillIndex,
@@ -543,7 +518,6 @@ export function App() {
     onSelectShortIndex: setPracticeShortIndex,
     currentEssayIndex: practiceEssayIndex,
     onSelectEssayIndex: setPracticeEssayIndex,
-    // Chapter metadata & redesign props
     currentChapterId:
       currentMode === 'homework'
         ? currentHomeworkQ?.chapterId || 1
@@ -557,7 +531,6 @@ export function App() {
     chapters: chaptersMeta,
   };
 
-  // Compute active practice tab progress for LeftSidebar chapter bars & collapsed badges
   const leftSidebarPracticeProgress = useMemo(() => {
     switch (practiceTab) {
       case 'choice': {
@@ -575,48 +548,51 @@ export function App() {
           wrongIds,
         };
       }
+      case 'multi': {
+        const answers = state.practiceMultiAnswers || {};
+        const answeredIds = Object.keys(answers).map(Number);
+        const wrongIds = multiChoiceQuestions
+          .filter((q) => {
+            const ans = answers[q.id];
+            if (!ans || ans.length === 0) return false;
+            return ans.slice().sort().join(',') !== q.correctKeys.slice().sort().join(',');
+          })
+          .map((q) => q.id);
+        const merged = Array.from(new Set([...(state.multiMemorized || []), ...answeredIds]));
+        return {
+          tabLabel: '多选题',
+          isChoiceTab: true,
+          items: multiChoiceQuestions,
+          completedIds: merged,
+          wrongIds,
+        };
+      }
       case 'terms':
-        return {
-          tabLabel: '名词解释',
-          items: terminologyList,
-          completedIds: state.termMemorized || [],
-        };
+        return { tabLabel: '名词解释', items: terminologyList, completedIds: state.termMemorized || [] };
       case 'fill':
-        return {
-          tabLabel: '填空题',
-          items: fillInQuestions,
-          completedIds: state.fillMemorized || [],
-        };
+        return { tabLabel: '填空题', items: fillInQuestions, completedIds: state.fillMemorized || [] };
       case 'calc':
-        return {
-          tabLabel: '计算题',
-          items: calculationQuestions,
-          completedIds: state.calcMemorized || [],
-        };
+        return { tabLabel: '计算与读表', items: calculationQuestions, completedIds: state.calcMemorized || [] };
       case 'short':
-        return {
-          tabLabel: '简答题',
-          items: shortAnswerQuestions,
-          completedIds: state.shortMemorized || [],
-        };
+        return { tabLabel: '简答题', items: shortAnswerQuestions, completedIds: state.shortMemorized || [] };
       case 'essay':
       default:
-        return {
-          tabLabel: '论述题',
-          items: essayQuestions,
-          completedIds: state.essayMemorized || [],
-        };
+        return { tabLabel: '证明与论述', items: essayQuestions, completedIds: state.essayMemorized || [] };
     }
   }, [
     practiceTab,
     state.practiceChoiceAnswers,
     state.choiceMemorized,
+    state.practiceMultiAnswers,
+    state.multiMemorized,
     state.termMemorized,
     state.fillMemorized,
     state.calcMemorized,
     state.shortMemorized,
     state.essayMemorized,
   ]);
+
+  const showRightSidebar = !isImmersiveActive && currentMode !== 'handbook';
 
   return (
     <div
@@ -630,12 +606,14 @@ export function App() {
       >
         跳至主内容
       </a>
-      {/* 1. Header (Clean edge-to-edge, hidden in immersive practice mode) */}
-      {!isPracticeImmersiveActive && (
+
+      {!isImmersiveActive && (
         <Header
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onOpenSync={() => setSyncModalOpen(true)}
+          onOpenHandbook={() => handleOpenHandbook(selectedChapterId ? `ch${selectedChapterId}` : handbookAnchor)}
+          onGoHome={handleGoHome}
           onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
           onToggleMobileRightDrawer={() => setMobileRightDrawerOpen((prev) => !prev)}
           isLeftCollapsed={leftSidebarCollapsed}
@@ -652,71 +630,56 @@ export function App() {
         />
       )}
 
-      {/* 2. Main Full-Width Tri-Column Layout */}
       <div className="flex-1 w-full flex items-start overflow-hidden">
-        {/* Left Sidebar: hidden in immersive practice mode */}
-        {!isPracticeImmersiveActive && (
-        <LeftSidebar
-          currentMode={currentMode}
-          onSelectMode={setCurrentMode}
-          chapters={chaptersMeta || []}
-          selectedChapterId={selectedChapterId}
-          onSelectChapter={handleSelectChapter}
-          memorizedList={state.memorized}
-          recitationQuestions={recitationQuestions || []}
-          homeworkCompleted={state.homeworkCompleted}
-          homeworkQuestions={homeworkQuestions || []}
-          practiceProgress={leftSidebarPracticeProgress}
-          className={mobileMenuOpen ? 'fixed inset-y-0 left-0 z-[45] flex shadow-2xl' : 'flex'}
-          onCloseMobile={() => setMobileMenuOpen(false)}
-          isCollapsed={mobileMenuOpen ? false : isMobileViewport || leftSidebarCollapsed}
-          onToggleCollapse={() => {
-            if (isMobileViewport) {
-              setMobileMenuOpen((prev) => !prev);
-            } else {
-              toggleLeftSidebarCollapsed();
+        {!isImmersiveActive && (
+          <LeftSidebar
+            currentMode={currentMode}
+            onSelectMode={setCurrentMode}
+            chapters={chaptersMeta || []}
+            selectedChapterId={selectedChapterId}
+            onSelectChapter={handleSelectChapter}
+            onOpenHandbookChapter={(chId) => handleOpenHandbook(`ch${chId}`)}
+            onOpenHandbookSection={(secId) => handleOpenHandbook(secId)}
+            activeHandbookSection={resolveHandbookTarget(handbookAnchor).sectionId}
+            memorizedList={state.memorized}
+            recitationQuestions={recitationQuestions || []}
+            homeworkCompleted={state.homeworkCompleted}
+            homeworkQuestions={homeworkQuestions || []}
+            practiceProgress={leftSidebarPracticeProgress}
+            className={mobileMenuOpen ? 'fixed inset-y-0 left-0 z-[45] flex shadow-2xl' : 'flex'}
+            onCloseMobile={() => setMobileMenuOpen(false)}
+            isCollapsed={mobileMenuOpen ? false : isMobileViewport || leftSidebarCollapsed}
+            onToggleCollapse={() => {
+              if (isMobileViewport) setMobileMenuOpen((prev) => !prev);
+              else toggleLeftSidebarCollapsed();
+            }}
+            activeQuickFilter={
+              currentMode === 'homework'
+                ? homeworkFilter === 'uncompleted' ? 'pending' : homeworkFilter === 'completed' ? 'done' : null
+                : currentMode === 'practice'
+                ? practiceFilter === 'unmemorized' ? 'pending' : practiceFilter === 'memorized' ? 'done' : null
+                : currentMode === 'recitation'
+                ? activeFilter === 'unmemorized' ? 'pending' : activeFilter === 'memorized' ? 'done' : null
+                : null
             }
-          }}
-          activeQuickFilter={
-            currentMode === 'homework'
-              ? homeworkFilter === 'uncompleted'
-                ? 'pending'
-                : homeworkFilter === 'completed'
-                ? 'done'
-                : null
-              : currentMode === 'practice'
-              ? practiceFilter === 'unmemorized'
-                ? 'pending'
-                : practiceFilter === 'memorized'
-                ? 'done'
-                : null
-              : currentMode === 'recitation'
-              ? activeFilter === 'unmemorized'
-                ? 'pending'
-                : activeFilter === 'memorized'
-                ? 'done'
-                : null
-              : null
-          }
-          onQuickFilter={(target) => {
-            if (currentMode === 'homework') {
-              const next = target === 'pending' ? 'uncompleted' : 'completed';
-              setHomeworkFilter((prev) => (prev === next ? 'all' : next));
-              setHomeworkIndex(0);
-            } else if (currentMode === 'practice') {
-              const next = target === 'pending' ? 'unmemorized' : 'memorized';
-              setPracticeFilter((prev) => (prev === next ? 'all' : next));
-            } else {
-              setCurrentMode('recitation');
-              const next = target === 'pending' ? 'unmemorized' : 'memorized';
-              setActiveFilter((prev) => (prev === next ? 'all' : next));
-              setRecitationIndex(0);
-            }
-          }}
-        />
+            onQuickFilter={(target) => {
+              if (currentMode === 'homework') {
+                const next = target === 'pending' ? 'uncompleted' : 'completed';
+                setHomeworkFilter((prev) => (prev === next ? 'all' : next));
+                setHomeworkIndex(0);
+              } else if (currentMode === 'practice') {
+                const next = target === 'pending' ? 'unmemorized' : 'memorized';
+                setPracticeFilter((prev) => (prev === next ? 'all' : next));
+              } else {
+                setCurrentMode('recitation');
+                const next = target === 'pending' ? 'unmemorized' : 'memorized';
+                setActiveFilter((prev) => (prev === next ? 'all' : next));
+                setRecitationIndex(0);
+              }
+            }}
+          />
         )}
 
-        {/* Backdrop for Mobile Sidebar */}
         {mobileMenuOpen && (
           <div
             className="fixed inset-0 bg-slate-900/40 z-[42] md:hidden backdrop-blur-sm"
@@ -724,7 +687,6 @@ export function App() {
           />
         )}
 
-        {/* Middle Canvas (Edge-to-edge paper-textured canvas) */}
         <main
           id="main-content"
           data-paper={paperTheme}
@@ -736,9 +698,11 @@ export function App() {
             } as React.CSSProperties
           }
           className={`bg-transparent flex-1 w-full min-w-0 overflow-hidden flex flex-col ${
-            isPracticeImmersiveActive
+            isImmersiveActive
               ? 'h-screen'
-              : 'min-h-[calc(100dvh-3.5rem)] sm:h-[calc(100vh-4rem)]'
+              : currentMode === 'handbook'
+              ? 'h-[calc(100dvh-3.5rem)]'
+              : 'min-h-[calc(100dvh-3.5rem)] sm:h-[calc(100vh-3.5rem)]'
           }`}
         >
           {currentMode === 'recitation' && (
@@ -762,6 +726,7 @@ export function App() {
               chapters={chaptersMeta}
               selectedChapterId={selectedChapterId}
               onSelectChapter={handleSelectChapter}
+              onOpenHandbook={handleOpenHandbook}
             />
           )}
 
@@ -786,6 +751,7 @@ export function App() {
               chapters={chaptersMeta}
               selectedChapterId={selectedChapterId}
               onSelectChapter={handleSelectChapter}
+              onOpenHandbook={handleOpenHandbook}
             />
           )}
 
@@ -804,6 +770,9 @@ export function App() {
                 singleChoices={singleChoiceQuestions}
                 currentChoiceIndex={practiceChoiceIndex}
                 onJumpToChoiceIndex={setPracticeChoiceIndex}
+                multiChoices={multiChoiceQuestions}
+                currentMultiIndex={practiceMultiIndex}
+                onJumpToMultiIndex={setPracticeMultiIndex}
                 calculations={calculationQuestions}
                 currentCalcIndex={practiceCalcIndex}
                 onJumpToCalcIndex={setPracticeCalcIndex}
@@ -824,6 +793,10 @@ export function App() {
                 onToggleChoiceMemorized={toggleChoiceMemorized}
                 choiceStarred={state.choiceStarred || []}
                 onToggleChoiceStarred={toggleChoiceStarred}
+                multiMemorized={state.multiMemorized || []}
+                onToggleMultiMemorized={toggleMultiMemorized}
+                multiStarred={state.multiStarred || []}
+                onToggleMultiStarred={toggleMultiStarred}
                 calcMemorized={state.calcMemorized || []}
                 onToggleCalcMemorized={toggleCalcMemorized}
                 calcStarred={state.calcStarred || []}
@@ -845,10 +818,15 @@ export function App() {
                 onSetChoiceAnswer={setChoiceAnswer}
                 onClearChoiceAnswer={clearChoiceAnswer}
                 onClearAllChoiceAnswers={clearAllChoiceAnswers}
+                multiAnswers={state.practiceMultiAnswers || {}}
+                multiWrongCounts={state.practiceMultiWrongCounts || {}}
+                onSetMultiAnswer={setMultiAnswer}
+                onClearMultiAnswer={clearMultiAnswer}
+                onClearAllMultiAnswers={clearAllMultiAnswers}
                 practiceAttempted={state.practiceAttempted}
                 onMarkAttempted={markPracticeAttempted}
-                isImmersive={immersivePractice}
-                onToggleImmersive={toggleImmersivePractice}
+                isImmersive={immersiveMode}
+                onToggleImmersive={toggleImmersive}
                 activePracticeTab={practiceTab}
                 onPracticeTabChange={setPracticeTab}
                 statusFilter={practiceFilter}
@@ -856,6 +834,7 @@ export function App() {
                 searchQuery={searchQuery}
                 selectedChapterId={selectedChapterId}
                 onSelectChapter={setSelectedChapterId}
+                onOpenHandbook={handleOpenHandbook}
               />
             </Suspense>
           )}
@@ -879,15 +858,32 @@ export function App() {
               />
             </Suspense>
           )}
+
+          {currentMode === 'handbook' && (
+            <Suspense
+              fallback={
+                <div className="flex-1 flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+                  加载全本讲义中…
+                </div>
+              }
+            >
+              <HandbookCanvas
+                anchor={handbookAnchor}
+                onAnchorChange={setHandbookAnchor}
+                paperTheme={paperTheme}
+                fontTheme={fontTheme}
+                isImmersive={immersiveMode}
+                onToggleImmersive={toggleImmersive}
+              />
+            </Suspense>
+          )}
         </main>
 
-        {/* Right Sidebar (Desktop, hidden in immersive practice mode) */}
-        {!isPracticeImmersiveActive && (
+        {showRightSidebar && (
           <RightSidebar {...rightSidebarProps} className="hidden lg:flex" />
         )}
 
-        {/* Mobile Right Matrix & Outline Drawer (< lg) */}
-        {mobileRightDrawerOpen && (
+        {mobileRightDrawerOpen && currentMode !== 'handbook' && (
           <div className="fixed inset-0 z-[45] lg:hidden flex justify-end">
             <div
               className="fixed inset-0 z-[42] bg-slate-900/40 backdrop-blur-sm"
@@ -911,7 +907,6 @@ export function App() {
         )}
       </div>
 
-      {/* 3. Multi-device Short Account Sync Modal */}
       <Suspense
         fallback={
           syncModalOpen ? (

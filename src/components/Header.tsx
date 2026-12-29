@@ -12,11 +12,14 @@ import {
   PanelRightOpen,
   PanelRightClose,
   BookType,
+  BookOpenText,
 } from 'lucide-react';
 import {
   PAPER_THEMES,
   FONT_THEMES,
   FONT_SIZE_DEFAULT,
+  FONT_SIZE_MIN,
+  FONT_SIZE_MAX,
   PaperThemeId,
   FontThemeId,
 } from '../data/appearance';
@@ -25,6 +28,8 @@ interface HeaderProps {
   searchQuery: string;
   onSearchChange: (q: string) => void;
   onOpenSync: () => void;
+  onOpenHandbook?: () => void;
+  onGoHome?: () => void;
   onToggleMobileMenu?: () => void;
   onToggleMobileRightDrawer?: () => void;
   isLeftCollapsed?: boolean;
@@ -44,10 +49,9 @@ export const Header: React.FC<HeaderProps> = ({
   searchQuery,
   onSearchChange,
   onOpenSync,
-  onToggleMobileMenu,
+  onOpenHandbook,
+  onGoHome,
   onToggleMobileRightDrawer,
-  isLeftCollapsed = false,
-  onToggleLeftCollapsed,
   isRightCollapsed = false,
   onToggleRightCollapsed,
   paperTheme = 'ivory',
@@ -56,10 +60,10 @@ export const Header: React.FC<HeaderProps> = ({
   onChangeFontTheme,
   fontSize = FONT_SIZE_DEFAULT,
   onChangeFontSize,
+  activeMode,
 }) => {
-  // Theme state
   const [isDark, setIsDark] = useState<boolean>(() => {
-    return document.documentElement.classList.contains('dark');
+    return typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
   });
 
   const toggleTheme = () => {
@@ -68,11 +72,11 @@ export const Header: React.FC<HeaderProps> = ({
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (nextDark) {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('macro_theme', 'dark');
+      try { localStorage.setItem('macro_theme', 'dark'); } catch {}
       if (metaTheme) metaTheme.setAttribute('content', '#0f0d0a');
     } else {
       document.documentElement.classList.remove('dark');
-      localStorage.setItem('macro_theme', 'light');
+      try { localStorage.setItem('macro_theme', 'light'); } catch {}
       if (metaTheme) metaTheme.setAttribute('content', '#e7dfd0');
     }
   };
@@ -91,7 +95,6 @@ export const Header: React.FC<HeaderProps> = ({
   const timerMenuRef = useRef<HTMLDivElement>(null);
   const styleMenuRef = useRef<HTMLDivElement>(null);
 
-  // Global "/" shortcut to focus search, "Escape" to close timer menu or blur search
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -108,12 +111,8 @@ export const Header: React.FC<HeaderProps> = ({
           requestAnimationFrame(() => mobileSearchInputRef.current?.focus());
         }
       } else if (e.key === 'Escape') {
-        if (showTimerMenu) {
-          setShowTimerMenu(false);
-        }
-        if (showStyleMenu) {
-          setShowStyleMenu(false);
-        }
+        if (showTimerMenu) setShowTimerMenu(false);
+        if (showStyleMenu) setShowStyleMenu(false);
         if (target && (target === searchInputRef.current || target === mobileSearchInputRef.current)) {
           if (searchQuery) onSearchChange('');
           target.blur();
@@ -126,7 +125,6 @@ export const Header: React.FC<HeaderProps> = ({
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, [showTimerMenu, showStyleMenu, searchQuery, onSearchChange]);
 
-  // Outside click to close timer / style popovers
   useEffect(() => {
     if (!showTimerMenu && !showStyleMenu) return;
     const handlePointerDown = (e: MouseEvent) => {
@@ -142,7 +140,7 @@ export const Header: React.FC<HeaderProps> = ({
   }, [showTimerMenu, showStyleMenu]);
 
   useEffect(() => {
-    let interval: any = null;
+    let interval: ReturnType<typeof setInterval> | null = null;
     if (isRunning) {
       interval = setInterval(() => {
         if (timerMode === 'stopwatch') {
@@ -158,7 +156,9 @@ export const Header: React.FC<HeaderProps> = ({
         }
       }, 1000);
     }
-    return () => clearInterval(interval);
+    return () => {
+      if (interval) clearInterval(interval);
+    };
   }, [isRunning, timerMode]);
 
   const formatTime = (totalSec: number) => {
@@ -169,26 +169,42 @@ export const Header: React.FC<HeaderProps> = ({
 
   const handleResetTimer = () => {
     setIsRunning(false);
-    if (timerMode === 'stopwatch') {
-      setSeconds(0);
-    } else {
-      setPomodoroSeconds(25 * 60);
-    }
+    if (timerMode === 'stopwatch') setSeconds(0);
+    else setPomodoroSeconds(25 * 60);
   };
+
+  const isHandbookActive = activeMode === 'handbook';
 
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-md paper-chrome-surface transition-colors">
-      <div className="w-full px-2.5 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-4">
-        {/* Left: Brand Title */}
+      <div className="w-full px-2.5 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-3">
+        {/* Left: Brand Title (clickable home button) */}
         <div className="flex items-center gap-2 min-w-0 shrink-0">
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-sky-600 to-blue-500 text-white flex items-center justify-center font-bold text-base sm:text-lg clay-button-shadow select-none shrink-0">
-              国
+          {onGoHome ? (
+            <button
+              type="button"
+              onClick={onGoHome}
+              title="返回控制台首页"
+              aria-label="返回控制台首页"
+              className="flex items-center gap-2 shrink-0 rounded-xl pr-1.5 py-0.5 hover:opacity-85 active:scale-[0.98] transition cursor-pointer"
+            >
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-teal-600 to-sky-500 text-white flex items-center justify-center font-bold text-base sm:text-lg clay-button-shadow select-none shrink-0">
+                宏
+              </div>
+              <h1 className="text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+                宏观经济学
+              </h1>
+            </button>
+          ) : (
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-teal-600 to-sky-500 text-white flex items-center justify-center font-bold text-base sm:text-lg clay-button-shadow select-none shrink-0">
+                宏
+              </div>
+              <h1 className="text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+                宏观经济学
+              </h1>
             </div>
-            <h1 className="text-base sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
-              宏观经济学
-            </h1>
-          </div>
+          )}
         </div>
 
         {/* Center: Global Search Input */}
@@ -203,7 +219,7 @@ export const Header: React.FC<HeaderProps> = ({
               autoComplete="off"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="搜索题目或关键词…"
+              placeholder="搜索题目、公式或关键词…"
               className="w-full pl-10 pr-9 py-1.5 text-sm rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 focus:border-sky-500 transition-colors clay-inset-groove"
             />
             {searchQuery && (
@@ -218,8 +234,27 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Right Tools: Mobile Search, Focus Timer, Theme, Multi-device Sync */}
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        {/* Right Tools */}
+        <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+          {/* Quick Mode Switch: 全本讲义 */}
+          {onOpenHandbook && (
+            <button
+              type="button"
+              onClick={onOpenHandbook}
+              aria-label="全本讲义"
+              aria-pressed={isHandbookActive}
+              title="全本宏观经济学讲义（含核心三线对比表与 6 大题型模板）"
+              className={`p-2 lg:px-2.5 lg:py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 clay-button-shadow clay-squash transition-colors cursor-pointer shrink-0 ${
+                isHandbookActive
+                  ? 'bg-teal-600 text-white border-teal-700'
+                  : 'text-teal-700 dark:text-teal-300 hover:text-teal-800 dark:hover:text-teal-200 bg-slate-100/90 dark:bg-slate-800/90 border-slate-200/60 dark:border-slate-700/60 hover:bg-slate-200/60 dark:hover:bg-slate-700/60'
+              }`}
+            >
+              <BookOpenText className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="hidden lg:inline whitespace-nowrap">全本讲义</span>
+            </button>
+          )}
+
           {/* Mobile / Tablet Search Toggle */}
           <button
             onClick={() => {
@@ -235,13 +270,13 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Focus Timer / Stopwatch (desktop & tablet) */}
           <div className="hidden sm:block relative" ref={timerMenuRef}>
-            <div className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/60 dark:border-slate-700/60 text-xs font-mono font-medium clay-badge-shadow">
+            <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/60 dark:border-slate-700/60 text-xs font-mono font-medium clay-badge-shadow">
               <button
                 onClick={() => setShowTimerMenu(!showTimerMenu)}
                 aria-label="切换计时模式"
                 aria-expanded={showTimerMenu}
                 aria-haspopup="menu"
-                className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
+                className="flex items-center gap-1 text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
               >
                 <Timer className="w-3.5 h-3.5 text-sky-500" aria-hidden="true" />
                 <span className="tabular-nums">
@@ -254,7 +289,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 onClick={() => setIsRunning(!isRunning)}
                 aria-label={isRunning ? '暂停计时' : '开始计时'}
-                className="p-1 text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400"
+                className="p-0.5 text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400"
               >
                 {isRunning ? (
                   <Pause className="w-3.5 h-3.5" aria-hidden="true" />
@@ -266,13 +301,12 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 onClick={handleResetTimer}
                 aria-label="重置计时"
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 <RotateCcw className="w-3 h-3" aria-hidden="true" />
               </button>
             </div>
 
-            {/* Timer mode popover */}
             {showTimerMenu && (
               <div className="absolute right-0 mt-2 w-48 p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl z-50 text-xs">
                 <div className="font-semibold text-slate-700 dark:text-slate-300 mb-1.5 px-2">
@@ -331,6 +365,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={onOpenSync}
             aria-label="跨设备同步与数据备份"
+            title="跨设备云端同步"
             className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/60 dark:border-slate-700/60 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 clay-button-shadow clay-squash"
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
@@ -435,8 +470,8 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="grid grid-cols-3 gap-1.5">
                         <button
                           type="button"
-                          onClick={() => onChangeFontSize(Math.max(13, fontSize - 1))}
-                          disabled={fontSize <= 13}
+                          onClick={() => onChangeFontSize(Math.max(FONT_SIZE_MIN, fontSize - 1))}
+                          disabled={fontSize <= FONT_SIZE_MIN}
                           aria-label="减小字号"
                           className="py-1.5 rounded-xl text-xs font-bold border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 disabled:opacity-40 transition-colors cursor-pointer"
                         >
@@ -444,8 +479,8 @@ export const Header: React.FC<HeaderProps> = ({
                         </button>
                         <button
                           type="button"
-                          onClick={() => onChangeFontSize(16)}
-                          aria-label="恢复默认字号 16px"
+                          onClick={() => onChangeFontSize(FONT_SIZE_DEFAULT)}
+                          aria-label={`恢复默认字号 ${FONT_SIZE_DEFAULT}px`}
                           aria-live="polite"
                           className="py-1.5 rounded-xl text-xs font-semibold border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors cursor-pointer tabular-nums"
                         >
@@ -453,8 +488,8 @@ export const Header: React.FC<HeaderProps> = ({
                         </button>
                         <button
                           type="button"
-                          onClick={() => onChangeFontSize(Math.min(22, fontSize + 1))}
-                          disabled={fontSize >= 22}
+                          onClick={() => onChangeFontSize(Math.min(FONT_SIZE_MAX, fontSize + 1))}
+                          disabled={fontSize >= FONT_SIZE_MAX}
                           aria-label="增大字号"
                           className="py-1.5 rounded-xl text-xs font-bold border border-slate-200/80 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/70 disabled:opacity-40 transition-colors cursor-pointer"
                         >
@@ -478,7 +513,7 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {/* Desktop Right Sidebar Collapse Toggle */}
-          {onToggleRightCollapsed && (
+          {onToggleRightCollapsed && activeMode !== 'handbook' && (
             <button
               onClick={onToggleRightCollapsed}
               aria-label={isRightCollapsed ? '展开右侧栏' : '折叠右侧栏'}
@@ -493,7 +528,7 @@ export const Header: React.FC<HeaderProps> = ({
           )}
 
           {/* Mobile Right Matrix & Outline Drawer Toggle */}
-          {onToggleMobileRightDrawer && (
+          {onToggleMobileRightDrawer && activeMode !== 'handbook' && (
             <button
               onClick={onToggleMobileRightDrawer}
               aria-label="打开题号矩阵与大纲"
@@ -507,7 +542,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Expandable Search Bar */}
       {mobileSearchOpen && (
-        <div className="sm:hidden px-4 pb-3">
+        <div className="md:hidden px-4 pb-3">
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" aria-hidden="true" />
             <input
@@ -518,7 +553,7 @@ export const Header: React.FC<HeaderProps> = ({
               autoComplete="off"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="搜索题目或关键词…"
+              placeholder="搜索题目、公式或关键词…"
               className="w-full pl-10 pr-9 py-2 text-sm rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 focus:border-sky-500 clay-inset-groove"
             />
             {searchQuery && (

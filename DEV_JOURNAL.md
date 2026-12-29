@@ -64,3 +64,115 @@ npm run build
 - `verifyPracticeUI.tsx`：56 PASSED, 0 FAILED
 - `npm run build`：PASS（5.40s）
 - 真机浏览器双端验收（`1440×900` & `375×812`）：KaTeX 公式、单选错题记忆、`ChapterSelect` 浮动菜单、`SyncModal` 居中及移动端无横向溢出均 PASS，控制台 0 报错。
+
+
+---
+
+## 第 2 轮 [2026-12-29 13:45]：v2.0.0 架构升级、五源资料去重融合与 14 节三卷离线讲义构建
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 参考 `econometrics-study-console` 演进成果与最新 `course-study-console` / `course-vector-handbook` 规范，将宏观经济学控制台升级至 v2.0.0（Scheme-1 控件、T2 页签、M2 遮罩、L4 统一卡片头、纯 SVG 矢量批注、14 节离线讲义、`dweet.cc` 同步）。
+- 整理、去重并融合用户新增的两份资料：`E:\Downloads\宏观经济学重点知识点超全整理.docx`（744 段落/表格块、82 张内嵌图片）与 `E:\Downloads\第一部分 复习总结.pdf`（81 页扫描版，109.2 MB，含西农本科模拟卷一/二与 4 套期末真题：2016–17 A、2018–19 A、2020–21 A、2025–26 A）。
+- 将复习总结 PDF 打磨为结构化、去广告水印、经数值验算与勘误的精编讲义，并同步输出独立单文件离线 HTML 副本至 `E:\Downloads\文档类\第二学位\宏观经济学\宏观经济学_复习总结与精编讲义.html`。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- **数据层扩充与四类真实来源口径**：
+  - [types.ts](file:///e:/workspace/macroeconomics-study-console/src/data/types.ts) 与 [SourceSelect.tsx](file:///e:/workspace/macroeconomics-study-console/src/components/common/SourceSelect.tsx)：重构为 4 类真实来源（`past_exam` 西农真题 / `course_ppt` 课堂课件 / `review_guide` 复习讲义 / `textbook` 教材/蜂考）。
+  - 融合去重后题库总量达 **243 条**：`48` 速记（`161` 分）、`14` 例题（新增 2025–26 A 计算 #1 与 2018–19 A 计算 #1）、`44` 名词解释、`36` 填空、`56` 单选、`15` 计算、`22` 简答、`8` 论述。
+- **三卷 14 节离线矢量讲义生成器**：
+  - [handbookSections.ts](file:///e:/workspace/macroeconomics-study-console/src/data/handbookSections.ts)：扩展为 3 卷 14 节（导读 + 零基础 8 章 + 专题 A/B + 第三卷 `review-summary` / `review-drills` / `past-papers`）。
+  - [build_handbook.ts](file:///e:/workspace/macroeconomics-study-console/scripts/build_handbook.ts)：
+    - 通过 `resolveImg` 回调支持 `sections/*.html`（`../img/`）、`index.html`（`./img/`）与单文件离线 HTML（Base64 内联图片及 20 个 KaTeX `.woff2` 字体）；
+    - 在 `ch1`、`ch3`、`ch6` 嵌入 4 张核验配图（`circular-flow.png`、`keynesian-cross.png`、`fiscal-ad-shift.jpg`、`lras-neutrality.jpg`）；
+    - 新增第三卷 3 个完整 HTML 页面：`review-summary.html`（44 条全量名解 + 核心脉络 + 7 条原资料勘误表）、`review-drills.html`（分章单选/填空/简答/新增计算精练）、`past-papers.html`（模拟卷一/二 + 4 套西农真题全解）；
+    - 审计脚本新增广告/水印拦截词（`诚邀学`、`扫码看答案`、`QQ3201177180`、`稀缺资源`）与 `<style>`/`<script>` 剥离校验。
+- **离线 Markdown 导出与自动化校验同步**：
+  - [export_review_md.ts](file:///e:/workspace/macroeconomics-study-console/scripts/export_review_md.ts)：更新五源口径说明，重导出 [宏观经济学_期末复习全书汇总.md](file:///e:/workspace/macroeconomics-study-console/docs/宏观经济学_期末复习全书汇总.md)（159,268 bytes，2,779 lines）。
+  - [verifyData.ts](file:///e:/workspace/macroeconomics-study-console/tests/verifyData.ts)、[verifyHomeworkHierarchy.ts](file:///e:/workspace/macroeconomics-study-console/tests/verifyHomeworkHierarchy.ts)、[verifyPracticeUI.tsx](file:///e:/workspace/macroeconomics-study-console/tests/verifyPracticeUI.tsx)、[verify_suite.mjs](file:///e:/workspace/macroeconomics-study-console/verify_suite.mjs)：同步校验 243 条题库、14 节讲义、4 张配图、`review-summary`/`past-papers`、`SourceSelect` 四类标签及零水印泄露。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+1. **问题**：`read_file` 直接读取 109.2 MB 的《第一部分 复习总结.pdf》失败。
+   - **RCA**：工具对单文件设置了 100 MB 上限。
+   - **解法**：使用 `pymupdf`（Anaconda Python）按 220 DPI 逐页渲染为 81 张 PNG，再交由 `rapidocr_onnxruntime` 完成全量识别（耗时 700.9s，生成 228 KB 文本）。
+2. **问题**：模拟卷二计算题 #2（PDF P60）原参考答案与代数代入不一致。
+   - **RCA**：原答案列式时漏掉了净出口方程 `NX = 100 - 0.04Y - 500r` 中的 `-0.04Y` 项，导致误得 `IS: Y = 2000 - 5000r`、`Y* = 1500, r* = 10%`。
+   - **解法**：通过 Python 数值复核得出正确方程 `0.44Y = 800 - 2000r`、`LM: 0.5Y - 2000r = 550` 与均衡解 `Y* ≈ 1436.17, r* ≈ 8.40%`，在题库与讲义中同步勘误并保留原错因提示。
+3. **问题**：2020–21 A 卷扫描件（`p078.png`）存在 `M=9D` / `D=2` 识别混淆，2025–26 A 卷（`p080.png`）`Y=100N-0.2N²` 易误读上标，DOCX `image19.jpeg` 文字标注把货币紧缩方向写为「LM 向外」。
+   - **RCA**：低清晰度扫描字体变形与原资料制图笔误。
+   - **解法**：人工查看高清渲染图逐项核对，确认 2020–21 A 为 `M=90, P=2` 并 Python 验算 `ΔG=15, ΔM=+37.5`；确认 2025–26 A 为 `0.2N²` 并验证 `AS: Y = 12500 - 500/P²` 在 `P = 0.5/1/2` 三点严格相等；剔除 `image19.jpeg` 不入讲义。
+4. **问题**：`build_handbook.ts` 生成单文件离线 HTML 时触发 `[HANDBOOK AUDIT FAIL]: katex-error`。
+   - **RCA**：单文件 HTML 内联了 `handbook-section.css`，CSS 中包含 `.katex-error` 样式选择器字符串，导致裸字符串匹配误报。
+   - **解法**：在 `auditHtml` 中先剥离 `<style>` 与 `<script>` 块再执行 `katex-error`、未渲染公式分隔符、水印与重复 `id` 审计，重跑后全部 14 节 + `index.html` + 单文件离线 HTML 零告警通过。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart TD
+    D1["DOCX 超全整理<br/>744块 / 82图"] -->|筛选核验配图| IMG["4张洁净示意图<br/>(剔除image19笔误图)"]
+    P1["复习总结 PDF 81p<br/>(109.2 MB)"] -->|pymupdf 220 DPI| PNG["81张 PNG 页面"]
+    PNG -->|RapidOCR + 去噪| OCR["228 KB 文本 + 人工看图校对"]
+    OCR -->|Python 逐题验算| ERR["原卷勘误清单<br/>(Sim2 -0.04Y / 2020 M=90等)"]
+    IMG --> HB["build_handbook.ts"]
+    ERR --> HB
+    HB --> OUT1["public/handbook/sections/*.html<br/>(14节离线矢量页)"]
+    HB --> OUT2["public/handbook/index.html<br/>(全本合集)"]
+    HB --> OUT3["Downloads 单文件离线 HTML<br/>(Base64 内联字体与图片, 2.1 MB)"]
+```
+
+**机制解析**：针对超大扫描版 PDF 与含错配图的 DOCX，建立「渲染切片 → OCR 识别 → 人工视觉复核 → Python 代数验算 → 勘误标注」清洗流水线，确保进入讲义与题库的每一张图与每一个数字都可验证、无广告残留。
+
+```mermaid
+flowchart LR
+    U["用户浏览器<br/>(1440×900 / 375×812)"] --> App["React 主应用<br/>(Scheme-1 / T2 / M2 / L4)"]
+    App --> Iframe["HandbookCanvas iframe<br/>(sections/*.html)"]
+    App -->|postMessage<br/>HANDBOOK_THEME_SYNC| Iframe
+    Iframe -->|postMessage<br/>HANDBOOK_NAV / READY| App
+    Iframe --> SVG["纯矢量 SVG 覆层<br/>(macro_stylus_v1:handbook:id)"]
+    App --> LS["localStorage<br/>(macro_study_state_v1)"]
+    App --> Dweet["dweet.cc 同步<br/>(macro_v2: / MACRO:)"]
+```
+
+**机制解析**：讲义以独立静态 HTML 分章加载，避免大文档阻塞首屏；主应用与 `iframe` 通过显式 `HANDBOOK_*` 消息同步纸张/字体/暗色主题和锚点跳转，而手写笔迹通过归一化 `viewBox="0 0 1000 1000"` 的纯 SVG 覆层严格保存在本机，确保跨窗口尺寸缩放不偏移且零 `<canvas>` 内存限制。
+
+```mermaid
+sequenceDiagram
+    participant Test as 自动化校验 (tsc/verify*/vite build)
+    participant Prev as Vite Preview (4175)
+    participant QA as Browser Subagent (桌面+移动)
+    participant GH as GitHub Pages
+    Test->>Prev: 26 + 8 + 82 + 52 项全通过，4.59s 打包
+    Prev->>QA: 1440×900 验证 M2/T2/L4/14节/SVG持久化/SyncModal
+    Prev->>QA: 375×812 验证零横向溢出与单行滚动页签
+    QA-->>GH: 截图归档 docs/images/，部署并校验 HTTP 200
+```
+
+**机制解析**：将静态数据/Formula/SSR 审计、生产打包、双端真实浏览器交互实测与上线 HTTP 可达性检查串联成发布前闭环，防止出现「构建通过但真机偏移或图片加载失败」的问题。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 题型专项第 2 行工具栏严格控制在 `28px` 单行等高（实测 `topDiff = 0px`）。
+- 单选答错与点击「重做本题」前后，题干相对卡片顶部距离保持 `72.67px`（位移 **0px**）。
+- M2 填空遮罩点击揭晓前后，尺寸严格保持 `137.30×32.44px`（`dw = 0px, dh = 0px`）。
+- 移动端 `375×812` 全模式零横向溢出，T2 页签 6 项单行横向滚动（`topDiff = 0px`）。
+- 独立单文件离线 HTML 仅 **2,100,566 bytes**（含全部 20 个 KaTeX `.woff2` 与 4 张配图），脱离网络可直接打开。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+```powershell
+Set-Location "e:\workspace\macroeconomics-study-console"
+npx tsx scripts/build_handbook.ts
+npx tsx scripts/export_review_md.ts
+npx tsc --noEmit
+npx tsx tests/verifyData.ts
+npx tsx tests/verifyHomeworkHierarchy.ts
+npx tsx tests/verifyPracticeUI.tsx
+node verify_suite.mjs
+npm run build
+```
+- `build_handbook.ts`：PASS（14 节 + `index.html` + 单文件离线 HTML 2,100,566 bytes，0 audit issues）
+- `export_review_md.ts`：PASS（159,268 bytes，2,779 lines）
+- `tsc --noEmit`：PASS（exit 0）
+- `verifyData.ts`：**26 passed, 0 failed**
+- `verifyHomeworkHierarchy.ts`：**8 PASSED, 0 FAILED**
+- `verifyPracticeUI.tsx`：**82 PASSED, 0 FAILED**
+- `verify_suite.mjs`：**52 PASSED, 0 FAILED**
+- `npm run build`：PASS（4.59s）
+- 真实浏览器双端实测（`http://127.0.0.1:4175/macroeconomics-study-console/`）：桌面 `1440×900` 与移动 `375×812` 全项 PASS，控制台 0 报错；截图保存于 [docs/images/](file:///e:/workspace/macroeconomics-study-console/docs/images/)。

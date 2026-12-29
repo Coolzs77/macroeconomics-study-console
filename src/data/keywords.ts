@@ -24,6 +24,3 @@ export const MACROECONOMICS_KEYWORDS: string[] = [
   '内生增长理论', '国际收支平衡表', '经常账户', '资本和金融账户', '固定汇率', '浮动汇率',
   '蒙代尔-弗莱明模型', '三元悖论', '不可能三角'
 ];
-
-export const INTERNATIONAL_FINANCE_KEYWORDS = MACROECONOMICS_KEYWORDS;
-export const CENTRAL_BANKING_KEYWORDS = MACROECONOMICS_KEYWORDS;

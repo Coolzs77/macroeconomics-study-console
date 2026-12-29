@@ -18,7 +18,6 @@ import { MarkdownViewer } from './common/MarkdownViewer';
 
 export interface RightSidebarProps {
   currentMode: 'recitation' | 'homework' | 'practice' | 'exam';
-  // Recitation
   recitationQuestions: RecitationQuestion[];
   currentRecitationQuestionId: number;
   onSelectRecitationQuestionId: (id: number) => void;
@@ -26,14 +25,12 @@ export interface RightSidebarProps {
   starredList: number[];
   activeFilter?: 'all' | 'memorized' | 'unmemorized' | 'starred';
   onSelectFilter?: (filter: 'all' | 'memorized' | 'unmemorized' | 'starred') => void;
-  // Homework
   homeworkQuestions: HomeworkQuestion[];
   currentHomeworkQuestionId: number;
   onSelectHomeworkQuestionId: (id: number) => void;
   homeworkCompletedList: number[];
   selectedHomeworkChapter: number | null;
   onSelectHomeworkChapter: (ch: number | null) => void;
-  // Practice / Terminology
   terminologyList: TerminologyQuestion[];
   currentTermId: number;
   onSelectTermId: (id: number) => void;
@@ -41,6 +38,8 @@ export interface RightSidebarProps {
   termStarredList?: number[];
   choiceMemorizedList?: number[];
   choiceStarredList?: number[];
+  multiMemorizedList?: number[];
+  multiStarredList?: number[];
   calcMemorizedList?: number[];
   calcStarredList?: number[];
   fillMemorizedList?: number[];
@@ -49,14 +48,17 @@ export interface RightSidebarProps {
   shortStarredList?: number[];
   essayMemorizedList?: number[];
   essayStarredList?: number[];
-  practiceTab?: 'terms' | 'fill' | 'choice' | 'calc' | 'short' | 'essay';
+  practiceTab?: 'terms' | 'fill' | 'choice' | 'multi' | 'calc' | 'short' | 'essay';
   choiceCount?: number;
+  multiCount?: number;
   calcCount?: number;
   fillCount?: number;
   shortCount?: number;
   essayCount?: number;
   currentChoiceIndex?: number;
   onSelectChoiceIndex?: (idx: number) => void;
+  currentMultiIndex?: number;
+  onSelectMultiIndex?: (idx: number) => void;
   currentCalcIndex?: number;
   onSelectCalcIndex?: (idx: number) => void;
   currentFillIndex?: number;
@@ -65,14 +67,12 @@ export interface RightSidebarProps {
   onSelectShortIndex?: (idx: number) => void;
   currentEssayIndex?: number;
   onSelectEssayIndex?: (idx: number) => void;
-  // Chapter metadata & navigation
   currentChapterId?: number;
   currentSectionId?: string;
   currentQuestionText?: string;
   chapters?: ChapterMeta[];
   onSelectSection?: (chapterId: number, sectionId: string) => void;
   onJumpToPracticeTerm?: (termId: number) => void;
-  // Collapse control
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
   className?: string;
@@ -91,9 +91,9 @@ const EXAM_SECTIONS = [
   { id: 'sec-terms', title: '一、名词解释', meta: '5题 · 15分' },
   { id: 'sec-choice', title: '二、单项选择题', meta: '10题 · 10分' },
   { id: 'sec-fill', title: '三、填空题', meta: '10题 · 10分' },
-  { id: 'sec-calc', title: '四、计算题', meta: '2题 · 20分' },
+  { id: 'sec-calc', title: '四、计算与读表题', meta: '2题 · 20分' },
   { id: 'sec-short', title: '五、简答题', meta: '4题 · 25分' },
-  { id: 'sec-essay', title: '六、论述题', meta: '1题 · 20分' },
+  { id: 'sec-essay', title: '六、综合证明与论述', meta: '1题 · 20分' },
 ] as const;
 
 export const RightSidebar: React.FC<RightSidebarProps> = ({
@@ -115,6 +115,8 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
   termStarredList = [],
   choiceMemorizedList = [],
   choiceStarredList = [],
+  multiMemorizedList = [],
+  multiStarredList = [],
   calcMemorizedList = [],
   calcStarredList = [],
   fillMemorizedList = [],
@@ -124,13 +126,16 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
   essayMemorizedList = [],
   essayStarredList = [],
   practiceTab = 'terms',
-  choiceCount = 40,
-  calcCount = 10,
-  fillCount = 32,
+  choiceCount = 50,
+  multiCount = 0,
+  calcCount = 12,
+  fillCount = 40,
   shortCount = 20,
   essayCount = 6,
   currentChoiceIndex = 0,
   onSelectChoiceIndex,
+  currentMultiIndex = 0,
+  onSelectMultiIndex,
   currentCalcIndex = 0,
   onSelectCalcIndex,
   currentFillIndex = 0,
@@ -153,7 +158,6 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
   const [termSearch, setTermSearch] = useState('');
   const [expandedTermId, setExpandedTermId] = useState<number | null>(null);
 
-  // Precompute section & chapter progress for Outline tab
   const sectionStatsMap = useMemo(() => {
     const map = new Map<string, { total: number; memorized: number }>();
     const memSet = new Set(memorizedList);
@@ -167,7 +171,6 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
     return map;
   }, [recitationQuestions, memorizedList]);
 
-  // Smart matching + search filtering for Terminology tab
   const sortedFilteredTerms = useMemo(() => {
     const q = termSearch.trim().toLowerCase();
     const textLower = currentQuestionText.toLowerCase();
@@ -195,7 +198,6 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
       });
   }, [terminologyList, termSearch, currentQuestionText]);
 
-  // Build unified matrix config for Tab 1 (recitation / homework / practice)
   const matrixData = useMemo((): {
     summaryLabel: string;
     progressText: string;
@@ -244,7 +246,6 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
       };
     }
 
-    // Practice mode (6 tabs)
     if (practiceTab === 'terms') {
       const memSet = new Set(termMemorizedList);
       const starSet = new Set(termStarredList);
@@ -264,7 +265,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
     }
 
     const indexPracticeMap: Record<
-      'fill' | 'choice' | 'calc' | 'short' | 'essay',
+      'fill' | 'choice' | 'multi' | 'calc' | 'short' | 'essay',
       {
         label: string;
         count: number;
@@ -290,8 +291,16 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
         starred: choiceStarredList,
         onSelect: onSelectChoiceIndex,
       },
+      multi: {
+        label: '多选题',
+        count: multiCount,
+        currentIdx: currentMultiIndex,
+        memorized: multiMemorizedList,
+        starred: multiStarredList,
+        onSelect: onSelectMultiIndex,
+      },
       calc: {
-        label: '计算题',
+        label: '计算与读表',
         count: calcCount,
         currentIdx: currentCalcIndex,
         memorized: calcMemorizedList,
@@ -307,7 +316,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
         onSelect: onSelectShortIndex,
       },
       essay: {
-        label: '论述题',
+        label: '证明与论述',
         count: essayCount,
         currentIdx: currentEssayIndex,
         memorized: essayMemorizedList,
@@ -364,6 +373,11 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
     choiceMemorizedList,
     choiceStarredList,
     onSelectChoiceIndex,
+    multiCount,
+    currentMultiIndex,
+    multiMemorizedList,
+    multiStarredList,
+    onSelectMultiIndex,
     calcCount,
     currentCalcIndex,
     calcMemorizedList,
@@ -381,9 +395,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
     onSelectEssayIndex,
   ]);
 
-  if (isCollapsed) {
-    return null;
-  }
+  if (isCollapsed) return null;
 
   const scrollToExamSection = (sectionId: string) => {
     const el = document.getElementById(sectionId);
@@ -395,9 +407,9 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
   return (
     <aside
       aria-label="辅助导航栏"
-      className={`w-80 shrink-0 h-[calc(100vh-4rem)] sticky top-16 paper-chrome-surface border-l flex flex-col overflow-hidden text-stone-800 dark:text-stone-200 backdrop-blur-md transition-colors duration-200 ${className}`}
+      className={`w-80 shrink-0 h-[calc(100vh-3.5rem)] sticky top-14 paper-chrome-surface border-l flex flex-col overflow-hidden text-stone-800 dark:text-stone-200 backdrop-blur-md transition-colors duration-200 ${className}`}
     >
-      {/* Top Header: 3-Tab Segmented Control + Collapse Button */}
+      {/* Top Header */}
       <div className="px-3 py-2.5 border-b border-[var(--paper-border)] flex items-center gap-2 shrink-0">
         <div
           role="tablist"
@@ -443,7 +455,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
         )}
       </div>
 
-      {/* Tab 1: Minimal Number Matrix / Exam Section Jump */}
+      {/* Tab 1: Matrix */}
       {activeTab === 'matrix' && (
         <div role="tabpanel" className="flex-1 flex flex-col min-h-0 overflow-hidden">
           {currentMode === 'exam' ? (
@@ -478,7 +490,6 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
           ) : (
             matrixData && (
               <>
-                {/* Concise Summary & Status Legend */}
                 <div className="px-3.5 py-2.5 border-b border-slate-200/80 dark:border-slate-800 space-y-2 shrink-0">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-slate-700 dark:text-slate-300">
@@ -506,7 +517,6 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
                   </div>
                 </div>
 
-                {/* 6-Column Minimal Matrix */}
                 <div className="flex-1 overflow-y-auto overscroll-contain p-3.5">
                   <div className="grid grid-cols-6 gap-1.5">
                     {matrixData.cells.map((cell) => {
@@ -545,7 +555,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
         </div>
       )}
 
-      {/* Tab 2: Clickable Chapter & Section Outline */}
+      {/* Tab 2: Outline */}
       {activeTab === 'outline' && (
         <div role="tabpanel" className="flex-1 flex flex-col min-h-0 overflow-hidden">
           <div className="px-3.5 py-2.5 border-b border-stone-300/70 dark:border-stone-800 flex items-center justify-between shrink-0">
@@ -623,10 +633,9 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
         </div>
       )}
 
-      {/* Tab 3: Redesigned Terminology Quick Lookup */}
+      {/* Tab 3: Terminology */}
       {activeTab === 'terms' && (
         <div role="tabpanel" className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          {/* Header & Search */}
           <div className="p-3 border-b border-stone-300/70 dark:border-stone-800 space-y-2 shrink-0">
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-stone-700 dark:text-stone-300 tabular-nums">
@@ -661,7 +670,6 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({
             </div>
           </div>
 
-          {/* Accordion Index List */}
           <div className="flex-1 overflow-y-auto overscroll-contain px-3 divide-y divide-stone-200/80 dark:divide-stone-800/80">
             {sortedFilteredTerms.length === 0 ? (
               <div className="py-8 text-center text-xs text-stone-400 dark:text-stone-500">

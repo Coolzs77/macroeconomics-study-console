@@ -1,4 +1,17 @@
-// TypeScript interfaces for Central Banking Study Console
+// TypeScript interfaces for Macroeconomics Study Console
+
+export type QuestionSourceCategory =
+  | 'past_exam'
+  | 'course_ppt'
+  | 'review_guide'
+  | 'textbook';
+
+export const QUESTION_SOURCE_LABELS: Record<QuestionSourceCategory, string> = {
+  past_exam: '西农真题',
+  course_ppt: '课堂课件',
+  review_guide: '复习讲义',
+  textbook: '教材/蜂考',
+};
 
 export interface ChapterMeta {
   id: number;
@@ -13,43 +26,52 @@ export interface ChapterMeta {
   }[];
 }
 
+export type MultiOptionKey = 'A' | 'B' | 'C' | 'D' | 'E';
+
 export interface UserMasteryState {
-  // Question IDs marked as memorized [✓] (1..161)
+  // Question IDs marked as memorized [✓]
   memorized: number[];
-  // Starred/favorited question IDs (1..161)
+  // Starred/favorited question IDs
   starred: number[];
-  // Completed homework question IDs (1..54)
+  // Completed homework question IDs
   homeworkCompleted: number[];
-  // Terminology memorized & starred IDs (1..28)
+  // Terminology memorized & starred IDs
   termMemorized: number[];
   termStarred?: number[];
-  // Practice single-choice memorized & starred IDs (1..40)
+  // Practice single-choice memorized & starred IDs
   choiceMemorized?: number[];
   choiceStarred?: number[];
-  // Practice calculation memorized & starred IDs (1..10)
+  // Practice multi-choice compatibility fields (optional)
+  multiMemorized?: number[];
+  multiStarred?: number[];
+  // Practice calculation memorized & starred IDs
   calcMemorized?: number[];
   calcStarred?: number[];
   // Deprecated T/F compatibility fields
   tfMemorized?: number[];
   tfStarred?: number[];
-  // Practice fill-in memorized & starred IDs (1..40)
+  // Practice fill-in memorized & starred IDs
   fillMemorized?: number[];
   fillStarred?: number[];
-  // Practice short-answer memorized & starred IDs (1..20)
+  // Practice short-answer memorized & starred IDs
   shortMemorized?: number[];
   shortStarred?: number[];
-  // Practice essay memorized & starred IDs (1..6)
+  // Practice essay memorized & starred IDs
   essayMemorized?: number[];
   essayStarred?: number[];
   // Persisted single-choice answers: question id -> selected option
   practiceChoiceAnswers?: Record<number, 'A' | 'B' | 'C' | 'D'>;
   // Persisted historical wrong-attempt counts: question id -> number of times answered wrong
   practiceChoiceWrongCounts?: Record<number, number>;
+  // Persisted multi-choice answers & historical wrong counts (optional)
+  practiceMultiAnswers?: Record<number, string[]>;
+  practiceMultiWrongCounts?: Record<number, number>;
   // Persisted attempted (answer-revealed) question IDs per practice tab
   practiceAttempted?: {
     terms?: number[];
     fill?: number[];
     choice?: number[];
+    multi?: number[];
     calc?: number[];
     short?: number[];
     essay?: number[];
@@ -59,48 +81,58 @@ export interface UserMasteryState {
 }
 
 export interface RecitationQuestion {
-  id: number; // 1 to 161
-  chapterId: number; // 1 to 11
+  id: number;
+  chapterId: number;
   chapterTitle: string;
-  sectionId: string; // e.g. "1.1"
+  sectionId: string;
   sectionTitle: string;
   title: string;
   points: number;
-  content: string; // rich markdown / text with bold **keywords**
+  content: string;
   isCore?: boolean;
-  keywords?: string[]; // Core score-bearing keywords for this question
+  keywords?: string[];
+  handbookAnchor?: string;
 }
 
 export interface HomeworkQuestion {
-  id: number; // 1 to 54
-  chapterId: number; // 1 to 11
+  id: number;
+  chapterId: number;
   chapterTitle: string;
   question: string;
-  answer: string; // concise handwritten-style answer
+  answer: string;
   points: number;
   keywords?: string[];
+  sourceCategory?: QuestionSourceCategory;
+  sourceLabel?: string;
+  handbookAnchor?: string;
 }
 
 export interface TerminologyQuestion {
-  id: number; // 1 to 28
+  id: number;
   term: string;
-  definition: string; // concise definition with **bold keywords**
+  definition: string;
   nature?: string;
   functionOrFeature?: string;
   totalPoints?: number;
   chapterId: number;
   chapterTitle: string;
-  source?: string; // e.g. "作业本第5章第1题"
+  source?: string;
+  sourceCategory?: QuestionSourceCategory;
+  sourceLabel?: string;
+  handbookAnchor?: string;
 }
 
 export interface FillInQuestion {
   id: number;
-  stem: string; // with _____ placeholders
-  answers: string[]; // accepted answers / keywords
-  points: number; // 1 pt
+  stem: string;
+  answers: string[];
+  points: number;
   chapterId: number;
   recitationQuestionId?: number;
   explanation?: string;
+  sourceCategory?: QuestionSourceCategory;
+  sourceLabel?: string;
+  handbookAnchor?: string;
 }
 
 export interface SingleChoiceQuestion {
@@ -114,17 +146,41 @@ export interface SingleChoiceQuestion {
   };
   correctKey: 'A' | 'B' | 'C' | 'D';
   rationale: string;
-  points: number; // 1 pt
+  points: number;
   chapterId: number;
   recitationQuestionId?: number;
+  sourceCategory?: QuestionSourceCategory;
+  sourceLabel?: string;
+  handbookAnchor?: string;
+}
+
+export interface MultiChoiceQuestion {
+  id: number;
+  stem: string;
+  options: {
+    A: string;
+    B: string;
+    C: string;
+    D: string;
+    E?: string;
+  };
+  correctKeys: MultiOptionKey[];
+  rationale: string;
+  points: number;
+  chapterId: number;
+  recitationQuestionId?: number;
+  source?: string;
+  sourceCategory?: QuestionSourceCategory;
+  sourceLabel?: string;
+  handbookAnchor?: string;
 }
 
 export interface TrueFalseQuestion {
   id: number;
   statement: string;
   isCorrect: boolean;
-  errorCorrection: string; // explanation / correction if false
-  points: number; // 1 pt
+  errorCorrection: string;
+  points: number;
   chapterId: number;
   recitationQuestionId?: number;
 }
@@ -140,27 +196,34 @@ export interface CalculationQuestion {
   question: string;
   sampleAnswer: string;
   rubricPoints: ShortAnswerRubric[];
-  totalPoints: number; // 10 pt
+  totalPoints: number;
   chapterId: number;
   recitationQuestionId?: number;
+  sourceCategory?: QuestionSourceCategory;
+  sourceLabel?: string;
+  handbookAnchor?: string;
 }
 
 export interface ShortAnswerQuestion {
   id: number;
   title?: string;
   question: string;
-  points?: number; // 6 or 8 pt
+  points?: number;
   totalPoints: number;
   chapterId: number;
   standardAnswer?: string;
   sampleAnswer: string;
   rubrics?: ShortAnswerRubric[];
   rubricPoints: ShortAnswerRubric[];
+  recitationQuestionId?: number;
+  sourceCategory?: QuestionSourceCategory;
+  sourceLabel?: string;
+  handbookAnchor?: string;
 }
 
 export interface EssayRubricPart {
-  dimension: string; // e.g. "理论基础", "作用机制", "现实结合", "政策结论"
-  score: number; // 4, 8, 6, 2 pt
+  dimension: string;
+  score: number;
   criterion: string;
 }
 
@@ -175,7 +238,7 @@ export interface EssayQuestion {
   topicCategory: 'monetary-policy' | 'financial-regulation';
   title: string;
   question: string;
-  points?: number; // 20 pt
+  points?: number;
   totalPoints: number;
   chapterRange: string;
   standardOutline?: string;
@@ -187,19 +250,22 @@ export interface EssayQuestion {
     practice: EssayRubricDimension;
     conclusion: EssayRubricDimension;
   };
+  sourceCategory?: QuestionSourceCategory;
+  sourceLabel?: string;
+  handbookAnchor?: string;
 }
 
 export interface ExamPaper {
   id: string;
   createdAt: number;
-  durationMinutes: number; // 120
-  terms: TerminologyQuestion[]; // 5 * 3 = 15 pt
-  singleChoices: SingleChoiceQuestion[]; // 10 * 1 = 10 pt
-  fillIns: FillInQuestion[]; // 10 * 1 = 10 pt
-  calculations: CalculationQuestion[]; // 2 * 10 = 20 pt
-  shortAnswers: ShortAnswerQuestion[]; // 6 + 6 + 6 + 7 = 25 pt
-  essay: EssayQuestion; // 20 pt
-  totalPoints: number; // 100
+  durationMinutes: number;
+  terms: TerminologyQuestion[];
+  singleChoices: SingleChoiceQuestion[];
+  fillIns: FillInQuestion[];
+  calculations: CalculationQuestion[];
+  shortAnswers: ShortAnswerQuestion[];
+  essay: EssayQuestion;
+  totalPoints: number;
 }
 
 export interface ExamUserAnswers {

@@ -1,29 +1,65 @@
 # 《宏观经济学》备考控制台
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![Version](https://img.shields.io/badge/version-2.0.0-blue)
+![Updated](https://img.shields.io/badge/updated-2026--12--29-emerald)
 ![React](https://img.shields.io/badge/React-18.3-61dafb)
 ![Vite](https://img.shields.io/badge/Vite-6.4-646cff)
 ![KaTeX](https://img.shields.io/badge/KaTeX-0.19-329999)
+![License](https://img.shields.io/badge/license-MIT-slate)
 
-面向《宏观经济学》课程期末复习的实体纸张风格 Web 备考控制台与 100 分全真模拟考试应用，支持单数据源离线 Markdown 全书导出。
+面向《宏观经济学》课程期末复习的实体纸张风格 Web 备考控制台、14 节离线矢量讲义与 100 分全真模拟考试应用，支持单数据源导出离线 Markdown 全书及单文件离线 HTML 讲义。
 
-## 数据来源与章节体系
+在线访问：https://coolzs77.github.io/macroeconomics-study-console/
 
-本项目整合三类真实课程资料，出处透明标注：
-- **第 1–6 章（核心主线）**：源自 `E:\soft\Keji\资源库\宏观经济学` 40 份课堂纯图 PPTX，经精确图像哈希去重（剔除 79 页重复副本帧）与动画渐进帧视觉去重（合并 35 帧）后保留 540 页，通过 RapidOCR 识别并按授课章节重组为 6 个标准章节 `.pptx`/`.pdf`。
-- **第 7–8 章（高频补齐）**：针对课堂 PPTX 未覆盖章节，以马工程《西方经济学（下册）（第2版）》官方目录为骨架，结合《宏观经济学【蜂考突击课】》补齐奥肯定律、菲利普斯曲线、索洛增长模型与蒙代尔-弗莱明模型。
+## 五源资料融合与客观边界
 
-## 系统架构
+本项目整合 5 份真实课程资料，所有题目严格标注来源分类（`西农真题` / `课堂课件` / `复习讲义` / `教材/蜂考`），不编造历年真题：
+
+| 来源分类 | 原始资料 | 说明 |
+| :--- | :--- | :--- |
+| 课堂课件（第 1–6 章） | 40 份按周次纯图 PPTX | MD5 精确去重（−79 页）+ dHash/MSE 动画帧合并（−35 帧），保留 540 页 OCR 文本并按章重组为 6 章 `.pptx`/`.pdf`。 |
+| 教材基准 | 马工程《西方经济学（下册）第 2 版》 | 全书官方章节骨架与定义校对依据（第 7–8 章补齐原始 PPTX 缺口）。 |
+| 突击补齐 | 《宏观经济学【蜂考突击课】》（66 页） | 补充奥肯定律、菲利普斯曲线、索洛模型与开放宏观常见计算套路。 |
+| 专题整理与配图 | 《宏观经济学重点知识点超全整理》DOCX | 提取概念辨析与 4 张核验示意图（已剔除含文字笔误的 `image19.jpeg`）。 |
+| 复习总结与真题 | 《第一部分 复习总结》PDF（81 页） | 含西农历年原题名词解释、思维导图归纳、分章练习、2 套模拟卷（一/二）及 4 套本科期末真题（2016–17 A、2018–19 A、2020–21 A、2025–26 A）。 |
+
+### 诚实边界与原资料勘误
+- **2016–17 A 卷**：原扫描件计算题 #1 漏印利率 `r`，#2(3) 漏印 AS 方程，已在讲义中如实注明缺参并给出含参通解。
+- **2025–26 A 卷**：原扫描件为部分还原版（名解 5 + 3 道完整计算 + 部分简答）。
+- **已修正的原卷/原答案错漏**：模拟卷二计算 #2（漏减 `-0.04Y`，修正为 `Y* ≈ 1436.17, r* ≈ 8.40%`）、2020–21 A 卷名解「移动稳定器」→「自动稳定器」、2020–21 A 卷计算 #2 `M=9D/D=2` → `M=90, P=2`、DOCX P287 MPC 与乘数关系笔误及复习 PDF P35–37 AD 斜率表述方向错误。
+
+## 系统架构与数据流
 
 ```mermaid
 flowchart LR
-    Raw["课堂 40 份纯图 PPTX<br/>+ 马工程教材 + 蜂考 PDF"] --> Data["src/data/*<br/>40速记 / 12例题 / 124专项 / 100分模考"]
-    Data --> Web["React + Vite + KaTeX<br/>实体纸张复习控制台"]
+    Src["5份真实课程资料<br/>540p PPTX + 马工程 + 蜂考<br/>+ DOCX + 81p复习PDF/真题"] --> Data["src/data/* 单一数据源<br/>48速记 / 14例题 / 44名解 / 36填空<br/>56单选 / 15计算 / 22简答 / 8论述"]
+    Data --> Web["React 18 + Vite + KaTeX<br/>Scheme-1 + T2 + M2 + L4 控制台"]
+    Data --> HB["scripts/build_handbook.ts<br/>14节三卷矢量讲义 + 单文件离线HTML"]
     Data --> MD["scripts/export_review_md.ts<br/>docs/宏观经济学_期末复习全书汇总.md"]
-    Web --> Sync["localStorage + Portal 云同步"]
+    Web --> Sync["localStorage + dweet.cc 同步<br/>(macro_v2: / MACRO: 同步码)"]
+    HB --> Ink["纯矢量 SVG 覆层批注<br/>(仅存本机 macro_stylus_v1:)"]
 ```
 
-## 快速上手
+## 实机界面演示
+
+| 桌面端 · 题型专项（T2 页签 + L4 统一卡片头 + 错题持久计数） | 桌面端 · 三卷讲义专题 A（预渲染 KaTeX 公式与对比表） |
+| :---: | :---: |
+| ![桌面端题型专项](docs/images/desktop-practice.png) | ![桌面端讲义专题A](docs/images/desktop-handbook-models.png) |
+
+| 桌面端 · 第三卷模拟卷与西农真题全解（14 / 14） | 移动端 `375×812` · 零横向溢出单行滑动页签 |
+| :---: | :---: |
+| ![桌面端真题全解](docs/images/desktop-handbook.png) | ![移动端题型专项](docs/images/mobile-practice.png) |
+
+## 核心功能（v2.0.0）
+
+- **全书速记（48 条）**：默认无遮挡阅读，二轮可开启 M2 试卷填空下划线遮罩；点击直达对应讲义锚点。
+- **典型例题（14 题）**：四级缩进层级解析，含 2025–26 A 卷比例税三部门计算与 2018–19 A 卷垂直 IS 无挤出陷阱题。
+- **题型专项（181 题）**：T2 文件夹页签、单行 `28px` 工具栏、`单题 | 整卷` 视图、`考场` 防剧透模式、4 类真实来源筛选（`西农真题` / `课堂课件` / `复习讲义` / `教材/蜂考`）、错题 `错 N 次` 持久计数与 L4 零位移 `重做本题`。
+- **三卷 14 节离线矢量讲义**：嵌入 4 幅核验示意图，全部公式本地预渲染 KaTeX（零外链 CDN、零 `<canvas>`），支持纯 SVG 手写批注与 7 套暖纸/字体主题联动。
+- **100 分全真模拟考试**：含自定义退出确认弹窗，交卷自动记录模考历史。
+- **跨设备同步**：基于 `dweet.cc` 与 `MACRO:` 同步码，纯 JS `sha256Hex` 校验，手写笔迹严格隔离在本地浏览器。
+
+## 快速上手与自测
 
 ```powershell
 # 安装依赖
@@ -32,18 +68,27 @@ npm install
 # 本地开发预览
 npm run dev
 
+# 构建 14 节讲义 + 全本合集 + 单文件离线 HTML 副本
+npx tsx scripts/build_handbook.ts
+
 # 导出单文件离线 Markdown 复习全书
 npx tsx scripts/export_review_md.ts
 
-# 运行全套自动化校验与生产构建
+# 全套校验与生产构建
+npx tsc --noEmit
 npx tsx tests/verifyData.ts
 npx tsx tests/verifyHomeworkHierarchy.ts
 npx tsx tests/verifyPracticeUI.tsx
+node verify_suite.mjs
 npm run build
+
+# 部署至 GitHub Pages
+npm run deploy
 ```
 
 ## 更新日志 (Changelog)
 
 | 版本 | 日期 | 说明 |
 | :--- | :--- | :--- |
-| `v1.0.0` | 2026-12-24 | 完成 40 份课迹 PPTX 去重分章（540 页 -> 6 章 PPTX/PDF）、8 章四维题库（176 条学习条目 + 100 分模考）、离线全书 Markdown 导出及双端真机验收。 |
+| `v2.0.0` | 2026-12-29 | 升级至 Scheme-1 扁平文具风、T2 页签、M2 遮罩、L4 统一卡片头、纯 SVG 矢量批注与 `dweet.cc` 同步；融合《重点知识点超全整理》DOCX（4 张核验配图）与 81 页《第一部分 复习总结》PDF（模拟卷一/二与 4 套西农本科真题），扩充为 8 章 243 条题库条目 + 3 卷 14 节离线讲义 + 2.1 MB 单文件离线 HTML 副本，并完成双端浏览器实测与原卷勘误。 |
+| `v1.0.0` | 2026-12-24 | 完成 40 份课迹 PPTX 去重分章（540 页 → 6 章 PPTX/PDF）、8 章 176 条基础题库、100 分模考与离线 Markdown 导出。 |

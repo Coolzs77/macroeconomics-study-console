@@ -1,13 +1,91 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import katex from 'katex';
-import { CENTRAL_BANKING_KEYWORDS } from '../../data/keywords';
+import { MACROECONOMICS_KEYWORDS } from '../../data/keywords';
 
-const MATH_TOKEN_REGEX = /(\$\$[^$]+\$\$|\\\([\s\S]+?\\\))/g;
+const MATH_TOKEN_REGEX = /(\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\))/g;
 
 function renderKatexHtml(tex: string, displayMode: boolean): string {
   return katex.renderToString(tex.trim(), {
     displayMode,
     throwOnError: false,
+  });
+}
+
+function isPipeTableSeparator(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed.includes('|') || !trimmed.includes('-')) return false;
+  const cells = splitPipeCells(trimmed);
+  return cells.length >= 2 && cells.every((c) => /^:?-{2,}:?$/.test(c.trim()));
+}
+
+function isPipeTableRow(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed.includes('|')) return false;
+  // Require leading/trailing pipe or at least 2 pipes to avoid false positives on math |x|
+  const pipeCount = (trimmed.match(/\|/g) || []).length;
+  return (trimmed.startsWith('|') && trimmed.endsWith('|')) || pipeCount >= 2;
+}
+
+function splitPipeCells(line: string): string[] {
+  let s = line.trim();
+  if (s.startsWith('|')) s = s.slice(1);
+  if (s.endsWith('|')) s = s.slice(0, -1);
+  // Do not split pipes inside \(...\) or $$...$$
+  const cells: string[] = [];
+  let buf = '';
+  let inInlineMath = false;
+  let inDisplayMath = false;
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '\\' && s[i + 1] === '(') {
+      inInlineMath = true;
+      buf += '\\(';
+      i++;
+      continue;
+    }
+    if (s[i] === '\\' && s[i + 1] === ')') {
+      inInlineMath = false;
+      buf += '\\)';
+      i++;
+      continue;
+    }
+    if (s[i] === '$' && s[i + 1] === '$') {
+      inDisplayMath = !inDisplayMath;
+      buf += '$$';
+      i++;
+      continue;
+    }
+    if (s[i] === '|' && !inInlineMath && !inDisplayMath) {
+      cells.push(buf.trim());
+      buf = '';
+      continue;
+    }
+    buf += s[i];
+  }
+  cells.push(buf.trim());
+  return cells;
+}
+
+function parseAlignments(sepLine: string): ('left' | 'center' | 'right')[] {
+  return splitPipeCells(sepLine).map((cell) => {
+    const t = cell.trim();
+    if (t.startsWith(':') && t.endsWith(':')) return 'center';
+    if (t.endsWith(':')) return 'right';
+    return 'left';
+  });
+}
+
+function renderBoldSegments(plain: string, keyPrefix: string): React.ReactNode {
+  if (!plain.includes('**')) return plain;
+  const parts = plain.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((seg, i) => {
+    if (seg.startsWith('**') && seg.endsWith('**') && seg.length > 4) {
+      return (
+        <strong key={`${keyPrefix}-b-${i}`} className="font-semibold text-slate-900 dark:text-slate-100">
+          {seg.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={`${keyPrefix}-t-${i}`}>{seg}</React.Fragment>;
   });
 }
 
@@ -52,7 +130,11 @@ export const MathText: React.FC<{ text: string; className?: string }> = ({
                   />
                 );
               }
-              return <React.Fragment key={tIdx}>{tok}</React.Fragment>;
+              return (
+                <React.Fragment key={tIdx}>
+                  {renderBoldSegments(tok, `${lIdx}-${tIdx}`)}
+                </React.Fragment>
+              );
             })}
           </React.Fragment>
         );
@@ -67,14 +149,17 @@ interface MarkdownViewerProps {
   maskKeywords?: boolean;
   maskHeadings?: boolean;
   onToggleClozeAll?: boolean;
+  stemMode?: boolean;
 }
 
-// Compile keyword regex once: sorted descending by length so longer multi-word terms match first
-const ESCAPED_KEYWORDS = CENTRAL_BANKING_KEYWORDS.slice()
+const ESCAPED_KEYWORDS = (MACROECONOMICS_KEYWORDS || [])
+  .slice()
   .sort((a, b) => b.length - a.length)
   .map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 
-const KEYWORD_REGEX = new RegExp(`(${ESCAPED_KEYWORDS.join('|')})`, 'g');
+const KEYWORD_REGEX = ESCAPED_KEYWORDS.length
+  ? new RegExp(`(${ESCAPED_KEYWORDS.join('|')})`, 'g')
+  : null;
 
 export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
   content,
@@ -82,31 +167,30 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
   maskKeywords = false,
   maskHeadings = false,
   onToggleClozeAll = false,
+  stemMode = false,
 }) => {
   const [revealedSet, setRevealedSet] = useState<Set<number>>(new Set());
   const [revealedHeadingSet, setRevealedHeadingSet] = useState<Set<number>>(new Set());
 
-  // Memoize active keywords and regex if custom keywords provided
   const activeKeywords = React.useMemo(() => {
+    if (stemMode) return [];
     if (keywords && keywords.length > 0) {
       return keywords.slice().sort((a, b) => b.length - a.length);
     }
-    return CENTRAL_BANKING_KEYWORDS;
-  }, [keywords]);
+    return MACROECONOMICS_KEYWORDS || [];
+  }, [keywords, stemMode]);
 
   const activeRegex = React.useMemo(() => {
+    if (stemMode) return null;
     if (keywords && keywords.length > 0) {
       const escaped = activeKeywords.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
       return new RegExp(`(${escaped.join('|')})`, 'g');
     }
     return KEYWORD_REGEX;
-  }, [activeKeywords, keywords]);
+  }, [activeKeywords, keywords, stemMode]);
 
-  // Reset revealed sets when masking turns off or content changes
   React.useEffect(() => {
-    if (!maskKeywords) {
-      setRevealedSet(new Set());
-    }
+    if (!maskKeywords) setRevealedSet(new Set());
   }, [maskKeywords, content]);
 
   React.useEffect(() => {
@@ -117,36 +201,30 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
     e.stopPropagation();
     setRevealedHeadingSet((prev) => {
       const next = new Set(prev);
-      if (next.has(lineIdx)) {
-        next.delete(lineIdx);
-      } else {
-        next.add(lineIdx);
-      }
+      if (next.has(lineIdx)) next.delete(lineIdx);
+      else next.add(lineIdx);
       return next;
     });
   };
 
   const renderSubheading = (headingText: string, lineIdx: number) => {
-    const isHidden = maskHeadings && !revealedHeadingSet.has(lineIdx);
-    if (!isHidden) {
+    if (!maskHeadings) {
       return (
-        <h4
-          onClick={maskHeadings ? (e) => toggleHeadingReveal(lineIdx, e) : undefined}
-          className={`font-extrabold text-[1.06em] text-emerald-600 dark:text-emerald-400 tracking-wide ${
-            maskHeadings ? 'cursor-pointer' : ''
-          }`}
-        >
+        <h4 className="font-extrabold text-[1.06em] text-emerald-600 dark:text-emerald-400 tracking-wide">
           {headingText}
         </h4>
       );
     }
+    const isHidden = !revealedHeadingSet.has(lineIdx);
     return (
       <h4 className="font-extrabold text-[1.06em] text-emerald-600 dark:text-emerald-400 tracking-wide">
         <span
           role="button"
           tabIndex={0}
-          aria-label="点击显露要点标题"
-          aria-pressed={false}
+          aria-label={isHidden ? '点击显露要点标题' : '点击重新遮挡要点标题'}
+          aria-pressed={!isHidden}
+          data-mask-kind="head"
+          data-masked={isHidden ? 'true' : 'false'}
           onClick={(e) => toggleHeadingReveal(lineIdx, e)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -154,17 +232,10 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
               toggleHeadingReveal(lineIdx, e);
             }
           }}
-          className="inline-flex items-center justify-center relative px-2 py-0.5 rounded cursor-pointer select-none transition-transform duration-150 hover:scale-[1.01] align-baseline"
-          style={{
-            background:
-              'repeating-linear-gradient(135deg, rgba(167, 243, 208, 0.85) 0px, rgba(167, 243, 208, 0.85) 6px, rgba(209, 250, 229, 0.9) 6px, rgba(209, 250, 229, 0.9) 12px)',
-            boxShadow: 'inset 0 0 0 1px rgba(16, 185, 129, 0.35)',
-          }}
+          className="paper-mask-m2"
         >
-          <span className="opacity-0 select-none pointer-events-none">{headingText}</span>
-          <span className="absolute inset-0 flex items-center justify-center text-xs text-emerald-700/80 font-bold pointer-events-none select-none tracking-widest">
-            ···
-          </span>
+          <span className="paper-mask-text">{headingText}</span>
+          <span className="paper-mask-cover" aria-hidden="true" />
         </span>
       </h4>
     );
@@ -176,11 +247,8 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
     e.stopPropagation();
     setRevealedSet((prev) => {
       const next = new Set(prev);
-      if (next.has(idx)) {
-        next.delete(idx);
-      } else {
-        next.add(idx);
-      }
+      if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
       return next;
     });
   };
@@ -192,75 +260,61 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
     }
   };
 
-  /**
-   * Scans a piece of text for financial keywords.
-   * - Paragraph keywords use NORMAL high-contrast font (NOT green).
-   * - In cloze masking mode, applies a soft shadow/blur mask directly over the keyword (NO text replacement like ...揭开).
-   */
   const renderTextSegmentWithKeywords = (
     text: string,
     isParentBold: boolean = false,
     keyPrefix: string = 'kw'
   ) => {
     if (!text) return null;
+    if (!activeRegex) {
+      return isParentBold ? (
+        <strong className="font-semibold text-slate-900 dark:text-slate-100">{text}</strong>
+      ) : (
+        <span>{text}</span>
+      );
+    }
 
-    // Split by known financial keywords
     const parts = text.split(activeRegex);
 
     return parts.map((part, pIdx) => {
       if (!part) return null;
-
       const isKeyword = activeKeywords.includes(part);
 
       if (isKeyword) {
         const clozeId = globalClozeIdx++;
         const isRevealed = !maskKeywords || onToggleClozeAll || revealedSet.has(clozeId);
 
-        // When masked: apply cute washi tape (贴纸胶带) overlay directly over the word
-        if (!isRevealed) {
+        if (maskKeywords && !onToggleClozeAll) {
           return (
             <span
               key={`${keyPrefix}-${pIdx}`}
               role="button"
               tabIndex={0}
               aria-pressed={isRevealed}
+              data-mask-kind="kw"
+              data-masked={isRevealed ? 'false' : 'true'}
               onClick={(e) => toggleCloze(clozeId, e)}
               onKeyDown={(e) => handleClozeKeyDown(clozeId, e)}
-              className="inline-flex items-center justify-center relative mx-1 px-1.5 py-0.5 rounded cursor-pointer select-none transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97] align-baseline shadow-xs"
-              style={{
-                background:
-                  'repeating-linear-gradient(135deg, rgba(254, 215, 170, 0.95) 0px, rgba(254, 215, 170, 0.95) 6px, rgba(251, 207, 232, 0.95) 6px, rgba(251, 207, 232, 0.95) 12px)',
-                boxShadow:
-                  '0 1px 2px rgba(244, 63, 94, 0.15), inset 0 0 0 1px rgba(244, 114, 182, 0.35)',
-                borderRadius: '3px',
-                verticalAlign: 'baseline',
-              }}
+              className="paper-mask-m2"
             >
-              <span className="opacity-0 select-none pointer-events-none font-bold inline-block leading-normal">
+              <strong className="paper-mask-text font-semibold text-rose-600 dark:text-rose-400">
                 {part}
-              </span>
-              <span className="absolute inset-0 flex items-center justify-center text-[10px] text-rose-400/80 font-bold pointer-events-none select-none tracking-widest">
-                ···
-              </span>
+              </strong>
+              <span className="paper-mask-cover" aria-hidden="true" />
             </span>
           );
         }
 
-        // When revealed / normal: Tier 3 core scoring keyword in rose-pink
         return (
           <strong
             key={`${keyPrefix}-${pIdx}`}
-            onClick={(e) => maskKeywords && toggleCloze(clozeId, e)}
-            className={`font-semibold text-rose-600 dark:text-rose-400 transition-colors ${
-              maskKeywords ? 'cursor-pointer hover:opacity-75' : ''
-            }`}
+            className="font-semibold text-rose-600 dark:text-rose-400"
           >
             {part}
           </strong>
         );
       }
 
-      // Normal non-keyword text
       if (isParentBold) {
         return (
           <strong key={`${keyPrefix}-${pIdx}`} className="font-bold text-slate-900 dark:text-slate-100">
@@ -273,11 +327,7 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
     });
   };
 
-  /**
-   * Processes a line with **bold** markers and *italic* markers
-   */
   const renderInlineFormatted = (text: string) => {
-    // 1. Check for ==N== tags at the end of line (e.g. \t==4==)
     const tagMatch = text.match(/\t*==(\d+)==/);
     let mainText = text;
     let badgeNum: string | null = null;
@@ -288,7 +338,6 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
       mainText = text.replace(/\t*==\d+==/g, '');
     }
 
-    // 2. Split by inline math tokens ($$...$$ and \(...\)) first, never matching single $ currency
     const mathTokens = mainText.split(MATH_TOKEN_REGEX);
 
     const renderPlainInlineSegment = (plainText: string, mIdx: number) => {
@@ -297,12 +346,18 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
       return boldTokens.map((segment, i) => {
         if (segment.startsWith('**') && segment.endsWith('**') && segment.length >= 4) {
           const rawWord = segment.slice(2, -2);
+          if (stemMode) {
+            return (
+              <strong key={`${mIdx}-${i}`} className="font-semibold text-slate-900 dark:text-slate-100">
+                {rawWord}
+              </strong>
+            );
+          }
+
           const nextSeg = boldTokens[i + 1] || '';
           const isFollowedByColon = /^[：:]/.test(nextSeg);
           const isLeadPhrase = isFollowedByColon || rawWord.endsWith('：') || rawWord.endsWith(':');
 
-          // Tier 2: Bold lead phrase immediately followed by colon (e.g. **融资效果相同**：)
-          // Rendered in calm indigo bold and NEVER masked by washi tape
           if (isLeadPhrase) {
             return (
               <strong
@@ -314,7 +369,6 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
             );
           }
 
-          // Tier 3: Short explicit bold term -> rose-pink & maskable with washi tape
           const isShortTerm =
             rawWord.length <= 15 &&
             !rawWord.includes('。') &&
@@ -324,52 +378,37 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
             const clozeId = globalClozeIdx++;
             const isRevealed = !maskKeywords || onToggleClozeAll || revealedSet.has(clozeId);
 
-            // When masked: apply cute washi tape (贴纸胶带) overlay over the keyword
-            if (!isRevealed) {
+            if (maskKeywords && !onToggleClozeAll) {
               return (
                 <span
                   key={`${mIdx}-${i}`}
                   role="button"
                   tabIndex={0}
                   aria-pressed={isRevealed}
+                  data-mask-kind="kw"
+                  data-masked={isRevealed ? 'false' : 'true'}
                   onClick={(e) => toggleCloze(clozeId, e)}
                   onKeyDown={(e) => handleClozeKeyDown(clozeId, e)}
-                  className="inline-flex items-center justify-center relative mx-1 px-1.5 py-0.5 rounded cursor-pointer select-none transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97] align-baseline shadow-xs"
-                  style={{
-                    background:
-                      'repeating-linear-gradient(135deg, rgba(254, 215, 170, 0.95) 0px, rgba(254, 215, 170, 0.95) 6px, rgba(251, 207, 232, 0.95) 6px, rgba(251, 207, 232, 0.95) 12px)',
-                    boxShadow:
-                      '0 1px 2px rgba(244, 63, 94, 0.15), inset 0 0 0 1px rgba(244, 114, 182, 0.35)',
-                    borderRadius: '3px',
-                    verticalAlign: 'baseline',
-                  }}
+                  className="paper-mask-m2"
                 >
-                  <span className="opacity-0 select-none pointer-events-none font-bold inline-block leading-normal">
+                  <strong className="paper-mask-text font-semibold text-rose-600 dark:text-rose-400">
                     {rawWord}
-                  </span>
-                  <span className="absolute inset-0 flex items-center justify-center text-[10px] text-rose-400/80 font-bold pointer-events-none select-none tracking-widest">
-                    ···
-                  </span>
+                  </strong>
+                  <span className="paper-mask-cover" aria-hidden="true" />
                 </span>
               );
             }
 
-            // When revealed / normal: Tier 3 rose-pink font
             return (
               <strong
                 key={`${mIdx}-${i}`}
-                onClick={(e) => maskKeywords && toggleCloze(clozeId, e)}
-                className={`font-semibold text-rose-600 dark:text-rose-400 transition-colors ${
-                  maskKeywords ? 'cursor-pointer hover:opacity-75' : ''
-                }`}
+                className="font-semibold text-rose-600 dark:text-rose-400"
               >
                 {rawWord}
               </strong>
             );
           }
 
-          // Otherwise, it was a lead sentence wrapped in **...**
-          // Render it as bold lead text and scan it for actual financial keywords
           return (
             <React.Fragment key={`${mIdx}-${i}`}>
               {renderTextSegmentWithKeywords(rawWord, true, `bold-${mIdx}-${i}`)}
@@ -377,7 +416,6 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
           );
         }
 
-        // Non-bold segment: check for *italic* markers
         const italicTokens = segment.split(/(\*[^*]+\*)/g);
         return (
           <React.Fragment key={`${mIdx}-${i}`}>
@@ -426,7 +464,6 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
           return <React.Fragment key={`plain-${mIdx}`}>{renderPlainInlineSegment(token, mIdx)}</React.Fragment>;
         })}
 
-        {/* Retain "共 N 点" indicator */}
         {badgeNum && (
           <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 select-none align-middle">
             共 {badgeNum} 点
@@ -436,152 +473,270 @@ export const MarkdownViewer: React.FC<MarkdownViewerProps> = ({
     );
   };
 
-  const lines = content.split('\n');
+  const renderThreeLineTable = (
+    headerLine: string,
+    sepLine: string,
+    bodyLines: string[],
+    tableKey: number
+  ) => {
+    const headers = splitPipeCells(headerLine);
+    const alignments = parseAlignments(sepLine);
+    const alignClass = (idx: number) => {
+      const a = alignments[idx] || 'left';
+      if (a === 'center') return 'text-center';
+      if (a === 'right') return 'text-right';
+      return 'text-left';
+    };
 
-  return (
-    <div className="space-y-2 text-slate-700 dark:text-slate-300">
-      {lines.map((line, lineIdx) => {
-        const trimmed = line.trim();
-        if (!trimmed) return null;
-
-        // Block-level formula: standalone line $$...$$
-        const blockMathMatch = trimmed.match(/^\$\$([^$]+)\$\$$/);
-        if (blockMathMatch) {
-          return (
-            <div
-              key={lineIdx}
-              className="my-2 overflow-x-auto max-w-full"
-              dangerouslySetInnerHTML={{ __html: renderKatexHtml(blockMathMatch[1], true) }}
-            />
-          );
-        }
-
-        // Check indentation level
-        const leadingSpaces = line.search(/\S|$/);
-        const isLevel2 = leadingSpaces >= 4 || line.startsWith('    -');
-        const isLevel1 = (leadingSpaces >= 2 && leadingSpaces < 4) || line.startsWith('  -');
-        const isLevel0 = !isLevel1 && !isLevel2;
-
-        let cleanText = trimmed;
-        if (cleanText.startsWith('- ')) {
-          cleanText = cleanText.slice(2);
-        }
-
-        // Tier 4: Source / intro line (e.g. 根据课件... / 根据教材...) -> soft secondary gray & SKIP keyword scanning
-        if (/^(根据课件|根据教材)/.test(cleanText)) {
-          const tagMatch = cleanText.match(/\t*==(\d+)==/);
-          const badgeNum = tagMatch ? tagMatch[1] : null;
-          const sourceDisplay = cleanText
-            .replace(/\t*==\d+==/g, '')
-            .replace(/\*\*([^*]+)\*\*/g, '$1')
-            .replace(/\*([^*]+)\*/g, '$1');
-          return (
-            <div
-              key={lineIdx}
-              className="text-[0.92em] text-slate-500 dark:text-slate-400 leading-relaxed mb-2.5"
-            >
-              <span>{sourceDisplay}</span>
-              {badgeNum && (
-                <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 select-none align-middle">
-                  共 {badgeNum} 点
-                </span>
-              )}
-            </div>
-          );
-        }
-
-        // Check if line contains a middle colon followed by explanatory content (inline summary with body)
-        const hasColonWithBody = /[:：].+$/.test(cleanText);
-
-        // Inline Summary Pattern: lines like "1. **概括要点**：详细解释..." or "（一）概括：详细解释..." or "概括要点：详细解释..."
-        // Applied ONLY when NOT an already indented child sub-bullet (!isLevel2) and NOT a Tier 2 bold lead phrase (**...**：)
-        if (!isLevel2 && hasColonWithBody) {
-          const inlineSummaryMatch = cleanText.match(
-            /^([（\(][一二三四五六七八九十0-9]+[）\)][^：:]{1,30}|\d+[\.、]\s*\*\*[^*]+\*\*|\d+[\.、]\s*[^：:]{1,30}|[一二三四五六七八九十]+[、.][^：:]{1,30}|\*[^*]+\*|[^*。；\n：:]{2,25})[：:]([\s\S]+)$/
-          );
-
-          if (inlineSummaryMatch) {
-            const rawHeader = inlineSummaryMatch[1]
-              .replace(/[:：]$/, '')
-              .replace(/\*\*([^*]+)\*\*/g, '$1')
-              .replace(/\*([^*]+)\*/g, '$1')
-              .replace(/^[*_]+|[*_]+$/g, '')
-              .trim();
-            const rawBody = inlineSummaryMatch[2].trim();
-            // Split rawBody by semicolons so each clause becomes an indented child bullet item with •
-            const clauses = rawBody.split(/[；;]\s*/).map((c) => c.trim()).filter(Boolean);
-
-            return (
-              <div key={lineIdx} className="mt-3.5 mb-1 pt-0.5 first:mt-0 first:pt-0 space-y-1">
-                {renderSubheading(rawHeader, lineIdx)}
-                <div className="space-y-1">
-                  {clauses.map((clause, cIdx) => (
-                    <div
+    return (
+      <div key={`tbl-${tableKey}`} className="my-3 overflow-x-auto max-w-full">
+        <table className="w-full border-collapse text-[0.86em] tabular-nums border-t-2 border-b-2 border-stone-600/80 dark:border-stone-400/70">
+          <thead>
+            <tr className="border-b border-stone-500/70 dark:border-stone-500/70">
+              {headers.map((h, hIdx) => (
+                <th
+                  key={hIdx}
+                  className={`py-2 px-2.5 font-semibold text-stone-900 dark:text-stone-100 whitespace-nowrap ${alignClass(hIdx)}`}
+                >
+                  <MathText text={h} />
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {bodyLines.map((rowLine, rIdx) => {
+              const cells = splitPipeCells(rowLine);
+              return (
+                <tr
+                  key={rIdx}
+                  className="hover:bg-stone-200/35 dark:hover:bg-stone-800/35 transition-colors"
+                >
+                  {headers.map((_, cIdx) => (
+                    <td
                       key={cIdx}
-                      className="flex items-start gap-2 text-[1em] leading-relaxed pl-4 py-0.5 text-slate-800 dark:text-slate-200"
+                      className={`py-1.5 px-2.5 text-stone-800 dark:text-stone-200 align-top ${alignClass(cIdx)}`}
                     >
-                      <span className="text-slate-400 mt-1 select-none text-xs font-mono shrink-0">
-                        •
-                      </span>
-                      <div className="flex-1 min-w-0">{renderInlineFormatted(clause)}</div>
-                    </div>
+                      <MathText text={cells[cIdx] ?? ''} />
+                    </td>
                   ))}
-                </div>
-              </div>
-            );
-          }
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    );
+  };
+
+  // Group lines into blocks (handling multi-line $$...$$ display math and Markdown three-line tables)
+  const rawLines = content.split('\n');
+  const nodes: React.ReactNode[] = [];
+  let i = 0;
+
+  while (i < rawLines.length) {
+    const line = rawLines[i];
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      i++;
+      continue;
+    }
+
+    // 1. Multi-line display formula: line starts with $$ (and doesn't close on same line)
+    if (trimmed === '$$' || (trimmed.startsWith('$$') && !trimmed.endsWith('$$'))) {
+      let buf = trimmed.replace(/^\$\$/, '');
+      i++;
+      while (i < rawLines.length) {
+        const nextTrim = rawLines[i].trim();
+        if (nextTrim.endsWith('$$')) {
+          buf += '\n' + nextTrim.replace(/\$\$$/, '');
+          i++;
+          break;
         }
+        buf += '\n' + rawLines[i];
+        i++;
+      }
+      nodes.push(
+        <div
+          key={`dmath-${i}`}
+          className="my-2 overflow-x-auto max-w-full"
+          dangerouslySetInnerHTML={{ __html: renderKatexHtml(buf, true) }}
+        />
+      );
+      continue;
+    }
 
-        // Subheading style: standalone lines like *（一）市场经济的迅速发展* or （二）统一银行券发行的需要
-        // The summary subheadings stay in vibrant emerald green per user requirement!
-        const isSubheading =
-          /^[\\*]*[（\(][一二三四五六七八九十0-9]+[）\)][^。；\n]*[:：]?$/.test(cleanText) ||
-          /^[\\*]*[一二三四五六七八九十]+[、.][^。；\n]*[:：]?$/.test(cleanText) ||
-          (/^\*[^*]+\*[:：]?$/.test(cleanText) && !cleanText.includes('**')) ||
-          (/^\*\*[^*]+\*\*[:：]?$/.test(cleanText) && cleanText.length <= 40) ||
-          (/^\d+[\.、][^。；\n]{1,30}[:：]?$/.test(cleanText) && !cleanText.includes('。') && !cleanText.includes('；'));
+    // 2. Single-line block formula $$...$$
+    const blockMathMatch = trimmed.match(/^\$\$([^$]+)\$\$$/);
+    if (blockMathMatch) {
+      nodes.push(
+        <div
+          key={`bmath-${i}`}
+          className="my-2 overflow-x-auto max-w-full"
+          dangerouslySetInnerHTML={{ __html: renderKatexHtml(blockMathMatch[1], true) }}
+        />
+      );
+      i++;
+      continue;
+    }
 
-        if (isSubheading && !hasColonWithBody) {
-          const subTitle = cleanText
-            .replace(/[:：]$/, '')
-            .replace(/\*\*([^*]+)\*\*/g, '$1')
-            .replace(/\*([^*]+)\*/g, '$1')
-            .replace(/^[*_]+|[*_]+$/g, '')
-            .trim();
-          return (
-            <div key={lineIdx} className="mt-4 mb-1 pt-1 first:mt-0 first:pt-0">
-              {renderSubheading(subTitle, lineIdx)}
-            </div>
-          );
-        }
+    // 3. Markdown three-line pipe table
+    if (
+      i + 1 < rawLines.length &&
+      isPipeTableRow(trimmed) &&
+      isPipeTableSeparator(rawLines[i + 1])
+    ) {
+      const headerLine = trimmed;
+      const sepLine = rawLines[i + 1];
+      const bodyLines: string[] = [];
+      i += 2;
+      while (i < rawLines.length && isPipeTableRow(rawLines[i].trim())) {
+        bodyLines.push(rawLines[i].trim());
+        i++;
+      }
+      nodes.push(renderThreeLineTable(headerLine, sepLine, bodyLines, i));
+      continue;
+    }
 
-        // Level 0: Introductory sentence (Clean typography, ZERO background box!)
-        if (isLevel0) {
-          return (
-            <div
-              key={lineIdx}
-              className="text-[1.02em] font-medium text-slate-800 dark:text-slate-200 leading-relaxed mb-2.5"
-            >
-              {renderInlineFormatted(cleanText)}
-            </div>
-          );
-        }
+    const lineIdx = i;
+    i++;
 
-        // Level 1 & Level 2 Bullet Items (Clean typography, ZERO background box!)
-        return (
-          <div
-            key={lineIdx}
-            className={`flex items-start gap-2 text-[1em] leading-relaxed ${
-              isLevel2 ? 'pl-4 py-0.5 text-slate-700 dark:text-slate-300' : 'pl-1 py-0.5 text-slate-800 dark:text-slate-200'
-            }`}
-          >
-            <span className="text-slate-400 mt-1 select-none text-xs font-mono shrink-0">
-              •
+    const leadingSpaces = line.search(/\S|$/);
+    const isLevel2 = leadingSpaces >= 4 || line.startsWith('    -');
+    const isLevel1 = (leadingSpaces >= 2 && leadingSpaces < 4) || line.startsWith('  -');
+    const isLevel0 = !isLevel1 && !isLevel2;
+
+    let cleanText = trimmed;
+    if (cleanText.startsWith('- ')) {
+      cleanText = cleanText.slice(2);
+    }
+
+    if (stemMode) {
+      nodes.push(
+        <div
+          key={`stem-${lineIdx}`}
+          className="text-[0.96rem] font-normal leading-[1.85] text-slate-800 dark:text-slate-200"
+        >
+          {renderInlineFormatted(cleanText)}
+        </div>
+      );
+      continue;
+    }
+
+    if (/^(根据课件|根据教材|根据讲义)/.test(cleanText)) {
+      const tagMatch = cleanText.match(/\t*==(\d+)==/);
+      const badgeNum = tagMatch ? tagMatch[1] : null;
+      const sourceDisplay = cleanText
+        .replace(/\t*==\d+==/g, '')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*]+)\*/g, '$1');
+      nodes.push(
+        <div
+          key={lineIdx}
+          className="text-[0.92em] text-slate-500 dark:text-slate-400 leading-relaxed mb-2.5"
+        >
+          <span>{sourceDisplay}</span>
+          {badgeNum && (
+            <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800 select-none align-middle">
+              共 {badgeNum} 点
             </span>
-            <div className="flex-1 min-w-0">{renderInlineFormatted(cleanText)}</div>
+          )}
+        </div>
+      );
+      continue;
+    }
+
+    const hasColonWithBody = /[:：].+$/.test(cleanText);
+
+    if (!isLevel2 && hasColonWithBody) {
+      const inlineSummaryMatch = cleanText.match(
+        /^([（\(][一二三四五六七八九十0-9]+[）\)][^：:]{1,30}|\d+[\.、]\s*\*\*[^*]+\*\*|\d+[\.、]\s*[^：:]{1,30}|[一二三四五六七八九十]+[、.][^：:]{1,30}|\*[^*]+\*|[^*。；\n：:]{2,25})[：:]([\s\S]+)$/
+      );
+
+      if (inlineSummaryMatch) {
+        const rawHeader = inlineSummaryMatch[1]
+          .replace(/[:：]$/, '')
+          .replace(/\*\*([^*]+)\*\*/g, '$1')
+          .replace(/\*([^*]+)\*/g, '$1')
+          .replace(/^[*_]+|[*_]+$/g, '')
+          .trim();
+        const rawBody = inlineSummaryMatch[2].trim();
+        const clauses = rawBody.split(/[；;]\s*/).map((c) => c.trim()).filter(Boolean);
+
+        nodes.push(
+          <div key={lineIdx} className="mt-3.5 mb-1 pt-0.5 first:mt-0 first:pt-0 space-y-1">
+            {renderSubheading(rawHeader, lineIdx)}
+            <div className="space-y-1">
+              {clauses.map((clause, cIdx) => (
+                <div
+                  key={cIdx}
+                  className="flex items-start gap-2 text-[1em] leading-relaxed pl-4 py-0.5 text-slate-800 dark:text-slate-200"
+                >
+                  <span className="text-slate-400 mt-1 select-none text-xs font-mono shrink-0">
+                    •
+                  </span>
+                  <div className="flex-1 min-w-0">{renderInlineFormatted(clause)}</div>
+                </div>
+              ))}
+            </div>
           </div>
         );
-      })}
+        continue;
+      }
+    }
+
+    const isSubheading =
+      /^[\\*]*[（\(][一二三四五六七八九十0-9]+[）\)][^。；\n]*[:：]?$/.test(cleanText) ||
+      /^[\\*]*[一二三四五六七八九十]+[、.][^。；\n]*[:：]?$/.test(cleanText) ||
+      (/^\*[^*]+\*[:：]?$/.test(cleanText) && !cleanText.includes('**')) ||
+      (/^\*\*[^*]+\*\*[:：]?$/.test(cleanText) && cleanText.length <= 40) ||
+      (/^\d+[\.、][^。；\n]{1,30}[:：]?$/.test(cleanText) && !cleanText.includes('。') && !cleanText.includes('；'));
+
+    if (isSubheading && !hasColonWithBody) {
+      const subTitle = cleanText
+        .replace(/[:：]$/, '')
+        .replace(/\*\*([^*]+)\*\*/g, '$1')
+        .replace(/\*([^*]+)\*/g, '$1')
+        .replace(/^[*_]+|[*_]+$/g, '')
+        .trim();
+      nodes.push(
+        <div key={lineIdx} className="mt-4 mb-1 pt-1 first:mt-0 first:pt-0">
+          {renderSubheading(subTitle, lineIdx)}
+        </div>
+      );
+      continue;
+    }
+
+    if (isLevel0) {
+      nodes.push(
+        <div
+          key={lineIdx}
+          className="text-[1.02em] font-medium text-slate-800 dark:text-slate-200 leading-relaxed mb-2.5"
+        >
+          {renderInlineFormatted(cleanText)}
+        </div>
+      );
+      continue;
+    }
+
+    nodes.push(
+      <div
+        key={lineIdx}
+        className={`flex items-start gap-2 text-[1em] leading-relaxed ${
+          isLevel2 ? 'pl-4 py-0.5 text-slate-700 dark:text-slate-300' : 'pl-1 py-0.5 text-slate-800 dark:text-slate-200'
+        }`}
+      >
+        <span className="text-slate-400 mt-1 select-none text-xs font-mono shrink-0">
+          •
+        </span>
+        <div className="flex-1 min-w-0">{renderInlineFormatted(cleanText)}</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={stemMode ? 'space-y-1.5 text-slate-800 dark:text-slate-200' : 'space-y-2 text-slate-700 dark:text-slate-300'}>
+      {nodes}
     </div>
   );
 };
