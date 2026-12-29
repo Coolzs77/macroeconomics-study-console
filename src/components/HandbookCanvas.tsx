@@ -309,7 +309,7 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
       <div className="shrink-0 px-2 sm:px-4 py-1.5 paper-chrome-surface border-b border-[var(--paper-border)] flex items-center justify-between gap-1.5 sm:gap-2">
         {/* Left: Custom grouped chapter selector + Prev/Next */}
         <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1">
-          <div ref={dropdownRef} className="relative min-w-0 flex-1 max-w-[260px]">
+          <div ref={dropdownRef} className="relative min-w-0 flex-1 max-w-[340px]">
             <button
               type="button"
               aria-haspopup="listbox"
@@ -336,7 +336,7 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
               <div
                 role="listbox"
                 aria-label="讲义章节目录"
-                className="paper-popover absolute left-0 mt-1.5 z-50 w-72 max-w-[calc(100vw-3.5rem)] max-h-[70vh] overflow-y-auto overscroll-contain rounded-xl bg-[var(--paper-surface,#fbf8f1)] dark:bg-[#1b1916] border border-[var(--paper-border,rgba(162,142,112,0.45))] shadow-2xl p-1.5 space-y-1.5"
+                className="paper-popover absolute left-0 mt-1.5 z-50 w-[min(26rem,calc(100vw-4.25rem))] max-h-[72vh] overflow-y-auto overscroll-contain rounded-xl bg-[var(--paper-surface,#fbf8f1)] dark:bg-[#1b1916] border border-[var(--paper-border,rgba(162,142,112,0.45))] shadow-2xl p-1.5 space-y-1.5"
               >
                 {groupedSections.map(({ group, items }) => (
                   <div key={group} className="space-y-0.5">
@@ -375,7 +375,7 @@ export const HandbookCanvas: React.FC<HandbookCanvasProps> = ({
                           >
                             {item.badge}
                           </span>
-                          <span className="flex-1 truncate">{item.label}</span>
+                          <span className="flex-1 leading-snug">{item.label}</span>
                           {isSelected && (
                             <Check className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" aria-hidden="true" />
                           )}

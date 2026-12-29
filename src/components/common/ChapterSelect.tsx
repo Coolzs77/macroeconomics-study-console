@@ -10,10 +10,6 @@ export interface ChapterSelectProps {
   className?: string;
 }
 
-function getCleanTitle(title: string): string {
-  return title.replace(/^第[一二三四五六七八九十0-9]+章\s*/, '');
-}
-
 export const ChapterSelect: React.FC<ChapterSelectProps> = ({
   chapters,
   selectedChapterId,
@@ -31,7 +27,7 @@ export const ChapterSelect: React.FC<ChapterSelectProps> = ({
       ...chapters.map((ch) => ({
         id: ch.id as number | null,
         badge: String(ch.id).padStart(2, '0'),
-        label: `第${ch.id}章 ${getCleanTitle(ch.title)}`,
+        label: ch.title,
       })),
     ],
     [chapters]
@@ -95,7 +91,7 @@ export const ChapterSelect: React.FC<ChapterSelectProps> = ({
         title={selectedLabel}
         onClick={() => setOpen((prev) => !prev)}
         className={`paper-btn justify-between ${
-          compact ? 'paper-btn-compact' : 'max-w-[220px]'
+          compact ? 'paper-btn-compact' : 'max-w-[280px]'
         }`}
       >
         <span className="truncate">{triggerLabel}</span>
@@ -111,7 +107,7 @@ export const ChapterSelect: React.FC<ChapterSelectProps> = ({
         <ul
           role="listbox"
           aria-label="章节列表"
-          className="paper-popover absolute right-0 mt-1.5 z-40 w-64 max-h-72 overflow-y-auto overscroll-contain rounded-xl bg-[var(--paper-surface,#fbf8f1)] dark:bg-[#1b1916] border border-[var(--paper-border,rgba(162,142,112,0.4))] shadow-lg p-1.5 space-y-0.5"
+          className="paper-popover absolute right-0 mt-1.5 z-40 w-[23rem] max-w-[calc(100vw-2rem)] max-h-80 overflow-y-auto overscroll-contain rounded-xl bg-[var(--paper-surface,#fbf8f1)] dark:bg-[#1b1916] border border-[var(--paper-border,rgba(162,142,112,0.4))] shadow-lg p-1.5 space-y-0.5"
         >
           {options.map((opt, idx) => {
             const isSelected = opt.id === selectedChapterId;
@@ -143,7 +139,7 @@ export const ChapterSelect: React.FC<ChapterSelectProps> = ({
                 >
                   {opt.badge}
                 </span>
-                <span className="flex-1 truncate">{opt.label}</span>
+                <span className="flex-1 leading-snug">{opt.label}</span>
                 {isSelected && (
                   <Check className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
                 )}

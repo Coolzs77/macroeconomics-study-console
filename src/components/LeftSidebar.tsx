@@ -49,10 +49,17 @@ function matchesChapterItem(
   item: { chapterId?: number; chapterRange?: string },
   chId: number
 ): boolean {
-  if (item.chapterId !== undefined) return item.chapterId === chId;
+  if (item.chapterId !== undefined && item.chapterId === chId) return true;
   if (item.chapterRange) {
-    const numMatch = new RegExp(`第\\s*0?${chId}\\s*章|[^\\d]${chId}[^\\d]`).test(item.chapterRange);
-    return numMatch || item.chapterRange.includes(`第${chId}章`);
+    // Parse exact ranges like "第9–10章", "第11、16章", "第14章"
+    const rangeRe = /(\d+)\s*[-–—~]\s*(\d+)/g;
+    for (const m of item.chapterRange.matchAll(rangeRe)) {
+      const lo = Number(m[1]);
+      const hi = Number(m[2]);
+      if (chId >= lo && chId <= hi) return true;
+    }
+    const nums = item.chapterRange.match(/\d+/g);
+    if (nums && nums.some((n) => Number(n) === chId)) return true;
   }
   return false;
 }
@@ -65,7 +72,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   onSelectChapter,
   onOpenHandbookChapter,
   onOpenHandbookSection,
-  activeHandbookSection = 'ch1',
+  activeHandbookSection = 'ch9',
   memorizedList,
   recitationQuestions,
   homeworkCompleted,
@@ -153,8 +160,17 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
       : '章节 · 速记';
 
   const getChapterIcon = (chId: number) => {
-    const icons = ['📘', '📈', '🧮', '〰️', '📊', '⏱️', '🔗', '🧩'];
-    return icons[chId - 1] || '📌';
+    const iconMap: Record<number, string> = {
+      9: '📈',
+      10: '🧮',
+      11: '〰️',
+      12: '⏱️',
+      13: '🔗',
+      14: '🌱',
+      15: '🌐',
+      16: '📊',
+    };
+    return iconMap[chId] || '📌';
   };
 
   if (isCollapsed) {
@@ -374,7 +390,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                         onClick={() => {
                           if (onOpenHandbookSection) {
                             onOpenHandbookSection(sec.id);
-                          } else if (onOpenHandbookChapter && /^ch[1-8]$/.test(sec.id)) {
+                          } else if (onOpenHandbookChapter && /^ch(9|1[0-6])$/.test(sec.id)) {
                             onOpenHandbookChapter(Number(sec.id.slice(2)));
                           }
                           if (onCloseMobile) onCloseMobile();
@@ -405,7 +421,6 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             : chapters.map((ch) => {
                 const isSelected = selectedChapterId === ch.id;
                 const stats = getChapterStats(ch.id);
-                const cleanTitle = ch.title.replace(/^第[一二三四五六七八九十0-9]+章\s*/, '');
 
                 return (
                   <button
@@ -423,9 +438,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                     <div className="flex items-center justify-between gap-1.5 w-full">
                       <div className="flex items-center gap-2 truncate">
                         <span className="text-sm shrink-0">{getChapterIcon(ch.id)}</span>
-                        <span className="truncate font-semibold">
-                          第{ch.id}章 {cleanTitle}
-                        </span>
+                        <span className="truncate font-semibold">{ch.title}</span>
                       </div>
                       <span
                         className={`text-[11px] font-mono font-bold flex-shrink-0 tabular-nums ${

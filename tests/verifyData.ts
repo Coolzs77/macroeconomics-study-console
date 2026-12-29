@@ -45,6 +45,21 @@ assert(TOTAL_RECITATION_QUESTIONS === 48, 'TOTAL_RECITATION_QUESTIONS is 48');
 const totalPts = recitationQuestions.reduce((s, q) => s + q.points, 0);
 assert(totalPts === TOTAL_RECITATION_POINTS, 'TOTAL_RECITATION_POINTS matches sum', `Sum=${totalPts}, const=${TOTAL_RECITATION_POINTS}`);
 assert(chaptersMeta.length === 8, 'Chapters count is 8');
+const expectedIds = [9, 10, 11, 12, 13, 14, 15, 16];
+assert(
+  chaptersMeta.every((c, i) => c.id === expectedIds[i]),
+  'chaptersMeta IDs strictly follow Ma-Project order [9..16]',
+  `Got [${chaptersMeta.map((c) => c.id).join(',')}]`
+);
+const expectedPrefixes = ['第九章', '第十章', '第十一章', '第十二章', '第十三章', '第十四章', '第十五章', '第十六章'];
+assert(
+  chaptersMeta.every((c, i) => c.title.startsWith(expectedPrefixes[i])),
+  'chaptersMeta titles follow Ma-Project 第九章..第十六章'
+);
+assert(
+  recitationQuestions.every((q) => q.chapterId >= 9 && q.chapterId <= 16),
+  'All 48 recitation questions use chapterId in 9..16'
+);
 assert(chaptersMeta.reduce((s, c) => s + c.totalQuestions, 0) === 48, 'Chapter totalQuestions sums to 48');
 assert(chaptersMeta.reduce((s, c) => s + c.totalPoints, 0) === totalPts, 'Chapter totalPoints matches recitation sum');
 assert(recitationQuestions.every((q, i) => q.id === i + 1), 'Recitation IDs strictly continuous 1..48');

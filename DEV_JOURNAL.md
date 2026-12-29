@@ -176,3 +176,82 @@ npm run build
 - `verify_suite.mjs`：**52 PASSED, 0 FAILED**
 - `npm run build`：PASS（4.59s）
 - 真实浏览器双端实测（`http://127.0.0.1:4175/macroeconomics-study-console/`）：桌面 `1440×900` 与移动 `375×812` 全项 PASS，控制台 0 报错；截图保存于 [docs/images/](file:///e:/workspace/macroeconomics-study-console/docs/images/)。
+
+
+---
+
+## 第 3 轮 [2026-12-29 14:04]：章节命名、顺序与讲义排版全面对齐马工程课本（第九章–第十六章）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 用户上传讲义目录截图，明确要求：**章节的命名和排版严格根据马工程《西方经济学（下册）第 2 版》课本来**，去掉原先按授课 PPT 顺延的 `第一章`–`第八章` 编号及括号内的 `（马工程第X章）` 附注，解决下拉菜单因标题过长与附注导致的截断省略。
+- 在重构章节编号（`9..16`）与官方节标题的同时，保持全部题目 `id` 不变，确保用户本机 `localStorage`（`macro_study_state_v1`）与 `MACRO:` 同步码历史记录 100% 兼容。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- **数据层迁移（题目 `id` 原样保留）**：
+  - [macroeconomicsData.ts](file:///e:/workspace/macroeconomics-study-console/src/data/macroeconomicsData.ts)、[homeworkData.ts](file:///e:/workspace/macroeconomics-study-console/src/data/homeworkData.ts)、[terminology.ts](file:///e:/workspace/macroeconomics-study-console/src/data/terminology.ts)、[examData.ts](file:///e:/workspace/macroeconomics-study-console/src/data/examData.ts)：通过一次性 TypeScript 迁移脚本按教材下篇顺序重排为 `chaptersMeta` `[9..16]`（第九章 11 题、第十章 7 题、第十一章 8 题、第十二章 6 题、第十三章 5 题、第十四章 2 题、第十五章 2 题、第十六章 7 题，合计仍为 48 速记 / 161 分），并按教材目录将原第 8 章拆分为第十四章（经济增长与经济发展）与第十五章（开放经济的宏观经济学），原第 1 章导论补充并入第九章 `9.0`，原第 5 章宏观政策顺位至第十六章；同步修正 `essayQuestions` `chapterRange` 与全部 `handbookAnchor`。
+- **讲义注册表与 UI 组件适配**：
+  - [handbookSections.ts](file:///e:/workspace/macroeconomics-study-console/src/data/handbookSections.ts)：第一卷更名为 `第一卷 马工程·宏观经济学（第9–16章）`，替换 `ch1..ch8` 为 `ch9..ch16`（徽标 `09`–`16`，去除冗余括号附注），并在 `resolveHandbookTarget` 中保留旧版 `ch1..ch8` 锚点映射兼容。
+  - [HandbookCanvas.tsx](file:///e:/workspace/macroeconomics-study-console/src/components/HandbookCanvas.tsx)：触发器放宽至 `max-w-[340px]`，下拉菜单改为 `w-[min(26rem,calc(100vw-4.25rem))]` 与 `leading-snug`，桌面端单行完整展示全部官方标题，移动端保留右侧安全留白。
+  - [LeftSidebar.tsx](file:///e:/workspace/macroeconomics-study-console/src/components/LeftSidebar.tsx)、[ChapterSelect.tsx](file:///e:/workspace/macroeconomics-study-console/src/components/common/ChapterSelect.tsx)、[PracticeCanvas.tsx](file:///e:/workspace/macroeconomics-study-console/src/components/PracticeCanvas.tsx)、[App.tsx](file:///e:/workspace/macroeconomics-study-console/src/App.tsx)：适配 `9..16` 图标映射、完整官方章节名、`matchesChapterItem` 精确数值/区间解析（避免 `1` 误匹配 `11`）以及旧缓存 `selectedChapterId` 合法性校验。
+- **课本级「章 → 节 → 考点」讲义排版**：
+  - [build_handbook.ts](file:///e:/workspace/macroeconomics-study-console/scripts/build_handbook.ts)：按官方 `sectionTitle` 分组渲染 `<h3 class="sec">` 节标题（如 `第一节 国内生产总值`、`第四节 本章评析` 等），配图同步迁移至 `ch9`（`图 9-1`）、`ch10`（`图 10-1`）、`ch12`（`图 12-1`、`图 12-2`），自动清理旧 `ch1.html..ch8.html` 并重生成 2,106,569 bytes 离线单文件副本。
+  - [export_review_md.ts](file:///e:/workspace/macroeconomics-study-console/scripts/export_review_md.ts)：考纲范围更新为 `第九章–第十六章`，重新导出 [宏观经济学_期末复习全书汇总.md](file:///e:/workspace/macroeconomics-study-console/docs/宏观经济学_期末复习全书汇总.md)（162,524 bytes，2,779 lines）。
+- **测试同步**：[verifyData.ts](file:///e:/workspace/macroeconomics-study-console/tests/verifyData.ts)、[verifyPracticeUI.tsx](file:///e:/workspace/macroeconomics-study-console/tests/verifyPracticeUI.tsx)、[verify_suite.mjs](file:///e:/workspace/macroeconomics-study-console/verify_suite.mjs) 增加 `chaptersMeta` `[9..16]` 严格顺序、前缀与旧 `ch1..ch8.html` 清零断言。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+1. **问题**：迁移 `examData.ts` 后，`tsc --noEmit` 报 `Cannot find name 'sampleN'`。
+   - **RCA**：一次性脚本用正则切片保留文件尾部时，起止点定在 `generateMockExamPaper` 注释处，遗漏了紧挨在其前方的 `sampleN` 洗牌辅助函数。
+   - **解法**：从 `git show HEAD:src/data/examData.ts` 精确恢复 `sampleN` 函数后，所有测试与构建全部通过。
+2. **问题**：真机移动端（`375×812`）实测发现讲义章节下拉框右侧超出屏幕 `20.33px`（选中对勾 `✓` 被裁切）。
+   - **RCA**：移动端左侧折叠图标轨占 `44px` + 工具栏内边距 `8px`（下拉框左缘 `x = 52px`），原 `max-w-[calc(100vw-2rem)]`（`343px`）导致右缘达到 `395px`。
+   - **解法**：调整为 `w-[min(26rem,calc(100vw-4.25rem))]` 并重新打包复测，实测右缘 `359.33px`（距屏幕右缘留白 `15.67px`），对勾与折行标题完整无裁切。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    Old["旧版授课序 (1..8)<br/>ch1导论 / ch2衡量 / ch3收入<br/>ch4 IS-LM / ch5政策 / ch6 AD-AS<br/>ch7失业通胀 / ch8增长+开放"] -->|无损迁移<br/>保留全部题目 ID| New["马工程官方序 (9..16)<br/>ch9 基本指标(含9.0导论)<br/>ch10 产品市场 / ch11 IS-LM<br/>ch12 AD-AS / ch13 失业通胀周期<br/>ch14 经济增长 / ch15 开放宏观<br/>ch16 宏观经济政策"]
+    New --> Legacy["resolveHandbookTarget<br/>兼容旧版 ch1..ch8 书签"]
+```
+
+**机制解析**：通过保留所有题目的原始 `id` 仅迁移 `chapterId`/`sectionId`/`handbookAnchor`，既让全站与马工程课本目录一一对应，又不破坏用户已有做题与错题进度缓存；旧版书签锚点在路由层做向后兼容映射。
+
+```mermaid
+flowchart TD
+    Ch["h2.chapter: 第九章 宏观经济的基本指标及其衡量"] --> S0["h3.sec: 导论 宏观经济学的研究对象与方法（课堂补充）"]
+    Ch --> S1["h3.sec: 第一节 国内生产总值 + 图 9-1 循环流量模型"]
+    Ch --> S2["h3.sec: 第二节 价格水平及其衡量"]
+    Ch --> S3["h3.sec: 第三节 失业及其衡量"]
+    Ch --> S4["h3.sec: 第四节 本章评析"]
+    Ch --> EX["h3.sec: 本章典型计算与推导例题"]
+    Ch --> TM["h3.sec: 本章名词解释速览"]
+```
+
+**机制解析**：讲义正文从原先平铺速记卡片改为严格按教材「章 → 节 → 核心考点 → 本章典型例题 → 本章名词解释」分层排版，使每章阅读动线与马工程纸质教材保持一致。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 桌面端讲义下拉框（`402.67px` 宽）可单行完整展示全部 8 个官方章节标题，无多余括号附注与省略号截断。
+- 移动端 `375×812` 下拉框精确收束于 `x=52.10px..359.33px`，右侧留白 `15.67px`，零裁切、零横向溢出。
+- 精确解析 `essayQuestions.chapterRange` 区间字符串（如 `第11、16章`、`第12–13章`），修复双位数章号子串误匹配风险。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+```powershell
+Set-Location "e:\workspace\macroeconomics-study-console"
+npx tsx scripts/build_handbook.ts
+npx tsx scripts/export_review_md.ts
+npx tsc --noEmit
+npx tsx tests/verifyData.ts
+npx tsx tests/verifyHomeworkHierarchy.ts
+npx tsx tests/verifyPracticeUI.tsx
+node verify_suite.mjs
+npm run build
+```
+- `build_handbook.ts`：PASS（14 节 `intro`, `ch9..ch16`, `models`, `types`, `review-summary`, `review-drills`, `past-papers` + 单文件离线 HTML 2,106,569 bytes，0 audit issues）
+- `export_review_md.ts`：PASS（162,524 bytes，2,779 lines）
+- `tsc --noEmit`：PASS（exit 0）
+- `verifyData.ts`：**29 passed, 0 failed**
+- `verifyHomeworkHierarchy.ts`：**8 PASSED, 0 FAILED**
+- `verifyPracticeUI.tsx`：**82 PASSED, 0 FAILED**
+- `verify_suite.mjs`：**53 PASSED, 0 FAILED**
+- `npm run build`：PASS（3.98s）
+- 真实浏览器双端实测：桌面 `1440×900` 与移动 `375×812`（修复下拉框宽度复测后）全部 PASS，控制台 0 报错；最新截图存档于 [desktop-handbook-marx.png](file:///e:/workspace/macroeconomics-study-console/docs/images/desktop-handbook-marx.png)。

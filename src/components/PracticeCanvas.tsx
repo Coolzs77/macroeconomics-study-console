@@ -517,10 +517,16 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
   const matchesChapter = useCallback(
     (item: { chapterId?: number; chapterRange?: string }) => {
       if (!selectedChapterId) return true;
-      if (item.chapterId !== undefined) return item.chapterId === selectedChapterId;
+      if (item.chapterId !== undefined && item.chapterId === selectedChapterId) return true;
       if (item.chapterRange) {
-        const numMatch = new RegExp(`第\\s*0?${selectedChapterId}\\s*章|[^\\d]${selectedChapterId}[^\\d]`).test(item.chapterRange);
-        return numMatch || item.chapterRange.includes(`第${selectedChapterId}章`);
+        const rangeRe = /(\d+)\s*[-–—~]\s*(\d+)/g;
+        for (const m of item.chapterRange.matchAll(rangeRe)) {
+          const lo = Number(m[1]);
+          const hi = Number(m[2]);
+          if (selectedChapterId >= lo && selectedChapterId <= hi) return true;
+        }
+        const nums = item.chapterRange.match(/\d+/g);
+        if (nums && nums.some((n) => Number(n) === selectedChapterId)) return true;
       }
       return false;
     },
@@ -2585,7 +2591,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                   className="flex-1 flex flex-col justify-between"
                   headerLeft={
                     <>
-                      {renderQuestionMetaInline(currentEssay.chapterId || 1, currentEssay.chapterRange, {
+                      {renderQuestionMetaInline(currentEssay.chapterId || 9, currentEssay.chapterRange, {
                         revealed: showEssayAnswer,
                         sourceCategory: currentEssay.sourceCategory,
                         sourceLabel: currentEssay.sourceLabel,
@@ -2693,7 +2699,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                   () => onToggleEssayMemorized(currentEssay.id),
                   essayStarred.includes(currentEssay.id),
                   () => onToggleEssayStarred(currentEssay.id),
-                  currentEssay.chapterId || 1,
+                  currentEssay.chapterId || 9,
                   currentEssay.chapterRange,
                   undefined,
                   undefined,

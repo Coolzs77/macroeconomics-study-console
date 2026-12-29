@@ -22,15 +22,15 @@ const IMG_DIR = path.join(OUT_DIR, 'img');
 const STANDALONE_DIR = 'E:\\Downloads\\文档类\\第二学位\\宏观经济学';
 const STANDALONE_FILE = path.join(STANDALONE_DIR, '宏观经济学_复习总结与精编讲义.html');
 
-const CHAPTER_TO_MARX: Record<number, string> = {
-  1: '课程导论（补充）',
-  2: '马工程第 9 章',
-  3: '马工程第 10 章',
-  4: '马工程第 11 章',
-  5: '马工程第 16 章（讲义第 15 章）',
-  6: '马工程第 12 章',
-  7: '马工程第 13 章',
-  8: '马工程第 14–15 章（讲义第 16 章）',
+const PPT_COVERAGE_NOTE: Record<number, string> = {
+  9: '课堂第 1–2 章 PPTX（含导论补充）+ 马工程教材 + 复习讲义/真题',
+  10: '课堂第 3 章 PPTX + 马工程教材 + 复习讲义/真题',
+  11: '课堂第 4 章 PPTX + 马工程教材 + 复习讲义/真题',
+  12: '课堂第 6 章 PPTX + 马工程教材 + 复习讲义/真题',
+  13: '马工程教材 + 蜂考突击 + 复习讲义/真题',
+  14: '马工程教材 + 蜂考突击 + 复习讲义/真题',
+  15: '马工程教材 + 蜂考突击 + 复习讲义/真题',
+  16: '课堂第 5 章 PPTX + 马工程教材 + 复习讲义/真题',
 };
 
 const DIAGRAM_FILES: Record<string, string> = {
@@ -250,16 +250,13 @@ function buildIntroSection(): string {
   const chRows = chaptersMeta
     .map((ch) => {
       const chNum = ch.id;
-      const srcDesc =
-        chNum <= 6
-          ? '课堂去重 PPTX + 马工程 + 复习讲义 + 真题'
-          : '马工程 + 蜂考突击 + 复习讲义 + 真题';
+      const srcDesc = PPT_COVERAGE_NOTE[chNum] || '马工程教材 + 复习讲义/真题';
       const hwCnt = homeworkQuestions.filter((h) => h.chapterId === chNum).length;
       const scCnt = singleChoiceQuestions.filter((q) => q.chapterId === chNum).length;
       const termCnt = terminologyQuestions.filter((t) => t.chapterId === chNum).length;
       return `<tr>
-        <td><strong>第 ${chNum} 章</strong><br/>${escapeHtml(ch.title.replace(/^第[一二三四五六七八九十]+章\s*/, ''))}</td>
-        <td>${escapeHtml(CHAPTER_TO_MARX[chNum] || '')}</td>
+        <td><strong>${escapeHtml(ch.title)}</strong></td>
+        <td>${ch.sections.length} 节</td>
         <td>${escapeHtml(srcDesc)}</td>
         <td>${ch.totalQuestions} 速记 / ${hwCnt} 例题 / ${termCnt} 名解 / ${scCnt} 单选</td>
       </tr>`;
@@ -277,14 +274,14 @@ function buildIntroSection(): string {
     essayQuestions.length;
 
   return `
-<h2 class="chapter new-page" id="intro">卷首导读：五源融合地图、章号对照与复习路径</h2>
+<h2 class="chapter new-page" id="intro">卷首导读：马工程课本章目、资料来源与复习路径</h2>
 
 <div class="story-box">
   <div class="box-title">五份真实课程资料口径说明（如实标注来源，不编造真题）</div>
   <ol>
-    <li><strong>课堂去重分章课件（第 1–6 章）</strong>：源自课迹 40 份按周次纯图 PPTX，经 MD5 精确去重（−79 页）与 dHash/MSE 动画帧合并（−35 帧）后保留 <strong>540 页</strong>，经 OCR 识别并按章节合并为 6 份标准课件。</li>
-    <li><strong>马工程《西方经济学（下册）（第 2 版）》</strong>：全书官方章节骨架与定义校对基准。</li>
-    <li><strong>《宏观经济学【蜂考突击课】》</strong>：66 页原生文本层复习资料，补齐奥肯定律、菲利普斯曲线、索洛模型与开放宏观常见计算套路。</li>
+    <li><strong>马工程《西方经济学（下册）（第 2 版）》</strong>：本讲义与控制台的<strong>章节编号、名称与编排顺序严格对齐本教材下篇·宏观经济学（第九章–第十六章）</strong>。</li>
+    <li><strong>课堂去重分章课件（540 页）</strong>：源自课迹 40 份按周次纯图 PPTX，经 MD5 精确去重（−79 页）与 dHash/MSE 动画帧合并（−35 帧）后保留 540 页，对应覆盖第 9、10、11、12、16 章核心内容（课堂导论补充并入第九章开头）。</li>
+    <li><strong>《宏观经济学【蜂考突击课】》</strong>：66 页原生文本层复习资料，补齐第 13–15 章奥肯定律、菲利普斯曲线、索洛模型与开放宏观常见计算套路。</li>
     <li><strong>《宏观经济学重点知识点超全整理》DOCX</strong>：提取核心概念辨析、计算模型与 4 张高清核验配图（已剔除含文字笔误的配图 <code>image19.jpeg</code>）。</li>
     <li><strong>81 页《第一部分 复习总结》PDF</strong>：涵盖西北农林科技大学历年原题高频名词解释、知识点思维导图归纳、分章练习、2 套带参考答案模拟试卷（试卷一、二）以及 4 套本科期末真题（2016–17 A、2018–19 A、2020–21 A、2025–26 A）。原卷印误与缺漏已在各题旁明确勘误。</li>
   </ol>
@@ -293,9 +290,9 @@ function buildIntroSection(): string {
 <table class="data-table">
   <thead>
     <tr>
-      <th style="width:24%">本讲义章节</th>
-      <th style="width:22%">马工程 / 讲义章号对照</th>
-      <th style="width:26%">覆盖资料来源</th>
+      <th style="width:32%">马工程教材章目（第九章–第十六章）</th>
+      <th style="width:10%">收编节数</th>
+      <th style="width:30%">覆盖资料来源</th>
       <th style="width:28%">控制台联动题量</th>
     </tr>
   </thead>
@@ -307,7 +304,7 @@ function buildIntroSection(): string {
 <div class="cover-summary-card">
   <div class="cover-toc-title">全书三卷结构与推荐复习顺序</div>
   <div class="cover-toc-grid">
-    <div><strong>第一卷（第 1–8 章）</strong><br/>零基础串讲与 48 条考纲速记、14 道典型计算推导例题，嵌入 4 幅核验教材示意图。</div>
+    <div><strong>第一卷（马工程第 9–16 章）</strong><br/>按教材「章 → 节 → 核心考点 → 典型例题 → 名词解释」编排 48 条速记、14 道例题与 4 幅核验示意图。</div>
     <div><strong>第二卷（专题 A–B）</strong><br/>高频必背公式总表、四大传导链条、五张对比三线表及 6 大题型 100 分参考作答模板。</div>
     <div><strong>第三卷（复习总结与西农真题）</strong><br/>精编 44 条名词解释总表、分章高频精练、模拟卷一/二与 4 套西农真题全解及勘误表。</div>
     <div><strong>离线批注与自测说明</strong><br/>右下角「✎ 批注」采用纯矢量 SVG 覆盖层，笔迹仅存本机浏览器；所有公式为本地预渲染 KaTeX，零外链依赖。</div>
@@ -743,64 +740,76 @@ function buildSectionBody(meta: HandbookSectionMeta, resolveImg: ImgResolver): s
   if (meta.id === 'review-drills') return buildReviewDrillsSection();
   if (meta.id === 'past-papers') return buildPastPapersSection();
 
-  // Chapters ch1..ch8
+  // Chapters ch9..ch16 (Ma-Project textbook order & official section hierarchy)
   const chNum = Number(meta.id.replace('ch', ''));
   const chMeta = chaptersMeta.find((c) => c.id === chNum)!;
   const chRecs = recitationQuestions.filter((q) => q.chapterId === chNum);
   const chHws = homeworkQuestions.filter((h) => h.chapterId === chNum);
   const chTerms = terminologyQuestions.filter((t) => t.chapterId === chNum);
-  const chSourceNote =
-    chNum <= 6
-      ? `本章对齐课堂去重课件（第 ${chNum} 章 PPTX），并融合马工程（${CHAPTER_TO_MARX[chNum]}）、《超全整理》与西农复习总结/真题。`
-      : `本章原始课堂 PPTX 未覆盖，已据马工程（${CHAPTER_TO_MARX[chNum]}）、《蜂考突击课》、《超全整理》与西农复习总结/真题完整补齐。`;
+  const chSourceNote = PPT_COVERAGE_NOTE[chNum] || '马工程《西方经济学（下册）第 2 版》与复习讲义/真题。';
 
   let diagramHtml = '';
-  if (chNum === 1) {
+  if (chNum === 9) {
     diagramHtml = renderDiagramFigure(
       'circular-flow.png',
-      '图 1-1：宏观经济国民收入循环流量模型（来源：《超全整理》核验配图）',
+      '图 9-1：宏观经济国民收入循环流量模型（来源：《超全整理》核验配图）',
       resolveImg
     );
-  } else if (chNum === 3) {
+  } else if (chNum === 10) {
     diagramHtml = renderDiagramFigure(
       'keynesian-cross.png',
-      '图 3-1：凯恩斯交叉图与均衡国民收入决定（来源：《超全整理》核验配图）',
+      '图 10-1：凯恩斯交叉图与均衡国民收入决定（来源：《超全整理》核验配图）',
       resolveImg
     );
-  } else if (chNum === 6) {
+  } else if (chNum === 12) {
     diagramHtml =
       renderDiagramFigure(
         'fiscal-ad-shift.jpg',
-        '图 6-1：扩张性财政政策下总需求曲线 AD 向右移动（来源：《超全整理》核验配图）',
+        '图 12-1：扩张性财政政策下总需求曲线 AD 向右移动（来源：《超全整理》核验配图）',
         resolveImg
       ) +
       renderDiagramFigure(
         'lras-neutrality.jpg',
-        '图 6-2：长期总供给曲线 LRAS 垂直与长期货币中性（来源：《超全整理》核验配图）',
+        '图 12-2：长期总供给曲线 LRAS 垂直与长期货币中性（来源：《超全整理》核验配图）',
         resolveImg
       );
   }
 
-  const recHtml = chRecs
-    .map((q) => {
-      const cleanTitle = q.title
-        .replace(/\s*[（(][^()（）]*(?:p\d|马工程|蜂考|讲义|PDF)[^()（）]*[）)]\s*$/, '')
-        .trim();
-      const coreBadge = q.isCore
-        ? ' <span class="pill pill-pitfall" style="font-size:0.75em;vertical-align:middle;">核心必背</span>'
-        : '';
-      return `
-<section id="rec-${q.id}" style="margin:1.25em 0 1.6em;padding-bottom:1em;border-bottom:1px dashed rgba(148,163,184,0.35);">
-  <h3 style="margin-bottom:0.35em;">${q.id}. ${escapeHtml(cleanTitle)}${coreBadge}</h3>
+  // Group recitations strictly by official textbook section (章 -> 节 -> 考点)
+  const sectionBlocks = chMeta.sections
+    .map((sec) => {
+      const secRecs = chRecs.filter((q) => q.sectionId === sec.id);
+      if (secRecs.length === 0) return '';
+      const secDiag = sec.id === '9.1' ? diagramHtml : '';
+      const cards = secRecs
+        .map((q) => {
+          const cleanTitle = q.title
+            .replace(/\s*[（(][^()（）]*(?:p\d|马工程|蜂考|讲义|PDF)[^()（）]*[）)]\s*$/, '')
+            .trim();
+          const coreBadge = q.isCore
+            ? ' <span class="pill pill-pitfall" style="font-size:0.75em;vertical-align:middle;">核心必背</span>'
+            : '';
+          return `
+<section id="rec-${q.id}" style="margin:1.05em 0 1.35em;padding-bottom:0.85em;border-bottom:1px dashed rgba(148,163,184,0.35);">
+  <h4 style="margin:0.25em 0 0.35em;font-size:1.04em;color:var(--hb-heading);">${q.id}. ${escapeHtml(cleanTitle)}${coreBadge}</h4>
   ${renderMarkdownBlock(q.content)}
+</section>`;
+        })
+        .join('\n');
+      return `<section id="sec-${sec.id.replace('.', '-')}" style="margin-top:1.15em;">
+  <h3 class="sec">${escapeHtml(sec.title)}</h3>
+  ${secDiag}
+  ${cards}
 </section>`;
     })
     .join('\n');
 
+  const topDiagram = chNum === 9 ? '' : diagramHtml;
+
   const hwHtml =
     chHws.length > 0
       ? `<section id="ch${chNum}-examples" style="margin-top:1.6em;">
-          <h3>本章典型计算与推导例题（${chHws.length} 题）</h3>
+          <h3 class="sec">本章典型计算与推导例题（${chHws.length} 题）</h3>
           ${chHws
             .map(
               (h) => `<div class="example-box">
@@ -816,7 +825,7 @@ function buildSectionBody(meta: HandbookSectionMeta, resolveImg: ImgResolver): s
   const termsHtml =
     chTerms.length > 0
       ? `<section id="ch${chNum}-terms" style="margin-top:1.4em;">
-          <h3>本章名词解释速览（${chTerms.length} 条）</h3>
+          <h3 class="sec">本章名词解释速览（${chTerms.length} 条）</h3>
           <table class="data-table">
             <thead><tr><th style="width:28%">术语</th><th>精准定义</th></tr></thead>
             <tbody>
@@ -831,17 +840,20 @@ function buildSectionBody(meta: HandbookSectionMeta, resolveImg: ImgResolver): s
         </section>`
       : '';
 
-  const volBanner = chNum === 1 ? '<div class="volume-banner">第一卷：零基础 8 章核心精讲与考纲速记</div>' : '';
+  const volBanner =
+    chNum === 9
+      ? '<div class="volume-banner">第一卷：马工程《西方经济学（下册）第 2 版》下篇·宏观经济学（第九章–第十六章）</div>'
+      : '';
 
   return `
 ${volBanner}
 <h2 class="chapter new-page" id="ch${chNum}">${escapeHtml(chMeta.title)}</h2>
 <div class="story-box">
-  <div class="box-title">本章来源与章号对照</div>
+  <div class="box-title">本章资料来源</div>
   <p>${escapeHtml(chSourceNote)}</p>
 </div>
-${diagramHtml}
-${recHtml}
+${topDiagram}
+${sectionBlocks}
 ${hwHtml}
 ${termsHtml}`;
 }
