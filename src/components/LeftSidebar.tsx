@@ -72,7 +72,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   onSelectChapter,
   onOpenHandbookChapter,
   onOpenHandbookSection,
-  activeHandbookSection = 'ch9',
+  activeHandbookSection = 'ch1',
   memorizedList,
   recitationQuestions,
   homeworkCompleted,
@@ -161,14 +161,14 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
 
   const getChapterIcon = (chId: number) => {
     const iconMap: Record<number, string> = {
-      9: '📈',
-      10: '🧮',
-      11: '〰️',
-      12: '⏱️',
-      13: '🔗',
-      14: '🌱',
-      15: '🌐',
-      16: '📊',
+      1: '📘',
+      2: '📈',
+      3: '🧮',
+      4: '〰️',
+      5: '📊',
+      6: '⏱️',
+      7: '🔗',
+      8: '🧩',
     };
     return iconMap[chId] || '📌';
   };
@@ -390,7 +390,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                         onClick={() => {
                           if (onOpenHandbookSection) {
                             onOpenHandbookSection(sec.id);
-                          } else if (onOpenHandbookChapter && /^ch(9|1[0-6])$/.test(sec.id)) {
+                          } else if (onOpenHandbookChapter && /^ch[1-8]$/.test(sec.id)) {
                             onOpenHandbookChapter(Number(sec.id.slice(2)));
                           }
                           if (onCloseMobile) onCloseMobile();

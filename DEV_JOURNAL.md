@@ -255,3 +255,72 @@ npm run build
 - `verify_suite.mjs`：**53 PASSED, 0 FAILED**
 - `npm run build`：PASS（3.98s）
 - 真实浏览器双端实测：桌面 `1440×900` 与移动 `375×812`（修复下拉框宽度复测后）全部 PASS，控制台 0 报错；最新截图存档于 [desktop-handbook-marx.png](file:///e:/workspace/macroeconomics-study-console/docs/images/desktop-handbook-marx.png)。
+
+
+---
+
+## 第 4 轮 [2026-12-29 14:25]：按课堂 PPT 授课进度回切章节顺序（保留分节排版与下拉框适配）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 核查姜雅莉老师 540 页去重 PPT 进度（第 2 周至第 15 周，讲完 AD-AS 长期均衡分析，未覆盖马工程第 13–15 章且提前讲授宏观经济政策）后，用户明确指示：**「还是按照 ppt 的章节来吧」**。
+- 将全站章节编号与顺序无损回切为老师 PPT 主线（第 1–6 章）+ 真题考纲补齐（第 7–8 章），同时完整保留第 3 轮的宽下拉框（无括号附注、桌面单行无截断、移动端右侧安全留白）、讲义 `<h3 class="sec">` 分节排版、精确区间匹配器与缓存章号校验。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- **数据层无损回切**：通过 `git checkout 08e996d` 恢复 [macroeconomicsData.ts](file:///e:/workspace/macroeconomics-study-console/src/data/macroeconomicsData.ts)、[homeworkData.ts](file:///e:/workspace/macroeconomics-study-console/src/data/homeworkData.ts)、[terminology.ts](file:///e:/workspace/macroeconomics-study-console/src/data/terminology.ts)、[examData.ts](file:///e:/workspace/macroeconomics-study-console/src/data/examData.ts) 为 PPT 章节 `[1..8]`，243 条题库与题目 `id`、`sampleN` 全部完好保留。
+- **讲义注册表与 UI 组件**：
+  - [handbookSections.ts](file:///e:/workspace/macroeconomics-study-console/src/data/handbookSections.ts)：第一卷更名为 `第一卷 课堂PPT主线与考纲补齐（第1–8章）`，目录标签保持简洁（去除 `（马工程第X章）` 附注，第 7–8 章注明 `（补齐）`），`resolveHandbookTarget` 兼容旧书签 `ch9..ch16` 自动映射回 `ch1..ch8`。
+  - [LeftSidebar.tsx](file:///e:/workspace/macroeconomics-study-console/src/components/LeftSidebar.tsx)、[App.tsx](file:///e:/workspace/macroeconomics-study-console/src/App.tsx)、[PracticeCanvas.tsx](file:///e:/workspace/macroeconomics-study-console/src/components/PracticeCanvas.tsx)：恢复 `1..8` 图标映射与默认 `ch1`，保留第 3 轮的 `w-[min(26rem,calc(100vw-4.25rem))]` 下拉框、精确数值/区间匹配与缓存章号合法性校验。
+- **讲义与测试同步**：
+  - [build_handbook.ts](file:///e:/workspace/macroeconomics-study-console/scripts/build_handbook.ts)：保持 `<h3 class="sec">` 分节排版，在 `intro.html` 对照表中保留与马工程章号的映射，配图回到 `ch1`（`图 1-1`）、`ch3`（`图 3-1`）、`ch6`（`图 6-1`、`图 6-2`），清理旧 `ch9.html..ch16.html` 并重生成单文件离线副本（2,104,215 bytes）。
+  - [export_review_md.ts](file:///e:/workspace/macroeconomics-study-console/scripts/export_review_md.ts)：重导出 [宏观经济学_期末复习全书汇总.md](file:///e:/workspace/macroeconomics-study-console/docs/宏观经济学_期末复习全书汇总.md)（159,273 bytes，2,779 lines）。
+  - [verifyData.ts](file:///e:/workspace/macroeconomics-study-console/tests/verifyData.ts)、[verifyPracticeUI.tsx](file:///e:/workspace/macroeconomics-study-console/tests/verifyPracticeUI.tsx)、[verify_suite.mjs](file:///e:/workspace/macroeconomics-study-console/verify_suite.mjs)：断言 `chaptersMeta` `[1..8]` 严格顺序与 `ch9..ch16.html` 清零。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- 本轮回切一次通过，无构建或测试报错。
+- **注意**：曾访问第 3 轮版本的浏览器在 `localStorage` 中可能保留 `selectedChapterId` 为 `9..16` 或 `handbookAnchor` 为 `ch9..ch16`，已由 `App.tsx` 初始化校验（不在 `chaptersMeta` 内则重置为 `null`）与 `resolveHandbookTarget` 中的 `MARX_TO_PPT_CH_MAP` 自动兜底兼容。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    PPT["老师 PPT 主线 (540p)<br/>第1–6章 (第2–15周)"] --> Book["第一卷：第1–8章<br/>01导论 / 02衡量 / 03收入<br/>04 IS-LM / 05政策 / 06 AD-AS<br/>07失业周期(补齐) / 08增长开放(补齐)"]
+    Sup["马工程 + 蜂考 + 西农真题<br/>补齐未讲授章节"] --> Book
+    Book --> Intro["intro.html 对照表<br/>保留与马工程第9–16章映射"]
+    OldAnchor["旧书签 ch9..ch16"] --> Map["MARX_TO_PPT_CH_MAP<br/>自动无感映射回 ch1..ch8"]
+```
+
+**机制解析**：正文和导航按老师课堂 PPT 顺序排布，方便边看课件边复习；马工程课本映射收拢到卷首导读表，不污染下拉菜单视觉空间，同时在锚点解析层兼容第 3 轮的 `ch9..ch16` 书签。
+
+```mermaid
+flowchart TD
+    UI["HandbookCanvas 下拉框"] --> D["桌面 1440×900<br/>listbox 宽 416px · 单行无截断"]
+    UI --> M["移动 375×812<br/>x=52.40, 宽 306.93, right=359.33<br/>右缘留白 15.67px · 对勾无裁切"]
+```
+
+**机制解析**：保留第 3 轮修复后的响应式弹出宽度公式，确保在桌面与小屏手机两种视口下都能完整、清晰地展示全部 14 个讲义条目。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 下拉框全站零冗余括号附注，第 7–8 章简洁标注 `（补齐）`，让复习范围边界一目了然。
+- 讲义内文继续沿用 `<h3 class="sec">` 分节标题结构，保持比旧版平铺卡片更清晰的阅读层次。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+```powershell
+Set-Location "e:\workspace\macroeconomics-study-console"
+npx tsx scripts/build_handbook.ts
+npx tsx scripts/export_review_md.ts
+npx tsc --noEmit
+npx tsx tests/verifyData.ts
+npx tsx tests/verifyHomeworkHierarchy.ts
+npx tsx tests/verifyPracticeUI.tsx
+node verify_suite.mjs
+npm run build
+```
+- `build_handbook.ts`：PASS（14 节 + `index.html` + 单文件离线 HTML 2,104,215 bytes，0 audit issues）
+- `export_review_md.ts`：PASS（159,273 bytes，2,779 lines）
+- `tsc --noEmit`：PASS（exit 0）
+- `verifyData.ts`：**29 passed, 0 failed**
+- `verifyHomeworkHierarchy.ts`：**8 PASSED, 0 FAILED**
+- `verifyPracticeUI.tsx`：**82 PASSED, 0 FAILED**
+- `verify_suite.mjs`：**53 PASSED, 0 FAILED**
+- `npm run build`：PASS（3.92s）
+- 真实浏览器双端实测：桌面 `1440×900` 与移动 `375×812` 全项 PASS，`0` 控制台报错，`0` 失败请求；截图保存于 [desktop-handbook-ppt.png](file:///e:/workspace/macroeconomics-study-console/docs/images/desktop-handbook-ppt.png)。

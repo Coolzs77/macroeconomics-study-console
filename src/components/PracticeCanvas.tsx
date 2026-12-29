@@ -2591,7 +2591,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                   className="flex-1 flex flex-col justify-between"
                   headerLeft={
                     <>
-                      {renderQuestionMetaInline(currentEssay.chapterId || 9, currentEssay.chapterRange, {
+                      {renderQuestionMetaInline(currentEssay.chapterId || 1, currentEssay.chapterRange, {
                         revealed: showEssayAnswer,
                         sourceCategory: currentEssay.sourceCategory,
                         sourceLabel: currentEssay.sourceLabel,
@@ -2699,7 +2699,7 @@ export const PracticeCanvas: React.FC<PracticeCanvasProps> = ({
                   () => onToggleEssayMemorized(currentEssay.id),
                   essayStarred.includes(currentEssay.id),
                   () => onToggleEssayStarred(currentEssay.id),
-                  currentEssay.chapterId || 9,
+                  currentEssay.chapterId || 1,
                   currentEssay.chapterRange,
                   undefined,
                   undefined,

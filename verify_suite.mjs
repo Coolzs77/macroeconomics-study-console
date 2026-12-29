@@ -65,14 +65,14 @@ async function runTests() {
   const sectionsDir = path.join(ROOT_DIR, 'public/handbook/sections');
   const expectedSections = [
     'intro',
-    'ch9',
-    'ch10',
-    'ch11',
-    'ch12',
-    'ch13',
-    'ch14',
-    'ch15',
-    'ch16',
+    'ch1',
+    'ch2',
+    'ch3',
+    'ch4',
+    'ch5',
+    'ch6',
+    'ch7',
+    'ch8',
     'models',
     'types',
     'review-summary',
@@ -83,8 +83,8 @@ async function runTests() {
     ? fs.readdirSync(sectionsDir).filter((f) => f.endsWith('.html'))
     : [];
   assert(sectionFiles.length === 14, `public/handbook/sections has exactly 14 HTML files (got ${sectionFiles.length})`);
-  const obsoleteCh = sectionFiles.filter((f) => /^ch[1-8]\.html$/.test(f));
-  assert(obsoleteCh.length === 0, `No obsolete ch1..ch8.html files remain (${obsoleteCh.join(', ')})`);
+  const obsoleteCh = sectionFiles.filter((f) => /^ch(9|1[0-6])\.html$/.test(f));
+  assert(obsoleteCh.length === 0, `No obsolete ch9..ch16.html files remain (${obsoleteCh.join(', ')})`);
 
   const sectionIssues = [];
   expectedSections.forEach((id, idx) => {

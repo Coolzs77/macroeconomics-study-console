@@ -190,12 +190,12 @@ assert(mdHtml.includes('<table'), 'MarkdownViewer renders GFM three-line table')
 const mathTextHtml = renderToStaticMarkup(<MathText text="核心是**有效需求**且满足 \\(Y=C+I\\)" />);
 assert(mathTextHtml.includes('<strong') && mathTextHtml.includes('有效需求'), 'MathText parses **bold** as <strong>');
 
-// 7. HandbookCanvas renders 14 sections (3 volumes, Ma-Project ch9..ch16) & SourceSelect labels
+// 7. HandbookCanvas renders 14 sections (3 volumes, PPT ch1..ch8) & SourceSelect labels
 const hbHtml = renderToStaticMarkup(
-  <HandbookCanvas anchor="ch11" paperTheme="ivory" fontTheme="system" />
+  <HandbookCanvas anchor="ch4" paperTheme="ivory" fontTheme="system" />
 );
-assert(hbHtml.includes(`4 / ${HANDBOOK_SECTIONS.length}`), `HandbookCanvas shows 4 / ${HANDBOOK_SECTIONS.length} for ch11`);
-assert(hbHtml.includes('handbook/sections/ch11.html'), 'HandbookCanvas points iframe to sectioned ch11.html');
+assert(hbHtml.includes(`5 / ${HANDBOOK_SECTIONS.length}`), `HandbookCanvas shows 5 / ${HANDBOOK_SECTIONS.length} for ch4`);
+assert(hbHtml.includes('handbook/sections/ch4.html'), 'HandbookCanvas points iframe to sectioned ch4.html');
 const hbVol3Html = renderToStaticMarkup(
   <HandbookCanvas anchor="review-summary" paperTheme="default" fontTheme="system" />
 );
@@ -239,14 +239,14 @@ assert(
 const mobileUrl = syncService.generateMobileDirectUrl(sampleState, 'demo-user');
 assert(mobileUrl.includes('p=MACRO') || mobileUrl.includes('sync='), 'generateMobileDirectUrl embeds compact MACRO snapshot');
 
-// 9. LeftSidebar shows 全本讲义 5th mode & dynamic green/rose bar (Ma-Project ch9)
-const ch9Choices = singleChoiceQuestions.filter((q) => q.chapterId === 9);
+// 9. LeftSidebar shows 全本讲义 5th mode & dynamic green/rose bar (PPT ch1)
+const ch1Choices = singleChoiceQuestions.filter((q) => q.chapterId === 1);
 const sidebarHtml = renderToStaticMarkup(
   <LeftSidebar
     currentMode="practice"
     onSelectMode={() => {}}
     chapters={chaptersMeta}
-    selectedChapterId={9}
+    selectedChapterId={1}
     onSelectChapter={() => {}}
     memorizedList={[]}
     recitationQuestions={recitationQuestions}
@@ -256,8 +256,8 @@ const sidebarHtml = renderToStaticMarkup(
       tabLabel: '单选题',
       isChoiceTab: true,
       items: singleChoiceQuestions,
-      completedIds: ch9Choices.map((q) => q.id),
-      wrongIds: [ch9Choices[0].id],
+      completedIds: ch1Choices.map((q) => q.id),
+      wrongIds: [ch1Choices[0].id],
     }}
   />
 );

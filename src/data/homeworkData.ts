@@ -1,13 +1,13 @@
-import { HomeworkQuestion } from './types';
+import type { HomeworkQuestion } from './types';
 
 export const homeworkQuestions: HomeworkQuestion[] = [
   {
     "id": 1,
-    "chapterId": 9,
-    "chapterTitle": "第九章 宏观经济的基本指标及其衡量",
+    "chapterId": 2,
+    "chapterTitle": "第二章 宏观经济总量及其衡量",
     "sourceCategory": "textbook",
     "sourceLabel": "蜂考突击 · 课时一 GDP与GNP核算",
-    "handbookAnchor": "ch9#rec-4",
+    "handbookAnchor": "ch2#rec-4",
     "question": "某国企业在本国总利润为 200 亿元，在外国的收益为 50 亿元；该国国民在本国的劳动收入为 120 亿元，在外国的劳动收入为 10 亿元；外国企业在该国的收益为 80 亿元，外国人在该国的劳动收入为 12 亿元。求该国的 GNP 与 GDP。",
     "points": 4,
     "keywords": [
@@ -20,11 +20,11 @@ export const homeworkQuestions: HomeworkQuestion[] = [
   },
   {
     "id": 2,
-    "chapterId": 9,
-    "chapterTitle": "第九章 宏观经济的基本指标及其衡量",
+    "chapterId": 2,
+    "chapterTitle": "第二章 宏观经济总量及其衡量",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_20-58",
-    "handbookAnchor": "ch9#rec-6",
+    "handbookAnchor": "ch2#rec-6",
     "question": "已知某经济社会某年宏观经济数据（单位：亿美元）：个人消费支出 C=500，总投资 I=150，政府购买 G=200，出口 X=80，进口 M=60，折旧=50，间接税=40，政府转移支付=30，公司未分配利润=20，个人所得税=70。求 GDP、NDP、NI、PI 与 DPI。",
     "points": 5,
     "keywords": [
@@ -39,11 +39,11 @@ export const homeworkQuestions: HomeworkQuestion[] = [
   },
   {
     "id": 3,
-    "chapterId": 9,
-    "chapterTitle": "第九章 宏观经济的基本指标及其衡量",
+    "chapterId": 2,
+    "chapterTitle": "第二章 宏观经济总量及其衡量",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_59-72",
-    "handbookAnchor": "ch9#rec-7",
+    "handbookAnchor": "ch2#rec-7",
     "question": "某经济体只生产面包和牛奶两种最终产品。2023年（基期）：面包产量 100、单价 2 元，牛奶产量 50、单价 4 元；2024年：面包产量 120、单价 3 元，牛奶产量 60、单价 5 元。求 2024 年名义 GDP、实际 GDP、GDP 平减指数及通货膨胀率。",
     "points": 4,
     "keywords": [
@@ -56,11 +56,11 @@ export const homeworkQuestions: HomeworkQuestion[] = [
   },
   {
     "id": 4,
-    "chapterId": 10,
-    "chapterTitle": "第十章 短期经济波动模型：产品市场的均衡",
+    "chapterId": 3,
+    "chapterTitle": "第三章 简单国民收入决定理论",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_49-83",
-    "handbookAnchor": "ch10#rec-15",
+    "handbookAnchor": "ch3#rec-15",
     "question": "在三部门经济中，已知消费函数 C = 100 + 0.8Yd，投资 I = 150，政府购买 G = 200，定量税 T = 100，政府转移支付 TR = 50。求：（1）均衡国民收入 Y*；（2）政府购买乘数、税收乘数与转移支付乘数；（3）若充分就业产出 Yf = 2200，应增加多少政府购买？",
     "points": 4,
     "keywords": [
@@ -73,11 +73,11 @@ export const homeworkQuestions: HomeworkQuestion[] = [
   },
   {
     "id": 5,
-    "chapterId": 10,
-    "chapterTitle": "第十章 短期经济波动模型：产品市场的均衡",
+    "chapterId": 3,
+    "chapterTitle": "第三章 简单国民收入决定理论",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_55-75",
-    "handbookAnchor": "ch10#rec-14",
+    "handbookAnchor": "ch3#rec-14",
     "question": "在三部门比例税经济中，消费函数 C = 80 + 0.75Yd，投资 I = 120，政府购买 G = 160，税收函数 T = 0.2Y（无转移支付）。求均衡国民收入 Y* 及比例税下的政府购买乘数。",
     "points": 3,
     "keywords": [
@@ -89,11 +89,11 @@ export const homeworkQuestions: HomeworkQuestion[] = [
   },
   {
     "id": 6,
-    "chapterId": 11,
-    "chapterTitle": "第十一章 短期经济波动模型：产品市场和货币市场的共同均衡",
+    "chapterId": 4,
+    "chapterTitle": "第四章 IS-LM模型",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_36-131",
-    "handbookAnchor": "ch11#rec-23",
+    "handbookAnchor": "ch4#rec-23",
     "question": "已知两部门经济中：消费函数 C = 100 + 0.8Y，投资函数 I = 150 - 6r，实际货币供给 m = M/P = 150，货币需求函数 L = 0.2Y - 4r。求：（1）IS 曲线与 LM 曲线方程；（2）产品市场与货币市场同时均衡时的利率 r* 与收入 Y*。",
     "points": 4,
     "keywords": [
@@ -106,11 +106,11 @@ export const homeworkQuestions: HomeworkQuestion[] = [
   },
   {
     "id": 7,
-    "chapterId": 16,
-    "chapterTitle": "第十六章 宏观经济政策",
+    "chapterId": 5,
+    "chapterTitle": "第五章 宏观经济政策分析",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_45-68",
-    "handbookAnchor": "ch16#rec-25",
+    "handbookAnchor": "ch5#rec-25",
     "question": "承接上题（C=100+0.8Y, I=150-6r, L=0.2Y-4r, m=150）。若政府引入购买支出 G = 50（无税收），求：（1）新均衡收入与利率；（2）是否存在挤出效应？挤出效应的大小是多少？",
     "points": 4,
     "keywords": [
@@ -123,11 +123,11 @@ export const homeworkQuestions: HomeworkQuestion[] = [
   },
   {
     "id": 8,
-    "chapterId": 16,
-    "chapterTitle": "第十六章 宏观经济政策",
+    "chapterId": 5,
+    "chapterTitle": "第五章 宏观经济政策分析",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_23-38",
-    "handbookAnchor": "ch16#rec-27",
+    "handbookAnchor": "ch5#rec-27",
     "question": "已知法定存款准备金率 rd = 10%，商业银行超额准备金率 re = 5%，现金漏损率 rc = 10%，基础货币 H = 2000 亿元。求完整货币乘数 km 与货币供给量 M。",
     "points": 3,
     "keywords": [
@@ -140,11 +140,11 @@ export const homeworkQuestions: HomeworkQuestion[] = [
   },
   {
     "id": 9,
-    "chapterId": 12,
-    "chapterTitle": "第十二章 短期经济波动模型：总需求-总供给分析",
+    "chapterId": 6,
+    "chapterTitle": "第六章 AD-AS模型",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第6章 p6_1-36",
-    "handbookAnchor": "ch12#rec-30",
+    "handbookAnchor": "ch6#rec-30",
     "question": "已知产品市场 IS 方程为 Y = 1250 - 30r，货币市场名义货币供给 M = 300，货币需求 L = 0.2Y - 4r。求总需求曲线(AD)方程，并说明物价 P 从 1 上涨到 2 时均衡产出 Y 的变化。",
     "points": 3,
     "keywords": [
@@ -157,11 +157,11 @@ export const homeworkQuestions: HomeworkQuestion[] = [
   },
   {
     "id": 10,
-    "chapterId": 13,
-    "chapterTitle": "第十三章 失业、通货膨胀和经济周期",
+    "chapterId": 7,
+    "chapterTitle": "第七章 失业、通货膨胀与菲利普斯曲线",
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第13章 · 蜂考突击",
-    "handbookAnchor": "ch13#rec-35",
+    "handbookAnchor": "ch7#rec-35",
     "question": "假设某国自然失业率 u* = 5%，潜在产出 Y* = 10000 亿元，奥肯定律系数 α = 2。若当前实际失业率上升至 7%，估算该国当前的实际 GDP 及产出损失。",
     "points": 3,
     "keywords": [
@@ -174,11 +174,11 @@ export const homeworkQuestions: HomeworkQuestion[] = [
   },
   {
     "id": 11,
-    "chapterId": 13,
-    "chapterTitle": "第十三章 失业、通货膨胀和经济周期",
+    "chapterId": 7,
+    "chapterTitle": "第七章 失业、通货膨胀与菲利普斯曲线",
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第13章 · 蜂考突击",
-    "handbookAnchor": "ch13#rec-37",
+    "handbookAnchor": "ch7#rec-37",
     "question": "已知某经济体短期菲利普斯曲线为 π = πe - 0.5(u - 6%)。若当前预期通胀率 πe = 4%，政府希望将失业率降至 4%，短期内通胀率会升至多少？长期中会发生什么变化？",
     "points": 3,
     "keywords": [
@@ -191,11 +191,11 @@ export const homeworkQuestions: HomeworkQuestion[] = [
   },
   {
     "id": 12,
-    "chapterId": 14,
-    "chapterTitle": "第十四章 经济增长和经济发展",
+    "chapterId": 8,
+    "chapterTitle": "第八章 经济增长与开放宏观经济",
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第14章 · 蜂考突击",
-    "handbookAnchor": "ch14#rec-39",
+    "handbookAnchor": "ch8#rec-39",
     "question": "在无技术进步的索洛增长模型中，人均生产函数为 y = k^(1/2)，储蓄率 s = 0.3，人口增长率 n = 0.02，折旧率 δ = 0.08。求：（1）稳态人均资本 k* 与稳态人均产出 y*；（2）资本黄金律水平 k_gold 及对应的黄金律储蓄率 s_gold。",
     "points": 4,
     "keywords": [
@@ -208,8 +208,8 @@ export const homeworkQuestions: HomeworkQuestion[] = [
   },
   {
     "id": 13,
-    "chapterId": 10,
-    "chapterTitle": "第十章 短期经济波动模型：产品市场的均衡",
+    "chapterId": 3,
+    "chapterTitle": "第三章 简单国民收入决定理论",
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2025–2026 A卷计算题1",
     "handbookAnchor": "past-papers#paper-2025",
@@ -225,8 +225,8 @@ export const homeworkQuestions: HomeworkQuestion[] = [
   },
   {
     "id": 14,
-    "chapterId": 16,
-    "chapterTitle": "第十六章 宏观经济政策",
+    "chapterId": 5,
+    "chapterTitle": "第五章 宏观经济政策分析",
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2018–2019 A卷计算题1",
     "handbookAnchor": "past-papers#paper-2018",

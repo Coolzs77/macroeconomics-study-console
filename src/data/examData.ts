@@ -29,11 +29,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "C",
     "rationale": "微观经济学以价格理论为中心，宏观经济学以国民收入决定理论为中心（课件 p1_38-45）。",
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 1,
     "recitationQuestionId": 1,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第1章 p1_38-45",
-    "handbookAnchor": "ch9#rec-1"
+    "handbookAnchor": "ch1#rec-1"
   },
   {
     "id": 37,
@@ -47,11 +47,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "微观经济学研究资源配置，宏观经济学研究资源利用（课件 p1_38-45）。",
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 1,
     "recitationQuestionId": 1,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第1章 p1_38-45",
-    "handbookAnchor": "ch9#rec-1"
+    "handbookAnchor": "ch1#rec-1"
   },
   {
     "id": 38,
@@ -65,11 +65,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "比较静态分析对比外生变量变化前后的均衡点差异，如 IS-LM 曲线移动前后的均衡对比（课件 p1_40-44）。",
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 1,
     "recitationQuestionId": 3,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第1章 p1_40-44",
-    "handbookAnchor": "ch9#rec-3"
+    "handbookAnchor": "ch1#rec-3"
   },
   {
     "id": 2,
@@ -83,11 +83,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "D",
     "rationale": "GDP 衡量的是当期生产的全部最终产品与劳务的市场价值，遵循国土原则（课件 p2_1-18 / 蜂考课时一）。",
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 4,
     "sourceCategory": "textbook",
     "sourceLabel": "蜂考突击 · 课时一（对齐 p2_1-18）",
-    "handbookAnchor": "ch9#rec-4"
+    "handbookAnchor": "ch2#rec-4"
   },
   {
     "id": 3,
@@ -101,11 +101,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "原材料属于中间产品，计入 GDP 会造成重复计算，高估总产出（课件 p2_5-12 / 蜂考课时一）。",
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 4,
     "sourceCategory": "textbook",
     "sourceLabel": "蜂考突击 · 课时一（对齐 p2_5-12）",
-    "handbookAnchor": "ch9#rec-4"
+    "handbookAnchor": "ch2#rec-4"
   },
   {
     "id": 4,
@@ -119,11 +119,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "C",
     "rationale": "GDP 遵循国土原则，外企在境内当期生产的最终产品计入中国 GDP；二手房、股票交易、政府转移支付均不计入（课件 p2_1-18）。",
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 4,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_1-18",
-    "handbookAnchor": "ch9#rec-4"
+    "handbookAnchor": "ch2#rec-4"
   },
   {
     "id": 5,
@@ -137,11 +137,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "支出法中居民购买新建住房计入固定资产投资 I，不计入消费 C（课件 p2_38-50）。",
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 5,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_38-50",
-    "handbookAnchor": "ch9#rec-5"
+    "handbookAnchor": "ch2#rec-5"
   },
   {
     "id": 6,
@@ -155,11 +155,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "C",
     "rationale": "抚恤金、养老金、失业救济金等属于政府转移支付，无对应当期产品生产，不计入 G（课件 p2_46-52）。",
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 5,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_46-52",
-    "handbookAnchor": "ch9#rec-5"
+    "handbookAnchor": "ch2#rec-5"
   },
   {
     "id": 7,
@@ -173,11 +173,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "NDP = GDP - 折旧（课件 p2_20-35）。",
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 6,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_20-35",
-    "handbookAnchor": "ch9#rec-6"
+    "handbookAnchor": "ch2#rec-6"
   },
   {
     "id": 8,
@@ -191,11 +191,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "C",
     "rationale": "GDP 平减指数 = (名义 GDP / 实际 GDP) × 100 = (660 / 480) × 100 = 137.5（课件 p2_59-72）。",
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 7,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_59-72",
-    "handbookAnchor": "ch9#rec-7"
+    "handbookAnchor": "ch2#rec-7"
   },
   {
     "id": 9,
@@ -209,11 +209,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "A",
     "rationale": "CPI 包含进口消费品，GDP 平减指数仅衡量国内生产的最终产品，不含进口品（课件 p2_73-82）。",
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 8,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_73-82",
-    "handbookAnchor": "ch9#rec-8"
+    "handbookAnchor": "ch2#rec-8"
   },
   {
     "id": 10,
@@ -227,11 +227,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "C",
     "rationale": "周期性失业源于宏观经济衰退与有效需求不足，充分就业即消灭了周期性失业（课件 p2_83-95）。",
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 9,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_83-95",
-    "handbookAnchor": "ch9#rec-9"
+    "handbookAnchor": "ch2#rec-9"
   },
   {
     "id": 11,
@@ -245,11 +245,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "C",
     "rationale": "APC = α/Y + β，因 α > 0 且 Y > 0，恒有 APC > MPC = β（课件 p3_15-28）。",
     "points": 1,
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 11,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_15-28",
-    "handbookAnchor": "ch10#rec-11"
+    "handbookAnchor": "ch3#rec-11"
   },
   {
     "id": 12,
@@ -263,11 +263,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "A",
     "rationale": "恒有 MPC + MPS = 1，故 MPS = 1 - 0.75 = 0.25（课件 p3_18-28）。",
     "points": 1,
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 11,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_18-28",
-    "handbookAnchor": "ch10#rec-11"
+    "handbookAnchor": "ch3#rec-11"
   },
   {
     "id": 13,
@@ -281,11 +281,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "杜森贝里在相对收入假说中提出示范效应与棘轮效应（课件 p3_30-35）。",
     "points": 1,
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 12,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_30-35",
-    "handbookAnchor": "ch10#rec-12"
+    "handbookAnchor": "ch3#rec-12"
   },
   {
     "id": 14,
@@ -299,11 +299,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "产出大于总需求导致商品卖不出去、非意愿存货增加，厂商缩减生产使产出下降至均衡水平（课件 p3_39-48）。",
     "points": 1,
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 13,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_39-48",
-    "handbookAnchor": "ch10#rec-13"
+    "handbookAnchor": "ch3#rec-13"
   },
   {
     "id": 15,
@@ -317,11 +317,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "kG = 1/(1-0.8) = 5，kT = -0.8/(1-0.8) = -4（课件 p3_65-83）。",
     "points": 1,
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 15,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_65-83",
-    "handbookAnchor": "ch10#rec-15"
+    "handbookAnchor": "ch3#rec-15"
   },
   {
     "id": 16,
@@ -335,11 +335,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "定量税下平衡预算乘数 kB = kG + kT = 1，故 ΔY = 1 × 100 = 100 亿元（课件 p3_76-83）。",
     "points": 1,
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 15,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_76-83",
-    "handbookAnchor": "ch10#rec-15"
+    "handbookAnchor": "ch3#rec-15"
   },
   {
     "id": 17,
@@ -353,11 +353,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "比例税下分母为 1 - β(1-t) > 1 - β，乘数变小，起到自动稳定器作用（课件 p3_55-75）。",
     "points": 1,
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 14,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_55-75",
-    "handbookAnchor": "ch10#rec-14"
+    "handbookAnchor": "ch3#rec-14"
   },
   {
     "id": 18,
@@ -371,11 +371,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "MEI 考虑了全社会投资增加推高资本品供给价格的因素，因此对利率变动反应更小、曲线更陡峭（课件 p4_18-30）。",
     "points": 1,
-    "chapterId": 11,
+    "chapterId": 4,
     "recitationQuestionId": 17,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_18-30",
-    "handbookAnchor": "ch11#rec-17"
+    "handbookAnchor": "ch4#rec-17"
   },
   {
     "id": 19,
@@ -389,11 +389,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "IS 曲线右上方利率偏高导致投资偏小，表现为 I < S（超额供给）（课件 p4_45-60）。",
     "points": 1,
-    "chapterId": 11,
+    "chapterId": 4,
     "recitationQuestionId": 18,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_45-60",
-    "handbookAnchor": "ch11#rec-18"
+    "handbookAnchor": "ch4#rec-18"
   },
   {
     "id": 20,
@@ -407,11 +407,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "C",
     "rationale": "扩张性财政政策（增加 G 或减税）使 IS 曲线右移；货币供给变动移动 LM 曲线（课件 p4_63-80）。",
     "points": 1,
-    "chapterId": 11,
+    "chapterId": 4,
     "recitationQuestionId": 19,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_63-80",
-    "handbookAnchor": "ch11#rec-19"
+    "handbookAnchor": "ch4#rec-19"
   },
   {
     "id": 21,
@@ -425,11 +425,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "IS 斜率绝对值为 (1-β)/d，d 越大斜率绝对值越小，IS 越平缓（课件 p4_63-75）。",
     "points": 1,
-    "chapterId": 11,
+    "chapterId": 4,
     "recitationQuestionId": 19,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_63-75",
-    "handbookAnchor": "ch11#rec-19"
+    "handbookAnchor": "ch4#rec-19"
   },
   {
     "id": 22,
@@ -443,11 +443,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "利率越低、债券价格越高，人们预期未来债券跌价风险越大，因此越倾向持有货币，L2 = -hr 为利率减函数（课件 p4_85-95）。",
     "points": 1,
-    "chapterId": 11,
+    "chapterId": 4,
     "recitationQuestionId": 20,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_85-95",
-    "handbookAnchor": "ch11#rec-20"
+    "handbookAnchor": "ch4#rec-20"
   },
   {
     "id": 23,
@@ -461,11 +461,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "A",
     "rationale": "流动性陷阱中 h → ∞，LM 斜率 k/h → 0，呈水平状（课件 p4_99-118）。",
     "points": 1,
-    "chapterId": 11,
+    "chapterId": 4,
     "recitationQuestionId": 21,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_99-118",
-    "handbookAnchor": "ch11#rec-21"
+    "handbookAnchor": "ch4#rec-21"
   },
   {
     "id": 24,
@@ -479,11 +479,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "P 上涨使实际货币供给 m = M/P 减少，LM 曲线向左上方移动（课件 p4_105-115）。",
     "points": 1,
-    "chapterId": 11,
+    "chapterId": 4,
     "recitationQuestionId": 22,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_105-115",
-    "handbookAnchor": "ch11#rec-22"
+    "handbookAnchor": "ch4#rec-22"
   },
   {
     "id": 25,
@@ -497,11 +497,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "D",
     "rationale": "临时基建计划属于斟酌使用（相机抉择）的财政政策，不是自动稳定器（课件 p5_1-20）。",
     "points": 1,
-    "chapterId": 16,
+    "chapterId": 5,
     "recitationQuestionId": 24,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_1-20",
-    "handbookAnchor": "ch16#rec-24"
+    "handbookAnchor": "ch5#rec-24"
   },
   {
     "id": 26,
@@ -515,11 +515,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "IS 越陡峭（d 小）、LM 越平缓（h 大），利率上升幅度小且对投资打击小，挤出效应最小（课件 p5_45-68）。",
     "points": 1,
-    "chapterId": 16,
+    "chapterId": 5,
     "recitationQuestionId": 25,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_45-68",
-    "handbookAnchor": "ch16#rec-25"
+    "handbookAnchor": "ch5#rec-25"
   },
   {
     "id": 27,
@@ -533,11 +533,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "C",
     "rationale": "公开市场业务具有主动性强、灵活性高、可微调和可逆转的特点（课件 p5_69-80）。",
     "points": 1,
-    "chapterId": 16,
+    "chapterId": 5,
     "recitationQuestionId": 28,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_69-80",
-    "handbookAnchor": "ch16#rec-28"
+    "handbookAnchor": "ch5#rec-28"
   },
   {
     "id": 28,
@@ -551,11 +551,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "双扩张使 IS 与 LM 同时右移，产出 Y 大幅增加，利率变动相互抵消而相对稳定（课件 p5_95-109）。",
     "points": 1,
-    "chapterId": 16,
+    "chapterId": 5,
     "recitationQuestionId": 29,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_95-109",
-    "handbookAnchor": "ch16#rec-29"
+    "handbookAnchor": "ch5#rec-29"
   },
   {
     "id": 29,
@@ -569,11 +569,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "A",
     "rationale": "物价上升缩减实际货币供给，推高利率、抑制投资，从而减少总需求产出（课件 p6_1-30）。",
     "points": 1,
-    "chapterId": 12,
+    "chapterId": 6,
     "recitationQuestionId": 30,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第6章 p6_1-30",
-    "handbookAnchor": "ch12#rec-30"
+    "handbookAnchor": "ch6#rec-30"
   },
   {
     "id": 30,
@@ -587,11 +587,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "长期 AS 垂直于 Yf，AD 右移仅推高一般物价水平，不改变实际产出（货币中性）（课件 p6_37-50）。",
     "points": 1,
-    "chapterId": 12,
+    "chapterId": 6,
     "recitationQuestionId": 31,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第6章 p6_37-50",
-    "handbookAnchor": "ch12#rec-31"
+    "handbookAnchor": "ch6#rec-31"
   },
   {
     "id": 31,
@@ -605,11 +605,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "负向供给冲击使短期 AS 向左上方移动，导致经济停滞与通胀并存（滞胀）（马工程第12章）。",
     "points": 1,
-    "chapterId": 12,
+    "chapterId": 6,
     "recitationQuestionId": 34,
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第12章",
-    "handbookAnchor": "ch12#rec-34"
+    "handbookAnchor": "ch6#rec-34"
   },
   {
     "id": 32,
@@ -623,11 +623,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "(Y - Y*)/Y* = -2 × (7% - 5%) = -4%（马工程第13章/蜂考）。",
     "points": 1,
-    "chapterId": 13,
+    "chapterId": 7,
     "recitationQuestionId": 35,
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第13章 · 蜂考突击",
-    "handbookAnchor": "ch13#rec-35"
+    "handbookAnchor": "ch7#rec-35"
   },
   {
     "id": 33,
@@ -641,11 +641,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "C",
     "rationale": "未预期通胀降低货币实际购买力，减轻了债务人的实际还款负担，有利于债务人而不利于债权人（马工程第13章）。",
     "points": 1,
-    "chapterId": 13,
+    "chapterId": 7,
     "recitationQuestionId": 36,
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第13章",
-    "handbookAnchor": "ch13#rec-36"
+    "handbookAnchor": "ch7#rec-36"
   },
   {
     "id": 34,
@@ -659,11 +659,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "长期中通胀预期完全调整，失业率回归自然失业率，通胀与失业不存在替代关系（马工程第13章/蜂考）。",
     "points": 1,
-    "chapterId": 13,
+    "chapterId": 7,
     "recitationQuestionId": 37,
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第13章 · 蜂考突击",
-    "handbookAnchor": "ch13#rec-37"
+    "handbookAnchor": "ch7#rec-37"
   },
   {
     "id": 35,
@@ -677,11 +677,11 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "A",
     "rationale": "储蓄率提高带来“水平效应”而非“增长率效应”，长期稳态人均增长率仍由技术进步决定（马工程第14章/蜂考）。",
     "points": 1,
-    "chapterId": 14,
+    "chapterId": 8,
     "recitationQuestionId": 39,
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第14章 · 蜂考突击",
-    "handbookAnchor": "ch14#rec-39"
+    "handbookAnchor": "ch8#rec-39"
   },
   {
     "id": 36,
@@ -695,16 +695,16 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     "correctKey": "B",
     "rationale": "浮动汇率下货币政策通过汇率贬值刺激净出口非常有效，而财政扩张被本币升值完全挤出（马工程第15章）。",
     "points": 1,
-    "chapterId": 15,
+    "chapterId": 8,
     "recitationQuestionId": 40,
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第15章",
-    "handbookAnchor": "ch15#rec-40"
+    "handbookAnchor": "ch8#rec-40"
   },
   {
     "id": 39,
     "points": 1,
-    "handbookAnchor": "ch9#rec-6",
+    "handbookAnchor": "ch2#rec-6",
     "stem": "如果个人收入等于 570 美元，个人所得税等于 90 美元，消费等于 430 美元，利息支付总额为 10 美元，个人储蓄为 40 美元，则个人可支配收入等于（ ）。",
     "options": {
       "A": "500 美元",
@@ -714,7 +714,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "B",
     "rationale": "个人可支配收入 DPI = PI - 个人所得税 = 570 - 90 = 480 美元（也可检验 430+10+40=480）。",
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 6,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2016–2017 A卷单选1"
@@ -722,7 +722,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 40,
     "points": 1,
-    "handbookAnchor": "ch11#rec-19",
+    "handbookAnchor": "ch4#rec-19",
     "stem": "如果净税收增加 10 亿美元，会使 IS 曲线（ ）。",
     "options": {
       "A": "右移“税收乘数×10亿美元”",
@@ -732,7 +732,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "B",
     "rationale": "增税属紧缩性财政政策，IS 曲线向左平移，水平移动距离为 |kT| × 10 亿美元。",
-    "chapterId": 11,
+    "chapterId": 4,
     "recitationQuestionId": 19,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2016–2017 A卷单选2"
@@ -740,7 +740,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 41,
     "points": 1,
-    "handbookAnchor": "ch16#rec-27",
+    "handbookAnchor": "ch5#rec-27",
     "stem": "基础货币包括中央银行发行的通货（现金）和（ ）。",
     "options": {
       "A": "商业银行发放的贷款",
@@ -750,7 +750,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "B",
     "rationale": "H = Cu + R（流通中现金 + 商业银行准备金）。",
-    "chapterId": 16,
+    "chapterId": 5,
     "recitationQuestionId": 27,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2016–2017 A卷单选4"
@@ -758,7 +758,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 42,
     "points": 1,
-    "handbookAnchor": "ch10#rec-15",
+    "handbookAnchor": "ch3#rec-15",
     "stem": "如果政府支出的增加与政府转移支付的减少数额相同，国民收入水平会（ ）。",
     "options": {
       "A": "不变",
@@ -768,7 +768,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "B",
     "rationale": "因为政府购买乘数 kG = 1/(1-β) 大于转移支付乘数 kTR = β/(1-β)，净效应 ΔY = ΔG > 0。",
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 15,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2016–2017 A卷单选6"
@@ -776,7 +776,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 43,
     "points": 1,
-    "handbookAnchor": "ch16#rec-28",
+    "handbookAnchor": "ch5#rec-28",
     "stem": "制定并实施货币政策的机构是（ ）。",
     "options": {
       "A": "财政部",
@@ -786,7 +786,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "B",
     "rationale": "货币政策由中央银行制定与执行；财政政策由政府/财政部门制定执行。",
-    "chapterId": 16,
+    "chapterId": 5,
     "recitationQuestionId": 28,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2016–2017 A卷单选7"
@@ -794,7 +794,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 44,
     "points": 1,
-    "handbookAnchor": "ch9#rec-9",
+    "handbookAnchor": "ch2#rec-9",
     "stem": "一般来说，某个大学生毕业后未能立即找到工作，属于（ ）。",
     "options": {
       "A": "摩擦性失业",
@@ -804,7 +804,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "A",
     "rationale": "新进入劳动力市场处于正常信息搜寻期的短期失业属于摩擦性失业。",
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 9,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2016–2017 A卷单选8"
@@ -812,7 +812,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 45,
     "points": 1,
-    "handbookAnchor": "ch13#rec-46",
+    "handbookAnchor": "ch7#rec-46",
     "stem": "厂商改变价格时需要重新印刷价目表所引起的开支称为（ ）。",
     "options": {
       "A": "皮鞋成本",
@@ -822,7 +822,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "B",
     "rationale": "菜单成本是企业调整报价、重印菜单与价签的直接成本。",
-    "chapterId": 13,
+    "chapterId": 7,
     "recitationQuestionId": 46,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2016–2017 A卷单选9"
@@ -830,7 +830,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 46,
     "points": 1,
-    "handbookAnchor": "ch10#rec-15",
+    "handbookAnchor": "ch3#rec-15",
     "stem": "在下列四种情况中，投资乘数最大的是（ ）。",
     "options": {
       "A": "边际消费倾向为 0.6",
@@ -840,7 +840,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "D",
     "rationale": "投资乘数 k = 1/MPS：A 为 2.5，B 为 1.67，C 为 3.33，D 为 10（最大）。",
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 15,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2016–2017 A卷单选10"
@@ -848,7 +848,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 47,
     "points": 1,
-    "handbookAnchor": "ch11#rec-20",
+    "handbookAnchor": "ch4#rec-20",
     "stem": "如果流动性偏好曲线接近水平状，这意味着（ ）。",
     "options": {
       "A": "利率稍有变动，货币需求就会大幅度变动",
@@ -858,7 +858,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "A",
     "rationale": "水平段即流动性陷阱，货币投机需求对利率弹性趋于无穷大。",
-    "chapterId": 11,
+    "chapterId": 4,
     "recitationQuestionId": 20,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农模拟卷一 · 单选1"
@@ -866,7 +866,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 48,
     "points": 1,
-    "handbookAnchor": "ch11#rec-23",
+    "handbookAnchor": "ch4#rec-23",
     "stem": "利率和收入的组合点出现在 IS 曲线左下方、LM 曲线左上方的区域中，则表示（ ）。",
     "options": {
       "A": "I < S 且 L < m",
@@ -876,7 +876,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "D",
     "rationale": "IS 左下方利率偏低故 I > S；LM 左上方利率偏低且收入偏高（相对均衡）故货币超额需求 L > m。",
-    "chapterId": 11,
+    "chapterId": 4,
     "recitationQuestionId": 23,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农模拟卷一 · 单选5"
@@ -884,7 +884,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 49,
     "points": 1,
-    "handbookAnchor": "ch12#rec-33",
+    "handbookAnchor": "ch6#rec-33",
     "stem": "假定经济尚未实现充分就业，总供给曲线有正斜率，那么减税会使（ ）。",
     "options": {
       "A": "价格水平上升，实际产出增加",
@@ -894,7 +894,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "A",
     "rationale": "减税使 AD 右移，沿向右上方倾斜的短期 AS 滑动，短期内 P↑、Y↑。",
-    "chapterId": 12,
+    "chapterId": 6,
     "recitationQuestionId": 33,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农模拟卷一 · 单选7"
@@ -902,7 +902,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 50,
     "points": 1,
-    "handbookAnchor": "ch13#rec-47",
+    "handbookAnchor": "ch7#rec-47",
     "stem": "经济波动的周期四个阶段依次为（ ）。",
     "options": {
       "A": "扩张、峰顶、衰退、谷底",
@@ -912,7 +912,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "D",
     "rationale": "四个阶段按循环顺序连续交替，任一起点顺排表述均正确。",
-    "chapterId": 13,
+    "chapterId": 7,
     "recitationQuestionId": 47,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农模拟卷一 · 单选11"
@@ -920,7 +920,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 51,
     "points": 1,
-    "handbookAnchor": "ch9#rec-6",
+    "handbookAnchor": "ch2#rec-6",
     "stem": "下列项目中，（ ）不是要素收入。",
     "options": {
       "A": "总统薪水",
@@ -930,7 +930,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "C",
     "rationale": "企业对灾区的捐献属于企业转移支付，不构成生产要素报酬。",
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 6,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农模拟卷一 · 单选13"
@@ -938,7 +938,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 52,
     "points": 1,
-    "handbookAnchor": "ch10#rec-11",
+    "handbookAnchor": "ch3#rec-11",
     "stem": "一个家庭收入为零时消费为 2000 元，收入为 6000 元时消费为 6000 元，消费函数呈直线，则边际消费倾向 MPC 为（ ）。",
     "options": {
       "A": "2/3",
@@ -948,7 +948,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "A",
     "rationale": "MPC = ΔC/ΔY = (6000-2000)/(6000-0) = 4000/6000 = 2/3。",
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 11,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农模拟卷一 · 单选14"
@@ -956,7 +956,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 53,
     "points": 1,
-    "handbookAnchor": "ch16#rec-27",
+    "handbookAnchor": "ch5#rec-27",
     "stem": "如果公众持有的通货为 100 万亿美元，银行持有的准备金为 50 万亿美元，银行存款为 500 万亿美元，那么基础货币等于（ ）。",
     "options": {
       "A": "50 万亿美元",
@@ -966,7 +966,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "C",
     "rationale": "基础货币 H = 通货 + 准备金 = 100 + 50 = 150 万亿美元。",
-    "chapterId": 16,
+    "chapterId": 5,
     "recitationQuestionId": 27,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2018–2019 A卷单选10"
@@ -974,7 +974,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 54,
     "points": 1,
-    "handbookAnchor": "ch9#rec-7",
+    "handbookAnchor": "ch2#rec-7",
     "stem": "如果名义 GDP 增加了 5%，GDP 平减指数增加了 3%，那么实际 GDP 约（ ）。",
     "options": {
       "A": "增加 2%",
@@ -984,7 +984,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "A",
     "rationale": "近似关系：实际 GDP 增速 ≈ 名义 GDP 增速 - 平减指数增速 = 5% - 3% = +2%。",
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 7,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2018–2019 A卷单选14"
@@ -992,7 +992,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 55,
     "points": 1,
-    "handbookAnchor": "ch12#rec-32",
+    "handbookAnchor": "ch6#rec-32",
     "stem": "总供给曲线（短期 AS）向右下方移动最可能是由（ ）引起的。",
     "options": {
       "A": "企业税增加",
@@ -1002,7 +1002,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "D",
     "rationale": "进口原材料价格下降属于正向供给冲击，降低生产成本，使短期 AS 右移。",
-    "chapterId": 12,
+    "chapterId": 6,
     "recitationQuestionId": 32,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2018–2019 A卷单选6"
@@ -1010,7 +1010,7 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
   {
     "id": 56,
     "points": 1,
-    "handbookAnchor": "ch9#rec-5",
+    "handbookAnchor": "ch2#rec-5",
     "stem": "下列各项中，属于个人购买函授课程（教育服务）支出应计入（ ）。",
     "options": {
       "A": "消费支出 C",
@@ -1020,13 +1020,14 @@ export const singleChoiceQuestions: SingleChoiceQuestion[] = [
     },
     "correctKey": "A",
     "rationale": "居民用于教育、医疗、旅游等劳务支出均计入消费支出 C。",
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 5,
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2018–2019 A卷单选8"
   }
 ];
 
+// ==================== 2. 填空题（36题，1分/题） ====================
 export const fillInQuestions: FillInQuestion[] = [
   {
     "id": 1,
@@ -1035,12 +1036,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "资源利用"
     ],
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 1,
     "recitationQuestionId": 1,
     "explanation": "课件 p1_38-45。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第1章 p1_38-45",
-    "handbookAnchor": "ch9#rec-1"
+    "handbookAnchor": "ch1#rec-1"
   },
   {
     "id": 2,
@@ -1049,12 +1050,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "国民收入"
     ],
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 1,
     "recitationQuestionId": 1,
     "explanation": "课件 p1_38-45。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第1章 p1_38-45",
-    "handbookAnchor": "ch9#rec-1"
+    "handbookAnchor": "ch1#rec-1"
   },
   {
     "id": 3,
@@ -1063,12 +1064,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "国土"
     ],
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 4,
     "explanation": "课件 p2_10-18。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_10-18",
-    "handbookAnchor": "ch9#rec-4"
+    "handbookAnchor": "ch2#rec-4"
   },
   {
     "id": 4,
@@ -1079,12 +1080,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "净出口"
     ],
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 5,
     "explanation": "课件 p2_38-58。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_38-58",
-    "handbookAnchor": "ch9#rec-5"
+    "handbookAnchor": "ch2#rec-5"
   },
   {
     "id": 5,
@@ -1093,12 +1094,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "不计入"
     ],
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 5,
     "explanation": "课件 p2_46-52。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_46-52",
-    "handbookAnchor": "ch9#rec-5"
+    "handbookAnchor": "ch2#rec-5"
   },
   {
     "id": 6,
@@ -1108,12 +1109,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "资本折旧"
     ],
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 6,
     "explanation": "课件 p2_20-35。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_20-35",
-    "handbookAnchor": "ch9#rec-6"
+    "handbookAnchor": "ch2#rec-6"
   },
   {
     "id": 7,
@@ -1122,12 +1123,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "实际GDP"
     ],
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 7,
     "explanation": "课件 p2_59-72。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_59-72",
-    "handbookAnchor": "ch9#rec-7"
+    "handbookAnchor": "ch2#rec-7"
   },
   {
     "id": 8,
@@ -1136,12 +1137,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "周期性"
     ],
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 9,
     "explanation": "课件 p2_83-95。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_83-95",
-    "handbookAnchor": "ch9#rec-9"
+    "handbookAnchor": "ch2#rec-9"
   },
   {
     "id": 9,
@@ -1150,12 +1151,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "1"
     ],
     "points": 1,
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 11,
     "explanation": "课件 p3_18-28。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_18-28",
-    "handbookAnchor": "ch10#rec-11"
+    "handbookAnchor": "ch3#rec-11"
   },
   {
     "id": 10,
@@ -1164,12 +1165,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "棘轮"
     ],
     "points": 1,
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 12,
     "explanation": "课件 p3_30-35。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_30-35",
-    "handbookAnchor": "ch10#rec-12"
+    "handbookAnchor": "ch3#rec-12"
   },
   {
     "id": 11,
@@ -1178,12 +1179,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "储蓄"
     ],
     "points": 1,
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 13,
     "explanation": "课件 p3_39-48。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_39-48",
-    "handbookAnchor": "ch10#rec-13"
+    "handbookAnchor": "ch3#rec-13"
   },
   {
     "id": 12,
@@ -1192,12 +1193,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "1"
     ],
     "points": 1,
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 15,
     "explanation": "课件 p3_76-83。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_76-83",
-    "handbookAnchor": "ch10#rec-15"
+    "handbookAnchor": "ch3#rec-15"
   },
   {
     "id": 13,
@@ -1206,12 +1207,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "5"
     ],
     "points": 1,
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 15,
     "explanation": "kI = 1/(1-0.8) = 5。",
     "sourceCategory": "textbook",
     "sourceLabel": "蜂考突击 · 乘数计算要点",
-    "handbookAnchor": "ch10#rec-15"
+    "handbookAnchor": "ch3#rec-15"
   },
   {
     "id": 14,
@@ -1221,12 +1222,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "高于"
     ],
     "points": 1,
-    "chapterId": 11,
+    "chapterId": 4,
     "recitationQuestionId": 17,
     "explanation": "课件 p4_10-25。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_10-25",
-    "handbookAnchor": "ch11#rec-17"
+    "handbookAnchor": "ch4#rec-17"
   },
   {
     "id": 15,
@@ -1235,12 +1236,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "产品"
     ],
     "points": 1,
-    "chapterId": 11,
+    "chapterId": 4,
     "recitationQuestionId": 18,
     "explanation": "课件 p4_36-62。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_36-62",
-    "handbookAnchor": "ch11#rec-18"
+    "handbookAnchor": "ch4#rec-18"
   },
   {
     "id": 16,
@@ -1249,12 +1250,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "投机"
     ],
     "points": 1,
-    "chapterId": 11,
+    "chapterId": 4,
     "recitationQuestionId": 20,
     "explanation": "课件 p4_81-95。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_81-95",
-    "handbookAnchor": "ch11#rec-20"
+    "handbookAnchor": "ch4#rec-20"
   },
   {
     "id": 17,
@@ -1264,12 +1265,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "凯恩斯"
     ],
     "points": 1,
-    "chapterId": 11,
+    "chapterId": 4,
     "recitationQuestionId": 20,
     "explanation": "课件 p4_92-98。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_92-98",
-    "handbookAnchor": "ch11#rec-20"
+    "handbookAnchor": "ch4#rec-20"
   },
   {
     "id": 18,
@@ -1278,12 +1279,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "货币"
     ],
     "points": 1,
-    "chapterId": 11,
+    "chapterId": 4,
     "recitationQuestionId": 21,
     "explanation": "课件 p4_99-118。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_99-118",
-    "handbookAnchor": "ch11#rec-21"
+    "handbookAnchor": "ch4#rec-21"
   },
   {
     "id": 19,
@@ -1292,12 +1293,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "国际收支平衡"
     ],
     "points": 1,
-    "chapterId": 16,
+    "chapterId": 5,
     "recitationQuestionId": 24,
     "explanation": "课件 p5_1-15。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_1-15",
-    "handbookAnchor": "ch16#rec-24"
+    "handbookAnchor": "ch5#rec-24"
   },
   {
     "id": 20,
@@ -1306,12 +1307,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "挤出"
     ],
     "points": 1,
-    "chapterId": 16,
+    "chapterId": 5,
     "recitationQuestionId": 25,
     "explanation": "课件 p5_45-68。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_45-68",
-    "handbookAnchor": "ch16#rec-25"
+    "handbookAnchor": "ch5#rec-25"
   },
   {
     "id": 21,
@@ -1320,12 +1321,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "准备金"
     ],
     "points": 1,
-    "chapterId": 16,
+    "chapterId": 5,
     "recitationQuestionId": 27,
     "explanation": "课件 p5_23-38。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_23-38",
-    "handbookAnchor": "ch16#rec-27"
+    "handbookAnchor": "ch5#rec-27"
   },
   {
     "id": 22,
@@ -1334,12 +1335,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "公开市场业务"
     ],
     "points": 1,
-    "chapterId": 16,
+    "chapterId": 5,
     "recitationQuestionId": 28,
     "explanation": "课件 p5_69-80。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_69-80",
-    "handbookAnchor": "ch16#rec-28"
+    "handbookAnchor": "ch5#rec-28"
   },
   {
     "id": 23,
@@ -1348,12 +1349,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "平缓"
     ],
     "points": 1,
-    "chapterId": 16,
+    "chapterId": 5,
     "recitationQuestionId": 28,
     "explanation": "课件 p5_80-94。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_80-94",
-    "handbookAnchor": "ch16#rec-28"
+    "handbookAnchor": "ch5#rec-28"
   },
   {
     "id": 24,
@@ -1364,12 +1365,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "庇古"
     ],
     "points": 1,
-    "chapterId": 12,
+    "chapterId": 6,
     "recitationQuestionId": 30,
     "explanation": "课件 p6_1-30。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第6章 p6_1-30",
-    "handbookAnchor": "ch12#rec-30"
+    "handbookAnchor": "ch6#rec-30"
   },
   {
     "id": 25,
@@ -1378,12 +1379,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "刚性"
     ],
     "points": 1,
-    "chapterId": 12,
+    "chapterId": 6,
     "recitationQuestionId": 31,
     "explanation": "课件 p6_42-54。",
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第6章 p6_42-54",
-    "handbookAnchor": "ch12#rec-31"
+    "handbookAnchor": "ch6#rec-31"
   },
   {
     "id": 26,
@@ -1392,12 +1393,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "滞胀"
     ],
     "points": 1,
-    "chapterId": 12,
+    "chapterId": 6,
     "recitationQuestionId": 34,
     "explanation": "马工程第12章。",
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第12章",
-    "handbookAnchor": "ch12#rec-34"
+    "handbookAnchor": "ch6#rec-34"
   },
   {
     "id": 27,
@@ -1406,12 +1407,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "2"
     ],
     "points": 1,
-    "chapterId": 13,
+    "chapterId": 7,
     "recitationQuestionId": 35,
     "explanation": "马工程第13章/蜂考。",
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第13章 · 蜂考突击",
-    "handbookAnchor": "ch13#rec-35"
+    "handbookAnchor": "ch7#rec-35"
   },
   {
     "id": 28,
@@ -1420,12 +1421,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "自然失业率"
     ],
     "points": 1,
-    "chapterId": 13,
+    "chapterId": 7,
     "recitationQuestionId": 37,
     "explanation": "马工程第13章/蜂考。",
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第13章 · 蜂考突击",
-    "handbookAnchor": "ch13#rec-37"
+    "handbookAnchor": "ch7#rec-37"
   },
   {
     "id": 29,
@@ -1435,12 +1436,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "n + δ"
     ],
     "points": 1,
-    "chapterId": 14,
+    "chapterId": 8,
     "recitationQuestionId": 39,
     "explanation": "马工程第14章/蜂考。",
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第14章 · 蜂考突击",
-    "handbookAnchor": "ch14#rec-39"
+    "handbookAnchor": "ch8#rec-39"
   },
   {
     "id": 30,
@@ -1449,12 +1450,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "固定"
     ],
     "points": 1,
-    "chapterId": 15,
+    "chapterId": 8,
     "recitationQuestionId": 40,
     "explanation": "马工程第15章。",
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第15章",
-    "handbookAnchor": "ch15#rec-40"
+    "handbookAnchor": "ch8#rec-40"
   },
   {
     "id": 31,
@@ -1463,7 +1464,7 @@ export const fillInQuestions: FillInQuestion[] = [
       "萨伊"
     ],
     "points": 1,
-    "chapterId": 10,
+    "chapterId": 3,
     "recitationQuestionId": 42,
     "explanation": "复习总结第10章。",
     "sourceCategory": "review_guide",
@@ -1477,12 +1478,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "充分就业"
     ],
     "points": 1,
-    "chapterId": 16,
+    "chapterId": 5,
     "recitationQuestionId": 44,
     "explanation": "2025–2026 A 卷名词解释原题。",
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2025–2026 A卷",
-    "handbookAnchor": "ch16#rec-44"
+    "handbookAnchor": "ch5#rec-44"
   },
   {
     "id": 33,
@@ -1491,12 +1492,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "间接"
     ],
     "points": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "recitationQuestionId": 41,
     "explanation": "复习总结第9章。",
     "sourceCategory": "review_guide",
     "sourceLabel": "复习总结 · 第9章",
-    "handbookAnchor": "ch9#rec-41"
+    "handbookAnchor": "ch2#rec-41"
   },
   {
     "id": 34,
@@ -1505,12 +1506,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "菜单"
     ],
     "points": 1,
-    "chapterId": 13,
+    "chapterId": 7,
     "recitationQuestionId": 46,
     "explanation": "西农 2016–2017 A 卷单选第9题。",
     "sourceCategory": "past_exam",
     "sourceLabel": "西农真题 · 2016–2017 A卷",
-    "handbookAnchor": "ch13#rec-46"
+    "handbookAnchor": "ch7#rec-46"
   },
   {
     "id": 35,
@@ -1519,12 +1520,12 @@ export const fillInQuestions: FillInQuestion[] = [
       "萧条"
     ],
     "points": 1,
-    "chapterId": 13,
+    "chapterId": 7,
     "recitationQuestionId": 47,
     "explanation": "复习总结第13章。",
     "sourceCategory": "review_guide",
     "sourceLabel": "复习总结 · 第13章",
-    "handbookAnchor": "ch13#rec-47"
+    "handbookAnchor": "ch7#rec-47"
   },
   {
     "id": 36,
@@ -1533,19 +1534,20 @@ export const fillInQuestions: FillInQuestion[] = [
       "乘数"
     ],
     "points": 1,
-    "chapterId": 13,
+    "chapterId": 7,
     "recitationQuestionId": 47,
     "explanation": "超全整理第13章第四节。",
     "sourceCategory": "review_guide",
     "sourceLabel": "超全整理 · 第13章",
-    "handbookAnchor": "ch13#rec-47"
+    "handbookAnchor": "ch7#rec-47"
   }
 ];
 
+// ==================== 3. 计算与模型分析题（15题，10分/题） ====================
 export const calculationQuestions: CalculationQuestion[] = [
   {
     "id": 1,
-    "chapterId": 9,
+    "chapterId": 2,
     "title": "支出法核算 GDP 与五大国民收入指标换算",
     "question": "已知某国某年经济数据（亿美元）：个人消费 C = 500，总投资 I = 150，政府购买 G = 200，出口 X = 80，进口 M = 60，折旧 = 50，间接税 = 40，政府转移支付 = 30，公司未分配利润 = 20，个人所得税 = 70。求 GDP、NDP、NI、PI、DPI。",
     "totalPoints": 10,
@@ -1575,11 +1577,11 @@ export const calculationQuestions: CalculationQuestion[] = [
     ],
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_20-58",
-    "handbookAnchor": "ch9#rec-6"
+    "handbookAnchor": "ch2#rec-6"
   },
   {
     "id": 2,
-    "chapterId": 9,
+    "chapterId": 2,
     "title": "名义 GDP、实际 GDP 与 GDP 平减指数计算",
     "question": "某经济体只生产面包和牛奶。2023年（基期）：面包 100 个（2 元/个），牛奶 50 瓶（4 元/瓶）；2024年：面包 120 个（3 元/个），牛奶 60 瓶（5 元/瓶）。求 2024 年名义 GDP、实际 GDP、GDP 平减指数及通货膨胀率。",
     "totalPoints": 10,
@@ -1601,11 +1603,11 @@ export const calculationQuestions: CalculationQuestion[] = [
     ],
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_59-72",
-    "handbookAnchor": "ch9#rec-7"
+    "handbookAnchor": "ch2#rec-7"
   },
   {
     "id": 3,
-    "chapterId": 10,
+    "chapterId": 3,
     "title": "三部门定量税均衡国民收入与乘数求解",
     "question": "已知三部门经济中 C = 100 + 0.8Yd，I = 150，G = 200，定量税 T = 100，转移支付 TR = 50。求：（1）均衡国民收入 Y*；（2）政府购买乘数、税收乘数与转移支付乘数；（3）若充分就业产出 Yf = 2200，应增加多少政府购买？",
     "totalPoints": 10,
@@ -1627,11 +1629,11 @@ export const calculationQuestions: CalculationQuestion[] = [
     ],
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_49-83",
-    "handbookAnchor": "ch10#rec-15"
+    "handbookAnchor": "ch3#rec-15"
   },
   {
     "id": 4,
-    "chapterId": 10,
+    "chapterId": 3,
     "title": "三部门比例税均衡国民收入与乘数计算",
     "question": "已知三部门经济中 C = 80 + 0.75Yd，I = 120，G = 160，比例税 T = 0.2Y。求均衡国民收入 Y* 及比例税下的政府购买乘数。",
     "totalPoints": 10,
@@ -1653,11 +1655,11 @@ export const calculationQuestions: CalculationQuestion[] = [
     ],
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_55-75",
-    "handbookAnchor": "ch10#rec-14"
+    "handbookAnchor": "ch3#rec-14"
   },
   {
     "id": 5,
-    "chapterId": 11,
+    "chapterId": 4,
     "title": "IS-LM 模型联立求解产品与货币市场共同均衡",
     "question": "已知 C = 100 + 0.8Y，I = 150 - 6r，实际货币供给 m = 150，货币需求 L = 0.2Y - 4r。求 IS 方程、LM 方程及共同均衡的利率 r* 与收入 Y*。",
     "totalPoints": 10,
@@ -1679,11 +1681,11 @@ export const calculationQuestions: CalculationQuestion[] = [
     ],
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_36-131",
-    "handbookAnchor": "ch11#rec-23"
+    "handbookAnchor": "ch4#rec-23"
   },
   {
     "id": 6,
-    "chapterId": 16,
+    "chapterId": 5,
     "title": "IS-LM 框架下财政扩张与挤出效应量化计算",
     "question": "在题 5 基础上（IS: Y=1250-30r, LM: Y=750+20r, 原均衡 Y*=950, r*=10），若政府增加购买支出 G = 50，求新均衡 (Y1, r1) 及财政挤出效应的大小。",
     "totalPoints": 10,
@@ -1701,11 +1703,11 @@ export const calculationQuestions: CalculationQuestion[] = [
     ],
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_45-68",
-    "handbookAnchor": "ch16#rec-25"
+    "handbookAnchor": "ch5#rec-25"
   },
   {
     "id": 7,
-    "chapterId": 16,
+    "chapterId": 5,
     "title": "完整货币乘数与货币供给量计算",
     "question": "已知法定存款准备金率 rd = 10%，超额准备金率 re = 5%，现金漏损率 rc = 10%，基础货币 H = 2000 亿元。求货币乘数 km 与货币供给量 M；若央行下调 rd 至 5%，其他条件不变，M 增加多少？",
     "totalPoints": 10,
@@ -1723,11 +1725,11 @@ export const calculationQuestions: CalculationQuestion[] = [
     ],
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_23-38",
-    "handbookAnchor": "ch16#rec-27"
+    "handbookAnchor": "ch5#rec-27"
   },
   {
     "id": 8,
-    "chapterId": 12,
+    "chapterId": 6,
     "title": "由 IS-LM 模型推导总需求曲线(AD)方程",
     "question": "已知 IS 方程 Y = 1250 - 30r，名义货币供给 M = 300，货币需求 L = 0.2Y - 4r。推导总需求曲线 AD 方程，并计算 P = 1 与 P = 2 时的均衡产出。",
     "totalPoints": 10,
@@ -1749,11 +1751,11 @@ export const calculationQuestions: CalculationQuestion[] = [
     ],
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第6章 p6_1-36",
-    "handbookAnchor": "ch12#rec-30"
+    "handbookAnchor": "ch6#rec-30"
   },
   {
     "id": 9,
-    "chapterId": 13,
+    "chapterId": 7,
     "title": "奥肯定律与菲利普斯曲线联合计算",
     "question": "已知某国自然失业率 u* = 5%，潜在产出 Y* = 10000 亿元（奥肯系数 α = 2），短期菲利普斯曲线为 π = πe - 0.5(u - 5%)，当前 πe = 3%。若实际失业率降至 3%，求实际产出 Y 与短期通胀率 π。",
     "totalPoints": 10,
@@ -1771,11 +1773,11 @@ export const calculationQuestions: CalculationQuestion[] = [
     ],
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第13章 · 蜂考突击",
-    "handbookAnchor": "ch13#rec-37"
+    "handbookAnchor": "ch7#rec-37"
   },
   {
     "id": 10,
-    "chapterId": 14,
+    "chapterId": 8,
     "title": "索洛增长模型稳态与资本黄金律求解",
     "question": "在无技术进步的索洛模型中，人均生产函数 y = k^(1/2)，储蓄率 s = 0.3，人口增长率 n = 0.02，折旧率 δ = 0.08。求：（1）稳态 k* 与 y*；（2）黄金律资本 k_gold 与黄金律储蓄率 s_gold。",
     "totalPoints": 10,
@@ -1793,11 +1795,11 @@ export const calculationQuestions: CalculationQuestion[] = [
     ],
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第14章 · 蜂考突击",
-    "handbookAnchor": "ch14#rec-39"
+    "handbookAnchor": "ch8#rec-39"
   },
   {
     "id": 11,
-    "chapterId": 10,
+    "chapterId": 3,
     "title": "2025–2026 西农 A 卷：比例税均衡收入、乘数与储蓄",
     "question": "假设某经济消费函数 C = 1000 + 0.75Yd，I = 800，G = 750，T = 600 + 0.2Y（原卷印作 0.2Q）。求：（1）均衡国民收入及可支配收入；（2）投资乘数；（3）私人储蓄和政府储蓄。",
     "totalPoints": 10,
@@ -1823,7 +1825,7 @@ export const calculationQuestions: CalculationQuestion[] = [
   },
   {
     "id": 12,
-    "chapterId": 16,
+    "chapterId": 5,
     "title": "2018–2019 西农 A 卷：垂直 IS 曲线与无挤出效应陷阱",
     "question": "货币需求 L = 0.20Y - 10r，实际货币供给 m = 200，C = 60 + 0.8Yd，T = 100，I = 150，G = 100（亿美元）。求：（1）IS 和 LM 方程；（2）均衡收入和利率；（3）G 增加 20 后 Y 与 I 的变化；（4）是否存在挤出效应？",
     "totalPoints": 10,
@@ -1849,7 +1851,7 @@ export const calculationQuestions: CalculationQuestion[] = [
   },
   {
     "id": 13,
-    "chapterId": 9,
+    "chapterId": 2,
     "title": "2018–2019 西农 A 卷：劳动力、劳动参与率与失业率",
     "question": "某国工作年龄人口 1.9 亿，就业人口 1.2 亿，1000 万人正在寻找工作，1500 万人放弃寻找工作，4500 万人不愿工作。求：（1）劳动力人数；（2）劳动参与率；（3）失业率。",
     "totalPoints": 10,
@@ -1875,7 +1877,7 @@ export const calculationQuestions: CalculationQuestion[] = [
   },
   {
     "id": 14,
-    "chapterId": 9,
+    "chapterId": 2,
     "title": "2016–2017 西农 A 卷：名义 GDP、平减指数与实际增速",
     "question": "以 1978 年为基年：1999 年名义 GDP 为 65948.32，GDP 平减指数为 632.54%；2000 年名义 GDP 为 87654.63，GDP 平减指数为 784.26%。求：（1）平减指数增长率；（2）名义 GDP 增长率；（3）两年实际 GDP；（4）实际 GDP 增长率。",
     "totalPoints": 10,
@@ -1897,7 +1899,7 @@ export const calculationQuestions: CalculationQuestion[] = [
   },
   {
     "id": 15,
-    "chapterId": 11,
+    "chapterId": 4,
     "title": "模拟卷二（含原卷勘误）：四部门 IS-LM 联立求解",
     "question": "四部门经济中 C = 300 + 0.8Yd，I = 200 - 1500r，G = 200，NX = 100 - 0.04Y - 500r，税率 t = 0.25；名义货币供给 M = 750，P = 1，L = 0.5Y + 200 - 2000r。求 IS 方程、LM 方程及共同均衡 (Y*, r*)。",
     "totalPoints": 10,
@@ -1923,10 +1925,11 @@ export const calculationQuestions: CalculationQuestion[] = [
   }
 ];
 
+// ==================== 4. 简答题（22题，6-7分/题） ====================
 export const shortAnswerQuestions: ShortAnswerQuestion[] = [
   {
     "id": 1,
-    "chapterId": 9,
+    "chapterId": 1,
     "question": "简述宏观经济学与微观经济学的主要区别。",
     "totalPoints": 6,
     "sampleAnswer": "1. 研究对象：微观研究单个经济单位，宏观研究国民经济总体；\n2. 解决核心问题：微观解决资源配置，宏观解决资源利用；\n3. 中心理论与方法：微观以价格理论为中心（个量分析），宏观以国民收入决定理论为中心（总量分析）；\n4. 基本假设：微观假设市场出清，宏观假设存在失业与资源闲置。",
@@ -1944,11 +1947,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 1,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第1章 p1_38-45",
-    "handbookAnchor": "ch9#rec-1"
+    "handbookAnchor": "ch1#rec-1"
   },
   {
     "id": 2,
-    "chapterId": 9,
+    "chapterId": 2,
     "question": "简述国内生产总值（GDP）的含义及其核算中应注意的关键点。",
     "totalPoints": 6,
     "sampleAnswer": "1. 含义：一国或地区一定时期内运用生产要素生产的全部最终产品与劳务的市场价值；\n2. 关键点：① 仅计最终产品，剔除中间产品；② 流量概念，仅计当期新生产，不含二手交易；③ 市场价值，不含非市场家务劳动；④ 遵循国土原则（区分 GNP 国民原则）。",
@@ -1966,11 +1969,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 4,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_1-18",
-    "handbookAnchor": "ch9#rec-4"
+    "handbookAnchor": "ch2#rec-4"
   },
   {
     "id": 3,
-    "chapterId": 9,
+    "chapterId": 2,
     "question": "简述 CPI 与 GDP 平减指数的主要区别。",
     "totalPoints": 6,
     "sampleAnswer": "1. 商品范围：GDP 平减指数涵盖国内全部最终产品（不含进口品）；CPI 仅涵盖居民固定消费篮子（包含进口消费品）；\n2. 权重方式：CPI 为固定权重（拉氏指数），易高估生活成本；GDP 平减指数为当期变动权重（帕氏指数）。",
@@ -1988,11 +1991,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 8,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_73-82",
-    "handbookAnchor": "ch9#rec-8"
+    "handbookAnchor": "ch2#rec-8"
   },
   {
     "id": 4,
-    "chapterId": 9,
+    "chapterId": 2,
     "question": "简述失业的三种基本类型及“充分就业”的含义。",
     "totalPoints": 6,
     "sampleAnswer": "1. 摩擦性失业（正常流动搜寻）；\n2. 结构性失业（技能与岗位不匹配）；\n3. 周期性失业（总需求不足与经济衰退）；\n4. 充分就业并非零失业，而是消灭周期性失业、仅剩自然失业率的状态。",
@@ -2010,11 +2013,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 9,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第2章 p2_83-95",
-    "handbookAnchor": "ch9#rec-9"
+    "handbookAnchor": "ch2#rec-9"
   },
   {
     "id": 5,
-    "chapterId": 10,
+    "chapterId": 3,
     "question": "简述杜森贝里相对收入假说、生命周期假说与永久收入假说的核心观点。",
     "totalPoints": 6,
     "sampleAnswer": "1. 相对收入假说：提出示范效应（攀比）与棘轮效应（由奢入俭难）；\n2. 生命周期假说：理性人根据一生预期总收入平滑各期消费；\n3. 永久收入假说：消费主要取决于长期稳定的永久收入，短期临时收入变动影响有限。",
@@ -2032,11 +2035,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 12,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_30-37",
-    "handbookAnchor": "ch10#rec-12"
+    "handbookAnchor": "ch3#rec-12"
   },
   {
     "id": 6,
-    "chapterId": 10,
+    "chapterId": 3,
     "question": "为什么政府购买乘数大于税收乘数的绝对值？",
     "totalPoints": 6,
     "sampleAnswer": "1. 政府购买增加 ΔG 直接全部进入首轮总需求，经乘数放大为 ΔG/(1-β)；\n2. 减税 ΔT 首先增加居民可支配收入，居民只将其中 β 部分用于消费，其余 (1-β) 被储蓄漏出，故首轮需求增量仅为 βΔT，总效果为 βΔT/(1-β)，小于政府购买乘数。",
@@ -2054,11 +2057,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 15,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第3章 p3_65-83",
-    "handbookAnchor": "ch10#rec-15"
+    "handbookAnchor": "ch3#rec-15"
   },
   {
     "id": 7,
-    "chapterId": 11,
+    "chapterId": 4,
     "question": "简述 IS 曲线的斜率决定因素及引起 IS 曲线移动的主要原因。",
     "totalPoints": 6,
     "sampleAnswer": "1. 斜率决定因素：投资对利率敏感度 d 越大、边际消费倾向 β 越大，IS 越平缓；边际税率 t 越大，IS 越陡峭；\n2. 移动因素：自发消费/投资增加、扩张性财政政策（增支或减税）使 IS 右移；反之左移。",
@@ -2076,11 +2079,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 19,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_63-80",
-    "handbookAnchor": "ch11#rec-19"
+    "handbookAnchor": "ch4#rec-19"
   },
   {
     "id": 8,
-    "chapterId": 11,
+    "chapterId": 4,
     "question": "简述凯恩斯货币需求的三大动机及“流动性陷阱”的含义。",
     "totalPoints": 7,
     "sampleAnswer": "1. 交易动机与预防动机（收入的增函数 L1 = kY）；\n2. 投机动机（利率的减函数 L2 = -hr）；\n3. 流动性陷阱：利率极低时人们预期债券只跌不涨，投机货币需求弹性无穷大，增发货币全部被窖藏，货币政策失效。",
@@ -2098,11 +2101,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 20,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_81-98",
-    "handbookAnchor": "ch11#rec-20"
+    "handbookAnchor": "ch4#rec-20"
   },
   {
     "id": 9,
-    "chapterId": 11,
+    "chapterId": 4,
     "question": "简述 LM 曲线的三个区域及其对应的政策有效性。",
     "totalPoints": 7,
     "sampleAnswer": "1. 凯恩斯区域（水平段）：利率极低，财政政策完全有效、货币政策完全无效；\n2. 古典区域（垂直段）：利率极高，货币政策完全有效、财政政策完全无效（100% 挤出）；\n3. 中间区域（向右上方倾斜）：财政与货币政策均有效。",
@@ -2120,11 +2123,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 21,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第4章 p4_99-118",
-    "handbookAnchor": "ch11#rec-21"
+    "handbookAnchor": "ch4#rec-21"
   },
   {
     "id": 10,
-    "chapterId": 16,
+    "chapterId": 5,
     "question": "简述财政政策“自动稳定器”的主要构成及其作用机制。",
     "totalPoints": 6,
     "sampleAnswer": "1. 主要构成：累进所得税、政府转移支付（失业救济）、农产品价格维持制度；\n2. 机制：衰退时税收自动减少、救济金自动增加以托底需求；过热时税收自动增加、救济金减少以抑制需求，无需政府额外立法。",
@@ -2142,11 +2145,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 24,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_1-22",
-    "handbookAnchor": "ch16#rec-24"
+    "handbookAnchor": "ch5#rec-24"
   },
   {
     "id": 11,
-    "chapterId": 16,
+    "chapterId": 5,
     "question": "什么是财政政策的挤出效应？哪些因素决定挤出效应的大小？",
     "totalPoints": 7,
     "sampleAnswer": "1. 含义：政府扩张性支出推高利率进而挤占私人投资的现象；\n2. 决定因素：支出乘数越大、货币需求对收入敏感度 k 越大、货币需求对利率敏感度 h 越小（LM 越陡）、投资对利率敏感度 d 越大（IS 越平缓），挤出效应越大。",
@@ -2164,11 +2167,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 25,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_45-68",
-    "handbookAnchor": "ch16#rec-25"
+    "handbookAnchor": "ch5#rec-25"
   },
   {
     "id": 12,
-    "chapterId": 16,
+    "chapterId": 5,
     "question": "简述中央银行三大常规货币政策工具及其操作方向。",
     "totalPoints": 6,
     "sampleAnswer": "1. 公开市场业务：买入债券投放货币（扩张），卖出回笼（紧缩）；\n2. 法定存款准备金率：下调扩大货币乘数（扩张），上调紧缩；\n3. 再贴现率：下调降低银行借款成本（扩张），上调紧缩。",
@@ -2186,11 +2189,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 28,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第5章 p5_69-94",
-    "handbookAnchor": "ch16#rec-28"
+    "handbookAnchor": "ch5#rec-28"
   },
   {
     "id": 13,
-    "chapterId": 12,
+    "chapterId": 6,
     "question": "简述总需求曲线（AD）向右下方倾斜的三大效应。",
     "totalPoints": 6,
     "sampleAnswer": "1. 利率效应（凯恩斯效应）：P↑ → M/P↓ → r↑ → I↓ → Y↓；\n2. 财富/实际余额效应（庇古效应）：P↑ → 实际货币财富缩水 → C↓ → Y↓；\n3. 汇率效应（蒙代尔-弗莱明效应）：P↑ → r↑ → 本币升值 → NX↓ → Y↓。",
@@ -2208,11 +2211,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 30,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第6章 p6_1-36",
-    "handbookAnchor": "ch12#rec-30"
+    "handbookAnchor": "ch6#rec-30"
   },
   {
     "id": 14,
-    "chapterId": 12,
+    "chapterId": 6,
     "question": "比较古典、凯恩斯与常规三种总供给曲线（AS）的形状与政策含义。",
     "totalPoints": 7,
     "sampleAnswer": "1. 古典 AS（垂直线）：长期工资价格完全弹性，需求政策只变物价不变产出；\n2. 凯恩斯 AS（水平/反 L 形）：萧条期工资刚性，扩张需求可增产不涨价；\n3. 常规短期 AS（向右上方倾斜）：短期黏性，扩张需求使产出与物价同升。",
@@ -2230,11 +2233,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 31,
     "sourceCategory": "course_ppt",
     "sourceLabel": "课堂课件 · 第6章 p6_37-62",
-    "handbookAnchor": "ch12#rec-31"
+    "handbookAnchor": "ch6#rec-31"
   },
   {
     "id": 15,
-    "chapterId": 13,
+    "chapterId": 7,
     "question": "简述短期菲利普斯曲线与长期菲利普斯曲线的区别及政策含义。",
     "totalPoints": 7,
     "sampleAnswer": "1. 短期菲利普斯曲线向右下方倾斜：通胀预期固定，政府可用较高通胀换取较低失业；\n2. 长期菲利普斯曲线垂直于自然失业率：预期完全调整后，通胀与失业无替代关系，持续扩张只会推高通胀。",
@@ -2252,11 +2255,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 37,
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第13章 · 蜂考突击",
-    "handbookAnchor": "ch13#rec-37"
+    "handbookAnchor": "ch7#rec-37"
   },
   {
     "id": 16,
-    "chapterId": 14,
+    "chapterId": 8,
     "question": "简述索洛增长模型中储蓄率提高对稳态产出水平与长期增长率的不同影响。",
     "totalPoints": 6,
     "sampleAnswer": "1. 水平效应：提高储蓄率 s 会提高稳态人均资本 k* 与人均产出 y* 水平；\n2. 增长率效应：由于资本边际报酬递减，储蓄率提高仅在过渡期加快增速，不改变长期稳态增长率（长期人均增速仅由技术进步率 g 决定）。",
@@ -2274,11 +2277,11 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
     "recitationQuestionId": 39,
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第14章 · 蜂考突击",
-    "handbookAnchor": "ch14#rec-39"
+    "handbookAnchor": "ch8#rec-39"
   },
   {
     "id": 17,
-    "chapterId": 11,
+    "chapterId": 4,
     "totalPoints": 6,
     "points": 6,
     "recitationQuestionId": 23,
@@ -2300,7 +2303,7 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
   },
   {
     "id": 18,
-    "chapterId": 9,
+    "chapterId": 2,
     "totalPoints": 6,
     "points": 6,
     "recitationQuestionId": 5,
@@ -2322,7 +2325,7 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
   },
   {
     "id": 19,
-    "chapterId": 11,
+    "chapterId": 4,
     "totalPoints": 6,
     "points": 6,
     "recitationQuestionId": 19,
@@ -2344,13 +2347,13 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
   },
   {
     "id": 20,
-    "chapterId": 12,
+    "chapterId": 6,
     "totalPoints": 6,
     "points": 6,
     "recitationQuestionId": 45,
     "sourceCategory": "review_guide",
     "sourceLabel": "复习总结 · 第12章简答",
-    "handbookAnchor": "ch12#rec-45",
+    "handbookAnchor": "ch6#rec-45",
     "question": "简述投资利率敏感度 d、货币需求收入敏感度 k、货币需求利率敏感度 h 如何影响 AD 曲线斜率。",
     "sampleAnswer": "1. d 越大，P 下降导致利率下降所能刺激的投资越多、产出增幅越大，AD 曲线越平缓；\n2. k 越大，同样实际货币供给增量推动的 LM 平移越小、产出增幅越小，AD 曲线越陡峭；\n3. h 越大，同样实际货币供给增量引起的利率降幅越小、投资增量越小，AD 曲线越陡峭。",
     "rubricPoints": [
@@ -2366,13 +2369,13 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
   },
   {
     "id": 21,
-    "chapterId": 13,
+    "chapterId": 7,
     "totalPoints": 6,
     "points": 6,
     "recitationQuestionId": 46,
     "sourceCategory": "review_guide",
     "sourceLabel": "复习总结 · 第13章简答",
-    "handbookAnchor": "ch13#rec-46",
+    "handbookAnchor": "ch7#rec-46",
     "question": "什么是通货紧缩？它与通货膨胀在实质与宏观后果上有何区别？",
     "sampleAnswer": "1. 定义：一般物价水平持续、普遍、显著下跌；\n2. 实质不同：通胀是总需求大于总供给、货币贬值；通缩是总需求持续小于总供给、货币升值；\n3. 影响不同：通缩期间消费者延后消费、实际融资成本上升导致投资萎缩、失业率上升与市场低迷。",
     "rubricPoints": [
@@ -2388,13 +2391,13 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
   },
   {
     "id": 22,
-    "chapterId": 13,
+    "chapterId": 7,
     "totalPoints": 6,
     "points": 6,
     "recitationQuestionId": 47,
     "sourceCategory": "review_guide",
     "sourceLabel": "复习总结 · 第13章简答",
-    "handbookAnchor": "ch13#rec-47",
+    "handbookAnchor": "ch7#rec-47",
     "question": "比较凯恩斯学派、新古典宏观学派与实际经济周期理论对经济周期的解释及政策建议。",
     "sampleAnswer": "1. 凯恩斯学派：根源于总需求不足与预期波动，主张积极财政与货币政策逆周期调控；\n2. 新古典宏观学派：根源于未预期的货币供给冲击，主张货币政策无效/有害、应保持规则稳健；\n3. 实际经济周期理论（RBC）：根源于实际供给冲击（特别是技术冲击），主张政府支持技术创新与要素效率提升。",
     "rubricPoints": [
@@ -2410,13 +2413,14 @@ export const shortAnswerQuestions: ShortAnswerQuestion[] = [
   }
 ];
 
+// ==================== 5. 论述题（8题，20分/题） ====================
 export const essayQuestions: EssayQuestion[] = [
   {
     "id": 1,
-    "chapterId": 11,
+    "chapterId": 5,
     "topicCategory": "monetary-policy",
     "title": "IS-LM 框架下财政与货币政策效果及混合搭配",
-    "chapterRange": "第11、16章",
+    "chapterRange": "第4-5章",
     "question": "结合 IS-LM 模型，系统论述财政政策与货币政策的作用机制、影响各自效果的关键因素，以及在不同宏观经济形势下两种政策的混合搭配策略。",
     "points": 20,
     "totalPoints": 20,
@@ -2441,14 +2445,14 @@ export const essayQuestions: EssayQuestion[] = [
     },
     "sourceCategory": "review_guide",
     "sourceLabel": "综合专题 · 第4–5章",
-    "handbookAnchor": "ch16#rec-29"
+    "handbookAnchor": "ch5#rec-29"
   },
   {
     "id": 2,
-    "chapterId": 12,
+    "chapterId": 6,
     "topicCategory": "monetary-policy",
     "title": "AD-AS 模型下的需求冲击、长期中性与滞胀治理",
-    "chapterRange": "第12、16章",
+    "chapterRange": "第5-6章",
     "question": "运用 AD-AS 模型，全面分析扩张性总需求政策（如积极财政或宽松货币）在短期和长期的动态影响，并说明负向供给冲击为何会导致“滞胀”及治理对策。",
     "points": 20,
     "totalPoints": 20,
@@ -2473,14 +2477,14 @@ export const essayQuestions: EssayQuestion[] = [
     },
     "sourceCategory": "review_guide",
     "sourceLabel": "综合专题 · 第5–6章",
-    "handbookAnchor": "ch12#rec-33"
+    "handbookAnchor": "ch6#rec-33"
   },
   {
     "id": 3,
-    "chapterId": 13,
+    "chapterId": 7,
     "topicCategory": "monetary-policy",
     "title": "通货膨胀成因、再分配效应与菲利普斯曲线权衡",
-    "chapterRange": "第12–13章",
+    "chapterRange": "第6-7章",
     "question": "试论通货膨胀的成因类型、社会经济影响，并结合附加预期的菲利普斯曲线论述治理通货膨胀的政策权衡。",
     "points": 20,
     "totalPoints": 20,
@@ -2505,14 +2509,14 @@ export const essayQuestions: EssayQuestion[] = [
     },
     "sourceCategory": "review_guide",
     "sourceLabel": "综合专题 · 第6–7章",
-    "handbookAnchor": "ch13#rec-37"
+    "handbookAnchor": "ch7#rec-37"
   },
   {
     "id": 4,
-    "chapterId": 10,
+    "chapterId": 3,
     "topicCategory": "financial-regulation",
     "title": "国民收入核算、消费理论与扩大内需的乘数机理",
-    "chapterRange": "第9–10章",
+    "chapterRange": "第2-3章",
     "question": "从国民收入核算恒等式出发，结合凯恩斯消费函数与乘数理论，论述扩大内需（消费与投资）对稳增长的机理与政策着力点。",
     "points": 20,
     "totalPoints": 20,
@@ -2537,14 +2541,14 @@ export const essayQuestions: EssayQuestion[] = [
     },
     "sourceCategory": "review_guide",
     "sourceLabel": "综合专题 · 第2–3章",
-    "handbookAnchor": "ch10#rec-15"
+    "handbookAnchor": "ch3#rec-15"
   },
   {
     "id": 5,
-    "chapterId": 14,
+    "chapterId": 8,
     "topicCategory": "financial-regulation",
     "title": "索洛增长模型、黄金律与全要素生产率驱动",
-    "chapterRange": "第14章",
+    "chapterRange": "第8章",
     "question": "结合增长核算方程与索洛新古典增长模型，论述决定一国经济长期增长的核心因素及我国推动高质量发展（全要素生产率提升）的经济学依据。",
     "points": 20,
     "totalPoints": 20,
@@ -2569,14 +2573,14 @@ export const essayQuestions: EssayQuestion[] = [
     },
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第14章 · 综合论述",
-    "handbookAnchor": "ch14#rec-39"
+    "handbookAnchor": "ch8#rec-39"
   },
   {
     "id": 6,
-    "chapterId": 15,
+    "chapterId": 8,
     "topicCategory": "financial-regulation",
     "title": "蒙代尔-弗莱明模型与三元悖论下的开放宏观政策",
-    "chapterRange": "第15–16章",
+    "chapterRange": "第5,8章",
     "question": "结合蒙代尔-弗莱明模型与“三元悖论”，分析开放经济条件下固定汇率制与浮动汇率制中财政政策与货币政策效果的差异。",
     "points": 20,
     "totalPoints": 20,
@@ -2601,14 +2605,14 @@ export const essayQuestions: EssayQuestion[] = [
     },
     "sourceCategory": "textbook",
     "sourceLabel": "马工程第15章 · 综合论述",
-    "handbookAnchor": "ch15#rec-40"
+    "handbookAnchor": "ch8#rec-40"
   },
   {
     "id": 7,
-    "chapterId": 16,
+    "chapterId": 5,
     "topicCategory": "monetary-policy",
     "title": "政府是否应该努力稳定经济？（四大宏观目标内在联动）",
-    "chapterRange": "第16章",
+    "chapterRange": "第5章",
     "question": "【西农模拟卷一论述题】你认为政府应该努力稳定经济吗？请从宏观经济调控四大目标的相互关系出发加以论述。",
     "points": 20,
     "totalPoints": 20,
@@ -2637,10 +2641,10 @@ export const essayQuestions: EssayQuestion[] = [
   },
   {
     "id": 8,
-    "chapterId": 10,
+    "chapterId": 8,
     "topicCategory": "financial-regulation",
     "title": "“节俭悖论”与短期鼓励消费 vs 长期提高储蓄的统一",
-    "chapterRange": "第10、14章",
+    "chapterRange": "第3,8章",
     "question": "根据凯恩斯短期模型，增加消费（减少储蓄）有助于经济繁荣；而根据索洛增长理论，提高储蓄率有助于长期繁荣。如何理解这一表面矛盾？",
     "points": 20,
     "totalPoints": 20,

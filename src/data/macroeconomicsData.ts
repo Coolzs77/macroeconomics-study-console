@@ -2,216 +2,144 @@ import { ChapterMeta, RecitationQuestion } from './types';
 
 export const chaptersMeta: ChapterMeta[] = [
   {
-    "id": 9,
-    "title": "第九章 宏观经济的基本指标及其衡量",
-    "totalQuestions": 11,
-    "totalPoints": 36,
+    "id": 1,
+    "title": "第一章 宏观经济学导论",
+    "totalQuestions": 3,
+    "totalPoints": 10,
     "sections": [
       {
-        "id": "9.0",
-        "title": "导论 宏观经济学的研究对象与方法（课堂补充）",
+        "id": "1.1",
+        "title": "第一节 宏观经济学的研究对象与方法",
         "questionCount": 3,
         "points": 10
-      },
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "第二章 宏观经济总量及其衡量",
+    "totalQuestions": 8,
+    "totalPoints": 26,
+    "sections": [
       {
-        "id": "9.1",
-        "title": "第一节 国内生产总值",
+        "id": "2.1",
+        "title": "第一节 国内生产总值及其核算方法",
         "questionCount": 5,
         "points": 17
       },
       {
-        "id": "9.2",
-        "title": "第二节 价格水平及其衡量",
-        "questionCount": 1,
-        "points": 3
-      },
-      {
-        "id": "9.3",
-        "title": "第三节 失业及其衡量",
-        "questionCount": 1,
-        "points": 3
-      },
-      {
-        "id": "9.4",
-        "title": "第四节 本章评析",
-        "questionCount": 1,
-        "points": 3
+        "id": "2.2",
+        "title": "第二节 价格水平、通货膨胀与失业",
+        "questionCount": 3,
+        "points": 9
       }
     ]
   },
   {
-    "id": 10,
-    "title": "第十章 短期经济波动模型：产品市场的均衡",
+    "id": 3,
+    "title": "第三章 简单国民收入决定理论",
     "totalQuestions": 7,
     "totalPoints": 23,
     "sections": [
       {
-        "id": "10.1",
-        "title": "第一节 均衡国民收入的决定",
-        "questionCount": 2,
-        "points": 6
+        "id": "3.1",
+        "title": "第一节 消费函数、储蓄函数与均衡国民收入",
+        "questionCount": 4,
+        "points": 13
       },
       {
-        "id": "10.2",
-        "title": "第二节 短期国民收入的决定因素：消费需求和储蓄",
-        "questionCount": 2,
-        "points": 7
-      },
-      {
-        "id": "10.6",
-        "title": "第六节 影响需求的重要因素：乘数",
+        "id": "3.2",
+        "title": "第二节 三部门/四部门收入决定与乘数理论",
         "questionCount": 3,
         "points": 10
       }
     ]
   },
   {
-    "id": 11,
-    "title": "第十一章 短期经济波动模型：产品市场和货币市场的共同均衡",
+    "id": 4,
+    "title": "第四章 IS-LM模型",
     "totalQuestions": 8,
     "totalPoints": 27,
     "sections": [
       {
-        "id": "11.1",
-        "title": "第一节 产品市场的均衡：IS 曲线",
+        "id": "4.1",
+        "title": "第一节 投资函数与IS曲线",
         "questionCount": 3,
         "points": 10
       },
       {
-        "id": "11.2",
-        "title": "第二节 货币市场的均衡：LM 曲线",
-        "questionCount": 4,
-        "points": 14
-      },
-      {
-        "id": "11.3",
-        "title": "第三节 产品市场和货币市场的共同均衡：IS-LM 模型",
-        "questionCount": 1,
-        "points": 3
+        "id": "4.2",
+        "title": "第二节 货币需求、LM曲线与IS-LM均衡",
+        "questionCount": 5,
+        "points": 17
       }
     ]
   },
   {
-    "id": 12,
-    "title": "第十二章 短期经济波动模型：总需求-总供给分析",
-    "totalQuestions": 6,
-    "totalPoints": 20,
-    "sections": [
-      {
-        "id": "12.1",
-        "title": "第一节 总需求曲线及其变动",
-        "questionCount": 2,
-        "points": 7
-      },
-      {
-        "id": "12.2",
-        "title": "第二节 总供给曲线及其变动",
-        "questionCount": 2,
-        "points": 6
-      },
-      {
-        "id": "12.4",
-        "title": "第四节 总需求-总供给模型对外来冲击的反应",
-        "questionCount": 2,
-        "points": 7
-      }
-    ]
-  },
-  {
-    "id": 13,
-    "title": "第十三章 失业、通货膨胀和经济周期",
-    "totalQuestions": 5,
-    "totalPoints": 18,
-    "sections": [
-      {
-        "id": "13.1",
-        "title": "第一节 失业",
-        "questionCount": 1,
-        "points": 3
-      },
-      {
-        "id": "13.2",
-        "title": "第二节 通货膨胀",
-        "questionCount": 3,
-        "points": 11
-      },
-      {
-        "id": "13.3",
-        "title": "第三节 经济周期",
-        "questionCount": 1,
-        "points": 4
-      }
-    ]
-  },
-  {
-    "id": 14,
-    "title": "第十四章 经济增长和经济发展",
-    "totalQuestions": 2,
-    "totalPoints": 7,
-    "sections": [
-      {
-        "id": "14.2",
-        "title": "第二节 增长核算",
-        "questionCount": 1,
-        "points": 3
-      },
-      {
-        "id": "14.3",
-        "title": "第三节 新古典增长模型",
-        "questionCount": 1,
-        "points": 4
-      }
-    ]
-  },
-  {
-    "id": 15,
-    "title": "第十五章 开放经济的宏观经济学",
-    "totalQuestions": 2,
-    "totalPoints": 6,
-    "sections": [
-      {
-        "id": "15.1",
-        "title": "第一节 国际收支与汇率",
-        "questionCount": 1,
-        "points": 3
-      },
-      {
-        "id": "15.2",
-        "title": "第二节 蒙代尔-弗莱明模型",
-        "questionCount": 1,
-        "points": 3
-      }
-    ]
-  },
-  {
-    "id": 16,
-    "title": "第十六章 宏观经济政策",
+    "id": 5,
+    "title": "第五章 宏观经济政策分析",
     "totalQuestions": 7,
     "totalPoints": 24,
     "sections": [
       {
-        "id": "16.1",
-        "title": "第一节 宏观经济政策目标",
-        "questionCount": 1,
-        "points": 3
+        "id": "5.1",
+        "title": "第一节 宏观经济政策目标与财政政策",
+        "questionCount": 4,
+        "points": 14
       },
       {
-        "id": "16.2",
-        "title": "第二节 财政政策",
-        "questionCount": 2,
-        "points": 8
+        "id": "5.2",
+        "title": "第二节 货币政策与双政策混合使用",
+        "questionCount": 3,
+        "points": 10
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "title": "第六章 AD-AS模型",
+    "totalQuestions": 6,
+    "totalPoints": 20,
+    "sections": [
+      {
+        "id": "6.1",
+        "title": "第一节 总需求曲线(AD)与总供给曲线(AS)",
+        "questionCount": 4,
+        "points": 13
       },
       {
-        "id": "16.3",
-        "title": "第三节 货币政策",
+        "id": "6.2",
+        "title": "第二节 AD-AS模型与外来冲击分析",
         "questionCount": 2,
         "points": 7
-      },
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "title": "第七章 失业、通货膨胀与菲利普斯曲线",
+    "totalQuestions": 5,
+    "totalPoints": 18,
+    "sections": [
       {
-        "id": "16.4",
-        "title": "第四节 财政政策和货币政策的局限性和协调",
-        "questionCount": 2,
-        "points": 6
+        "id": "7.1",
+        "title": "第一节 奥肯定律、通胀成因与菲利普斯曲线",
+        "questionCount": 5,
+        "points": 18
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "title": "第八章 经济增长与开放宏观经济",
+    "totalQuestions": 4,
+    "totalPoints": 13,
+    "sections": [
+      {
+        "id": "8.1",
+        "title": "第一节 索洛增长模型与蒙代尔-弗莱明模型",
+        "questionCount": 4,
+        "points": 13
       }
     ]
   }
@@ -220,13 +148,13 @@ export const chaptersMeta: ChapterMeta[] = [
 export const recitationQuestions: RecitationQuestion[] = [
   {
     "id": 1,
-    "chapterId": 9,
-    "chapterTitle": "第九章 宏观经济的基本指标及其衡量",
-    "sectionId": "9.0",
-    "sectionTitle": "导论 宏观经济学的研究对象与方法（课堂补充）",
+    "chapterId": 1,
+    "chapterTitle": "第一章 宏观经济学导论",
+    "sectionId": "1.1",
+    "sectionTitle": "第一节 宏观经济学的研究对象与方法",
     "title": "宏观经济学与微观经济学的核心区别 (p1_38-45)",
     "points": 4,
-    "handbookAnchor": "ch9#rec-1",
+    "handbookAnchor": "ch1#rec-1",
     "isCore": true,
     "keywords": [
       "宏观经济学",
@@ -239,13 +167,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 2,
-    "chapterId": 9,
-    "chapterTitle": "第九章 宏观经济的基本指标及其衡量",
-    "sectionId": "9.0",
-    "sectionTitle": "导论 宏观经济学的研究对象与方法（课堂补充）",
+    "chapterId": 1,
+    "chapterTitle": "第一章 宏观经济学导论",
+    "sectionId": "1.1",
+    "sectionTitle": "第一节 宏观经济学的研究对象与方法",
     "title": "宏观经济学研究的四大核心问题 (p1_10-35)",
     "points": 4,
-    "handbookAnchor": "ch9#rec-2",
+    "handbookAnchor": "ch1#rec-2",
     "keywords": [
       "经济增长",
       "经济周期",
@@ -256,13 +184,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 3,
-    "chapterId": 9,
-    "chapterTitle": "第九章 宏观经济的基本指标及其衡量",
-    "sectionId": "9.0",
-    "sectionTitle": "导论 宏观经济学的研究对象与方法（课堂补充）",
+    "chapterId": 1,
+    "chapterTitle": "第一章 宏观经济学导论",
+    "sectionId": "1.1",
+    "sectionTitle": "第一节 宏观经济学的研究对象与方法",
     "title": "静态分析、比较静态分析与动态分析 (p1_40-44)",
     "points": 2,
-    "handbookAnchor": "ch9#rec-3",
+    "handbookAnchor": "ch1#rec-3",
     "keywords": [
       "静态分析",
       "比较静态分析",
@@ -272,14 +200,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 4,
-    "chapterId": 9,
-    "chapterTitle": "第九章 宏观经济的基本指标及其衡量",
-    "sectionId": "9.1",
-    "sectionTitle": "第一节 国内生产总值",
+    "chapterId": 2,
+    "chapterTitle": "第二章 宏观经济总量及其衡量",
+    "sectionId": "2.1",
+    "sectionTitle": "第一节 国内生产总值及其核算方法",
     "title": "国内生产总值(GDP)的含义与六个关键要点 (p2_1-18)",
     "points": 4,
     "isCore": true,
-    "handbookAnchor": "ch9#rec-4",
+    "handbookAnchor": "ch2#rec-4",
     "keywords": [
       "国内生产总值",
       "最终产品",
@@ -291,14 +219,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 5,
-    "chapterId": 9,
-    "chapterTitle": "第九章 宏观经济的基本指标及其衡量",
-    "sectionId": "9.1",
-    "sectionTitle": "第一节 国内生产总值",
+    "chapterId": 2,
+    "chapterTitle": "第二章 宏观经济总量及其衡量",
+    "sectionId": "2.1",
+    "sectionTitle": "第一节 国内生产总值及其核算方法",
     "title": "支出法核算 GDP 的四大构成 (p2_38-58)",
     "points": 4,
     "isCore": true,
-    "handbookAnchor": "ch9#rec-5",
+    "handbookAnchor": "ch2#rec-5",
     "keywords": [
       "支出法",
       "消费支出",
@@ -311,14 +239,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 6,
-    "chapterId": 9,
-    "chapterTitle": "第九章 宏观经济的基本指标及其衡量",
-    "sectionId": "9.1",
-    "sectionTitle": "第一节 国内生产总值",
+    "chapterId": 2,
+    "chapterTitle": "第二章 宏观经济总量及其衡量",
+    "sectionId": "2.1",
+    "sectionTitle": "第一节 国内生产总值及其核算方法",
     "title": "收入法核算 GDP 与五大国民收入总量换算 (p2_20-37)",
     "points": 4,
     "isCore": true,
-    "handbookAnchor": "ch9#rec-6",
+    "handbookAnchor": "ch2#rec-6",
     "keywords": [
       "收入法",
       "折旧",
@@ -332,14 +260,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 7,
-    "chapterId": 9,
-    "chapterTitle": "第九章 宏观经济的基本指标及其衡量",
-    "sectionId": "9.1",
-    "sectionTitle": "第一节 国内生产总值",
+    "chapterId": 2,
+    "chapterTitle": "第二章 宏观经济总量及其衡量",
+    "sectionId": "2.1",
+    "sectionTitle": "第一节 国内生产总值及其核算方法",
     "title": "名义 GDP、实际 GDP 与 GDP 平减指数 (p2_59-72)",
     "points": 2,
     "isCore": true,
-    "handbookAnchor": "ch9#rec-7",
+    "handbookAnchor": "ch2#rec-7",
     "keywords": [
       "名义GDP",
       "实际GDP",
@@ -349,13 +277,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 8,
-    "chapterId": 9,
-    "chapterTitle": "第九章 宏观经济的基本指标及其衡量",
-    "sectionId": "9.2",
-    "sectionTitle": "第二节 价格水平及其衡量",
+    "chapterId": 2,
+    "chapterTitle": "第二章 宏观经济总量及其衡量",
+    "sectionId": "2.2",
+    "sectionTitle": "第二节 价格水平、通货膨胀与失业",
     "title": "CPI 与 GDP 平减指数的核心区别 (p2_73-82)",
     "points": 3,
-    "handbookAnchor": "ch9#rec-8",
+    "handbookAnchor": "ch2#rec-8",
     "isCore": true,
     "keywords": [
       "CPI",
@@ -368,14 +296,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 9,
-    "chapterId": 9,
-    "chapterTitle": "第九章 宏观经济的基本指标及其衡量",
-    "sectionId": "9.3",
-    "sectionTitle": "第三节 失业及其衡量",
+    "chapterId": 2,
+    "chapterTitle": "第二章 宏观经济总量及其衡量",
+    "sectionId": "2.2",
+    "sectionTitle": "第二节 价格水平、通货膨胀与失业",
     "title": "失业率衡量与失业的三大类型 (p2_83-95)",
     "points": 3,
     "isCore": true,
-    "handbookAnchor": "ch9#rec-9",
+    "handbookAnchor": "ch2#rec-9",
     "keywords": [
       "失业率",
       "劳动力",
@@ -388,13 +316,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 10,
-    "chapterId": 9,
-    "chapterTitle": "第九章 宏观经济的基本指标及其衡量",
-    "sectionId": "9.4",
-    "sectionTitle": "第四节 本章评析",
+    "chapterId": 2,
+    "chapterTitle": "第二章 宏观经济总量及其衡量",
+    "sectionId": "2.2",
+    "sectionTitle": "第二节 价格水平、通货膨胀与失业",
     "title": "GDP 指标作为福利衡量工具的局限性 (马工程第9章)",
     "points": 3,
-    "handbookAnchor": "ch9#rec-10",
+    "handbookAnchor": "ch2#rec-10",
     "keywords": [
       "GDP局限性",
       "非市场活动",
@@ -405,14 +333,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 11,
-    "chapterId": 10,
-    "chapterTitle": "第十章 短期经济波动模型：产品市场的均衡",
-    "sectionId": "10.2",
-    "sectionTitle": "第二节 短期国民收入的决定因素：消费需求和储蓄",
+    "chapterId": 3,
+    "chapterTitle": "第三章 简单国民收入决定理论",
+    "sectionId": "3.1",
+    "sectionTitle": "第一节 消费函数、储蓄函数与均衡国民收入",
     "title": "凯恩斯消费函数、储蓄函数及其关系 (p3_15-38)",
     "points": 4,
     "isCore": true,
-    "handbookAnchor": "ch10#rec-11",
+    "handbookAnchor": "ch3#rec-11",
     "keywords": [
       "凯恩斯消费函数",
       "MPC",
@@ -424,13 +352,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 12,
-    "chapterId": 10,
-    "chapterTitle": "第十章 短期经济波动模型：产品市场的均衡",
-    "sectionId": "10.2",
-    "sectionTitle": "第二节 短期国民收入的决定因素：消费需求和储蓄",
+    "chapterId": 3,
+    "chapterTitle": "第三章 简单国民收入决定理论",
+    "sectionId": "3.1",
+    "sectionTitle": "第一节 消费函数、储蓄函数与均衡国民收入",
     "title": "现代消费理论：相对收入、生命周期与永久收入假说 (p3_30-37)",
     "points": 3,
-    "handbookAnchor": "ch10#rec-12",
+    "handbookAnchor": "ch3#rec-12",
     "keywords": [
       "相对收入假说",
       "棘轮效应",
@@ -442,14 +370,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 13,
-    "chapterId": 10,
-    "chapterTitle": "第十章 短期经济波动模型：产品市场的均衡",
-    "sectionId": "10.1",
-    "sectionTitle": "第一节 均衡国民收入的决定",
+    "chapterId": 3,
+    "chapterTitle": "第三章 简单国民收入决定理论",
+    "sectionId": "3.1",
+    "sectionTitle": "第一节 消费函数、储蓄函数与均衡国民收入",
     "title": "两部门均衡国民收入的决定与调整机制 (p3_39-48)",
     "points": 3,
     "isCore": true,
-    "handbookAnchor": "ch10#rec-13",
+    "handbookAnchor": "ch3#rec-13",
     "keywords": [
       "两部门经济",
       "均衡国民收入",
@@ -460,14 +388,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 14,
-    "chapterId": 10,
-    "chapterTitle": "第十章 短期经济波动模型：产品市场的均衡",
-    "sectionId": "10.6",
-    "sectionTitle": "第六节 影响需求的重要因素：乘数",
+    "chapterId": 3,
+    "chapterTitle": "第三章 简单国民收入决定理论",
+    "sectionId": "3.2",
+    "sectionTitle": "第二节 三部门/四部门收入决定与乘数理论",
     "title": "三部门经济（定量税与比例税）均衡国民收入公式 (p3_49-64)",
     "points": 3,
     "isCore": true,
-    "handbookAnchor": "ch10#rec-14",
+    "handbookAnchor": "ch3#rec-14",
     "keywords": [
       "三部门经济",
       "定量税",
@@ -479,14 +407,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 15,
-    "chapterId": 10,
-    "chapterTitle": "第十章 短期经济波动模型：产品市场的均衡",
-    "sectionId": "10.6",
-    "sectionTitle": "第六节 影响需求的重要因素：乘数",
+    "chapterId": 3,
+    "chapterTitle": "第三章 简单国民收入决定理论",
+    "sectionId": "3.2",
+    "sectionTitle": "第二节 三部门/四部门收入决定与乘数理论",
     "title": "三部门经济中的五大乘数公式与比较 (p3_65-83)",
     "points": 4,
     "isCore": true,
-    "handbookAnchor": "ch10#rec-15",
+    "handbookAnchor": "ch3#rec-15",
     "keywords": [
       "投资乘数",
       "政府购买乘数",
@@ -498,13 +426,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 16,
-    "chapterId": 10,
-    "chapterTitle": "第十章 短期经济波动模型：产品市场的均衡",
-    "sectionId": "10.6",
-    "sectionTitle": "第六节 影响需求的重要因素：乘数",
+    "chapterId": 3,
+    "chapterTitle": "第三章 简单国民收入决定理论",
+    "sectionId": "3.2",
+    "sectionTitle": "第二节 三部门/四部门收入决定与乘数理论",
     "title": "四部门经济均衡国民收入与对外贸易乘数 (马工程第10章)",
     "points": 3,
-    "handbookAnchor": "ch10#rec-16",
+    "handbookAnchor": "ch3#rec-16",
     "keywords": [
       "四部门经济",
       "边际进口倾向",
@@ -514,14 +442,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 17,
-    "chapterId": 11,
-    "chapterTitle": "第十一章 短期经济波动模型：产品市场和货币市场的共同均衡",
-    "sectionId": "11.1",
-    "sectionTitle": "第一节 产品市场的均衡：IS 曲线",
+    "chapterId": 4,
+    "chapterTitle": "第四章 IS-LM模型",
+    "sectionId": "4.1",
+    "sectionTitle": "第一节 投资函数与IS曲线",
     "title": "投资函数、资本边际效率(MEC)与投资边际效率(MEI) (p4_1-35)",
     "points": 3,
     "isCore": true,
-    "handbookAnchor": "ch11#rec-17",
+    "handbookAnchor": "ch4#rec-17",
     "keywords": [
       "投资函数",
       "资本边际效率",
@@ -533,14 +461,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 18,
-    "chapterId": 11,
-    "chapterTitle": "第十一章 短期经济波动模型：产品市场和货币市场的共同均衡",
-    "sectionId": "11.1",
-    "sectionTitle": "第一节 产品市场的均衡：IS 曲线",
+    "chapterId": 4,
+    "chapterTitle": "第四章 IS-LM模型",
+    "sectionId": "4.1",
+    "sectionTitle": "第一节 投资函数与IS曲线",
     "title": "IS 曲线的含义、推导与非均衡区域调整 (p4_36-62)",
     "points": 4,
     "isCore": true,
-    "handbookAnchor": "ch11#rec-18",
+    "handbookAnchor": "ch4#rec-18",
     "keywords": [
       "IS曲线",
       "产品市场均衡",
@@ -551,14 +479,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 19,
-    "chapterId": 11,
-    "chapterTitle": "第十一章 短期经济波动模型：产品市场和货币市场的共同均衡",
-    "sectionId": "11.1",
-    "sectionTitle": "第一节 产品市场的均衡：IS 曲线",
+    "chapterId": 4,
+    "chapterTitle": "第四章 IS-LM模型",
+    "sectionId": "4.1",
+    "sectionTitle": "第一节 投资函数与IS曲线",
     "title": "IS 曲线的斜率决定因素与移动规律 (p4_63-80)",
     "points": 3,
     "isCore": true,
-    "handbookAnchor": "ch11#rec-19",
+    "handbookAnchor": "ch4#rec-19",
     "keywords": [
       "IS曲线斜率",
       "边际消费倾向",
@@ -569,14 +497,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 20,
-    "chapterId": 11,
-    "chapterTitle": "第十一章 短期经济波动模型：产品市场和货币市场的共同均衡",
-    "sectionId": "11.2",
-    "sectionTitle": "第二节 货币市场的均衡：LM 曲线",
+    "chapterId": 4,
+    "chapterTitle": "第四章 IS-LM模型",
+    "sectionId": "4.2",
+    "sectionTitle": "第二节 货币需求、LM曲线与IS-LM均衡",
     "title": "凯恩斯货币需求三大动机与流动性陷阱 (p4_81-98)",
     "points": 4,
     "isCore": true,
-    "handbookAnchor": "ch11#rec-20",
+    "handbookAnchor": "ch4#rec-20",
     "keywords": [
       "交易动机",
       "预防动机",
@@ -588,13 +516,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 21,
-    "chapterId": 11,
-    "chapterTitle": "第十一章 短期经济波动模型：产品市场和货币市场的共同均衡",
-    "sectionId": "11.2",
-    "sectionTitle": "第二节 货币市场的均衡：LM 曲线",
+    "chapterId": 4,
+    "chapterTitle": "第四章 IS-LM模型",
+    "sectionId": "4.2",
+    "sectionTitle": "第二节 货币需求、LM曲线与IS-LM均衡",
     "title": "LM 曲线的含义、推导与三个区域 (p4_99-118)",
     "points": 4,
-    "handbookAnchor": "ch11#rec-21",
+    "handbookAnchor": "ch4#rec-21",
     "isCore": true,
     "keywords": [
       "LM曲线",
@@ -607,13 +535,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 22,
-    "chapterId": 11,
-    "chapterTitle": "第十一章 短期经济波动模型：产品市场和货币市场的共同均衡",
-    "sectionId": "11.2",
-    "sectionTitle": "第二节 货币市场的均衡：LM 曲线",
+    "chapterId": 4,
+    "chapterTitle": "第四章 IS-LM模型",
+    "sectionId": "4.2",
+    "sectionTitle": "第二节 货币需求、LM曲线与IS-LM均衡",
     "title": "LM 曲线的斜率决定因素与移动规律 (p4_105-115)",
     "points": 3,
-    "handbookAnchor": "ch11#rec-22",
+    "handbookAnchor": "ch4#rec-22",
     "keywords": [
       "LM曲线斜率",
       "实际货币供给",
@@ -623,14 +551,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 23,
-    "chapterId": 11,
-    "chapterTitle": "第十一章 短期经济波动模型：产品市场和货币市场的共同均衡",
-    "sectionId": "11.3",
-    "sectionTitle": "第三节 产品市场和货币市场的共同均衡：IS-LM 模型",
+    "chapterId": 4,
+    "chapterTitle": "第四章 IS-LM模型",
+    "sectionId": "4.2",
+    "sectionTitle": "第二节 货币需求、LM曲线与IS-LM均衡",
     "title": "产品市场与货币市场的共同均衡 (IS-LM模型) (p4_119-131)",
     "points": 3,
     "isCore": true,
-    "handbookAnchor": "ch11#rec-23",
+    "handbookAnchor": "ch4#rec-23",
     "keywords": [
       "IS-LM模型",
       "共同均衡",
@@ -640,14 +568,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 24,
-    "chapterId": 16,
-    "chapterTitle": "第十六章 宏观经济政策",
-    "sectionId": "16.2",
-    "sectionTitle": "第二节 财政政策",
+    "chapterId": 5,
+    "chapterTitle": "第五章 宏观经济政策分析",
+    "sectionId": "5.1",
+    "sectionTitle": "第一节 宏观经济政策目标与财政政策",
     "title": "宏观经济政策四大目标与财政政策自动稳定器 (p5_1-22)",
     "points": 4,
     "isCore": true,
-    "handbookAnchor": "ch16#rec-24",
+    "handbookAnchor": "ch5#rec-24",
     "keywords": [
       "宏观经济政策目标",
       "自动稳定器",
@@ -658,14 +586,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 25,
-    "chapterId": 16,
-    "chapterTitle": "第十六章 宏观经济政策",
-    "sectionId": "16.2",
-    "sectionTitle": "第二节 财政政策",
+    "chapterId": 5,
+    "chapterTitle": "第五章 宏观经济政策分析",
+    "sectionId": "5.1",
+    "sectionTitle": "第一节 宏观经济政策目标与财政政策",
     "title": "财政政策挤出效应的机理与影响因素 (p5_45-68)",
     "points": 4,
     "isCore": true,
-    "handbookAnchor": "ch16#rec-25",
+    "handbookAnchor": "ch5#rec-25",
     "keywords": [
       "挤出效应",
       "财政政策效果",
@@ -676,13 +604,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 26,
-    "chapterId": 16,
-    "chapterTitle": "第十六章 宏观经济政策",
-    "sectionId": "16.4",
-    "sectionTitle": "第四节 财政政策和货币政策的局限性和协调",
+    "chapterId": 5,
+    "chapterTitle": "第五章 宏观经济政策分析",
+    "sectionId": "5.1",
+    "sectionTitle": "第一节 宏观经济政策目标与财政政策",
     "title": "财政政策的局限性 (马工程第16章)",
     "points": 3,
-    "handbookAnchor": "ch16#rec-26",
+    "handbookAnchor": "ch5#rec-26",
     "keywords": [
       "认识时滞",
       "决策时滞",
@@ -693,14 +621,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 27,
-    "chapterId": 16,
-    "chapterTitle": "第十六章 宏观经济政策",
-    "sectionId": "16.3",
-    "sectionTitle": "第三节 货币政策",
+    "chapterId": 5,
+    "chapterTitle": "第五章 宏观经济政策分析",
+    "sectionId": "5.2",
+    "sectionTitle": "第二节 货币政策与双政策混合使用",
     "title": "银行存款创造机制、基础货币与货币乘数 (p5_23-38)",
     "points": 3,
     "isCore": true,
-    "handbookAnchor": "ch16#rec-27",
+    "handbookAnchor": "ch5#rec-27",
     "keywords": [
       "存款创造机制",
       "基础货币",
@@ -712,14 +640,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 28,
-    "chapterId": 16,
-    "chapterTitle": "第十六章 宏观经济政策",
-    "sectionId": "16.3",
-    "sectionTitle": "第三节 货币政策",
+    "chapterId": 5,
+    "chapterTitle": "第五章 宏观经济政策分析",
+    "sectionId": "5.2",
+    "sectionTitle": "第二节 货币政策与双政策混合使用",
     "title": "央行三大货币政策工具与货币政策效果 (p5_69-94)",
     "points": 4,
     "isCore": true,
-    "handbookAnchor": "ch16#rec-28",
+    "handbookAnchor": "ch5#rec-28",
     "keywords": [
       "公开市场业务",
       "法定存款准备金率",
@@ -731,13 +659,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 29,
-    "chapterId": 16,
-    "chapterTitle": "第十六章 宏观经济政策",
-    "sectionId": "16.4",
-    "sectionTitle": "第四节 财政政策和货币政策的局限性和协调",
+    "chapterId": 5,
+    "chapterTitle": "第五章 宏观经济政策分析",
+    "sectionId": "5.2",
+    "sectionTitle": "第二节 货币政策与双政策混合使用",
     "title": "财政政策与货币政策的四种混合搭配效应 (p5_95-109)",
     "points": 3,
-    "handbookAnchor": "ch16#rec-29",
+    "handbookAnchor": "ch5#rec-29",
     "isCore": true,
     "keywords": [
       "双扩张",
@@ -749,14 +677,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 30,
-    "chapterId": 12,
-    "chapterTitle": "第十二章 短期经济波动模型：总需求-总供给分析",
-    "sectionId": "12.1",
-    "sectionTitle": "第一节 总需求曲线及其变动",
+    "chapterId": 6,
+    "chapterTitle": "第六章 AD-AS模型",
+    "sectionId": "6.1",
+    "sectionTitle": "第一节 总需求曲线(AD)与总供给曲线(AS)",
     "title": "总需求曲线(AD)的含义、推导与向右下方倾斜的原因 (p6_1-36)",
     "points": 4,
     "isCore": true,
-    "handbookAnchor": "ch12#rec-30",
+    "handbookAnchor": "ch6#rec-30",
     "keywords": [
       "总需求曲线",
       "AD曲线",
@@ -768,14 +696,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 31,
-    "chapterId": 12,
-    "chapterTitle": "第十二章 短期经济波动模型：总需求-总供给分析",
-    "sectionId": "12.2",
-    "sectionTitle": "第二节 总供给曲线及其变动",
+    "chapterId": 6,
+    "chapterTitle": "第六章 AD-AS模型",
+    "sectionId": "6.1",
+    "sectionTitle": "第一节 总需求曲线(AD)与总供给曲线(AS)",
     "title": "三种总供给曲线(AS)的形状、假设与经济含义 (p6_37-62)",
     "points": 3,
     "isCore": true,
-    "handbookAnchor": "ch12#rec-31",
+    "handbookAnchor": "ch6#rec-31",
     "keywords": [
       "古典总供给曲线",
       "凯恩斯总供给曲线",
@@ -787,13 +715,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 32,
-    "chapterId": 12,
-    "chapterTitle": "第十二章 短期经济波动模型：总需求-总供给分析",
-    "sectionId": "12.2",
-    "sectionTitle": "第二节 总供给曲线及其变动",
+    "chapterId": 6,
+    "chapterTitle": "第六章 AD-AS模型",
+    "sectionId": "6.1",
+    "sectionTitle": "第一节 总需求曲线(AD)与总供给曲线(AS)",
     "title": "短期总供给曲线(SAS)的移动因素 (p6_55-62)",
     "points": 3,
-    "handbookAnchor": "ch12#rec-32",
+    "handbookAnchor": "ch6#rec-32",
     "keywords": [
       "短期总供给曲线",
       "生产成本",
@@ -804,14 +732,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 33,
-    "chapterId": 12,
-    "chapterTitle": "第十二章 短期经济波动模型：总需求-总供给分析",
-    "sectionId": "12.4",
-    "sectionTitle": "第四节 总需求-总供给模型对外来冲击的反应",
+    "chapterId": 6,
+    "chapterTitle": "第六章 AD-AS模型",
+    "sectionId": "6.2",
+    "sectionTitle": "第二节 AD-AS模型与外来冲击分析",
     "title": "AD-AS 模型对需求冲击与宏观政策的反应 (p6_63-74)",
     "points": 4,
     "isCore": true,
-    "handbookAnchor": "ch12#rec-33",
+    "handbookAnchor": "ch6#rec-33",
     "keywords": [
       "AD-AS模型",
       "需求冲击",
@@ -823,14 +751,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 34,
-    "chapterId": 12,
-    "chapterTitle": "第十二章 短期经济波动模型：总需求-总供给分析",
-    "sectionId": "12.4",
-    "sectionTitle": "第四节 总需求-总供给模型对外来冲击的反应",
+    "chapterId": 6,
+    "chapterTitle": "第六章 AD-AS模型",
+    "sectionId": "6.2",
+    "sectionTitle": "第二节 AD-AS模型与外来冲击分析",
     "title": "负向供给冲击与“滞胀”的形成机制 (马工程第12章)",
     "points": 3,
     "isCore": true,
-    "handbookAnchor": "ch12#rec-34",
+    "handbookAnchor": "ch6#rec-34",
     "keywords": [
       "供给冲击",
       "滞胀",
@@ -841,14 +769,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 35,
-    "chapterId": 13,
-    "chapterTitle": "第十三章 失业、通货膨胀和经济周期",
-    "sectionId": "13.1",
-    "sectionTitle": "第一节 失业",
+    "chapterId": 7,
+    "chapterTitle": "第七章 失业、通货膨胀与菲利普斯曲线",
+    "sectionId": "7.1",
+    "sectionTitle": "第一节 奥肯定律、通胀成因与菲利普斯曲线",
     "title": "奥肯定律的公式与经济含义 (马工程第13章/蜂考)",
     "points": 3,
     "isCore": true,
-    "handbookAnchor": "ch13#rec-35",
+    "handbookAnchor": "ch7#rec-35",
     "keywords": [
       "奥肯定律",
       "自然失业率",
@@ -859,14 +787,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 36,
-    "chapterId": 13,
-    "chapterTitle": "第十三章 失业、通货膨胀和经济周期",
-    "sectionId": "13.2",
-    "sectionTitle": "第二节 通货膨胀",
+    "chapterId": 7,
+    "chapterTitle": "第七章 失业、通货膨胀与菲利普斯曲线",
+    "sectionId": "7.1",
+    "sectionTitle": "第一节 奥肯定律、通胀成因与菲利普斯曲线",
     "title": "通货膨胀的三大成因类型与再分配效应 (马工程第13章/蜂考)",
     "points": 4,
     "isCore": true,
-    "handbookAnchor": "ch13#rec-36",
+    "handbookAnchor": "ch7#rec-36",
     "keywords": [
       "需求拉动型通胀",
       "成本推动型通胀",
@@ -877,14 +805,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 37,
-    "chapterId": 13,
-    "chapterTitle": "第十三章 失业、通货膨胀和经济周期",
-    "sectionId": "13.2",
-    "sectionTitle": "第二节 通货膨胀",
+    "chapterId": 7,
+    "chapterTitle": "第七章 失业、通货膨胀与菲利普斯曲线",
+    "sectionId": "7.1",
+    "sectionTitle": "第一节 奥肯定律、通胀成因与菲利普斯曲线",
     "title": "短期与长期菲利普斯曲线及其政策含义 (马工程第13章/蜂考)",
     "points": 4,
     "isCore": true,
-    "handbookAnchor": "ch13#rec-37",
+    "handbookAnchor": "ch7#rec-37",
     "keywords": [
       "短期菲利普斯曲线",
       "长期菲利普斯曲线",
@@ -895,13 +823,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 38,
-    "chapterId": 14,
-    "chapterTitle": "第十四章 经济增长和经济发展",
-    "sectionId": "14.2",
-    "sectionTitle": "第二节 增长核算",
+    "chapterId": 8,
+    "chapterTitle": "第八章 经济增长与开放宏观经济",
+    "sectionId": "8.1",
+    "sectionTitle": "第一节 索洛增长模型与蒙代尔-弗莱明模型",
     "title": "增长核算方程与全要素生产率(索洛余值) (马工程第14章/蜂考)",
     "points": 3,
-    "handbookAnchor": "ch14#rec-38",
+    "handbookAnchor": "ch8#rec-38",
     "keywords": [
       "增长核算方程",
       "全要素生产率",
@@ -911,14 +839,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 39,
-    "chapterId": 14,
-    "chapterTitle": "第十四章 经济增长和经济发展",
-    "sectionId": "14.3",
-    "sectionTitle": "第三节 新古典增长模型",
+    "chapterId": 8,
+    "chapterTitle": "第八章 经济增长与开放宏观经济",
+    "sectionId": "8.1",
+    "sectionTitle": "第一节 索洛增长模型与蒙代尔-弗莱明模型",
     "title": "新古典增长模型(索洛模型)的稳态条件与黄金律 (马工程第14章/蜂考)",
     "points": 4,
     "isCore": true,
-    "handbookAnchor": "ch14#rec-39",
+    "handbookAnchor": "ch8#rec-39",
     "keywords": [
       "索洛模型",
       "稳态",
@@ -930,13 +858,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 40,
-    "chapterId": 15,
-    "chapterTitle": "第十五章 开放经济的宏观经济学",
-    "sectionId": "15.2",
-    "sectionTitle": "第二节 蒙代尔-弗莱明模型",
+    "chapterId": 8,
+    "chapterTitle": "第八章 经济增长与开放宏观经济",
+    "sectionId": "8.1",
+    "sectionTitle": "第一节 索洛增长模型与蒙代尔-弗莱明模型",
     "title": "蒙代尔-弗莱明模型与不同汇率制度下的政策效果 (马工程第15章)",
     "points": 3,
-    "handbookAnchor": "ch15#rec-40",
+    "handbookAnchor": "ch8#rec-40",
     "isCore": true,
     "keywords": [
       "蒙代尔-弗莱明模型",
@@ -948,13 +876,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 41,
-    "chapterId": 9,
-    "chapterTitle": "第九章 宏观经济的基本指标及其衡量",
-    "sectionId": "9.1",
-    "sectionTitle": "第一节 国内生产总值",
+    "chapterId": 2,
+    "chapterTitle": "第二章 宏观经济总量及其衡量",
+    "sectionId": "2.1",
+    "sectionTitle": "第一节 国内生产总值及其核算方法",
     "title": "潜在 GDP 与增值法/直接税/间接税辨析 (复习总结第9章)",
     "points": 3,
-    "handbookAnchor": "ch9#rec-41",
+    "handbookAnchor": "ch2#rec-41",
     "keywords": [
       "潜在GDP",
       "增值法",
@@ -965,13 +893,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 42,
-    "chapterId": 10,
-    "chapterTitle": "第十章 短期经济波动模型：产品市场的均衡",
-    "sectionId": "10.1",
-    "sectionTitle": "第一节 均衡国民收入的决定",
+    "chapterId": 3,
+    "chapterTitle": "第三章 简单国民收入决定理论",
+    "sectionId": "3.1",
+    "sectionTitle": "第一节 消费函数、储蓄函数与均衡国民收入",
     "title": "萨伊定律、凯恩斯定律与边际消费倾向递减规律 (复习总结第10章)",
     "points": 3,
-    "handbookAnchor": "ch10#rec-42",
+    "handbookAnchor": "ch3#rec-42",
     "keywords": [
       "萨伊定律",
       "凯恩斯定律",
@@ -981,13 +909,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 43,
-    "chapterId": 11,
-    "chapterTitle": "第十一章 短期经济波动模型：产品市场和货币市场的共同均衡",
-    "sectionId": "11.2",
-    "sectionTitle": "第二节 货币市场的均衡：LM 曲线",
+    "chapterId": 4,
+    "chapterTitle": "第四章 IS-LM模型",
+    "sectionId": "4.2",
+    "sectionTitle": "第二节 货币需求、LM曲线与IS-LM均衡",
     "title": "古典与凯恩斯利率决定观对比 (超全整理第11章)",
     "points": 3,
-    "handbookAnchor": "ch11#rec-43",
+    "handbookAnchor": "ch4#rec-43",
     "keywords": [
       "利率决定",
       "可贷资金",
@@ -998,14 +926,14 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 44,
-    "chapterId": 16,
-    "chapterTitle": "第十六章 宏观经济政策",
-    "sectionId": "16.1",
-    "sectionTitle": "第一节 宏观经济政策目标",
+    "chapterId": 5,
+    "chapterTitle": "第五章 宏观经济政策分析",
+    "sectionId": "5.1",
+    "sectionTitle": "第一节 宏观经济政策目标与财政政策",
     "title": "充分就业预算盈余与宏观政策目标抉择 (复习总结第15章/2025-26真题)",
     "points": 3,
     "isCore": true,
-    "handbookAnchor": "ch16#rec-44",
+    "handbookAnchor": "ch5#rec-44",
     "keywords": [
       "充分就业预算盈余",
       "宏观经济政策目标",
@@ -1015,13 +943,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 45,
-    "chapterId": 12,
-    "chapterTitle": "第十二章 短期经济波动模型：总需求-总供给分析",
-    "sectionId": "12.1",
-    "sectionTitle": "第一节 总需求曲线及其变动",
+    "chapterId": 6,
+    "chapterTitle": "第六章 AD-AS模型",
+    "sectionId": "6.1",
+    "sectionTitle": "第一节 总需求曲线(AD)与总供给曲线(AS)",
     "title": "AD 曲线斜率敏感度分析（d、k、h 参数影响） (复习总结第12章)",
     "points": 3,
-    "handbookAnchor": "ch12#rec-45",
+    "handbookAnchor": "ch6#rec-45",
     "keywords": [
       "AD曲线斜率",
       "投资利率敏感度",
@@ -1031,13 +959,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 46,
-    "chapterId": 13,
-    "chapterTitle": "第十三章 失业、通货膨胀和经济周期",
-    "sectionId": "13.2",
-    "sectionTitle": "第二节 通货膨胀",
+    "chapterId": 7,
+    "chapterTitle": "第七章 失业、通货膨胀与菲利普斯曲线",
+    "sectionId": "7.1",
+    "sectionTitle": "第一节 奥肯定律、通胀成因与菲利普斯曲线",
     "title": "通货紧缩与通货膨胀的对比及经济影响 (超全整理第13章)",
     "points": 3,
-    "handbookAnchor": "ch13#rec-46",
+    "handbookAnchor": "ch7#rec-46",
     "keywords": [
       "通货紧缩",
       "通货膨胀",
@@ -1048,13 +976,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 47,
-    "chapterId": 13,
-    "chapterTitle": "第十三章 失业、通货膨胀和经济周期",
-    "sectionId": "13.3",
-    "sectionTitle": "第三节 经济周期",
+    "chapterId": 7,
+    "chapterTitle": "第七章 失业、通货膨胀与菲利普斯曲线",
+    "sectionId": "7.1",
+    "sectionTitle": "第一节 奥肯定律、通胀成因与菲利普斯曲线",
     "title": "经济周期四阶段特征与三大解释流派 (复习总结第13章/超全整理)",
     "points": 4,
-    "handbookAnchor": "ch13#rec-47",
+    "handbookAnchor": "ch7#rec-47",
     "keywords": [
       "经济周期",
       "繁荣",
@@ -1067,13 +995,13 @@ export const recitationQuestions: RecitationQuestion[] = [
   },
   {
     "id": 48,
-    "chapterId": 15,
-    "chapterTitle": "第十五章 开放经济的宏观经济学",
-    "sectionId": "15.1",
-    "sectionTitle": "第一节 国际收支与汇率",
+    "chapterId": 8,
+    "chapterTitle": "第八章 经济增长与开放宏观经济",
+    "sectionId": "8.1",
+    "sectionTitle": "第一节 索洛增长模型与蒙代尔-弗莱明模型",
     "title": "国际收支平衡表、实际汇率与 BP 曲线 (超全整理第15章)",
     "points": 3,
-    "handbookAnchor": "ch15#rec-48",
+    "handbookAnchor": "ch8#rec-48",
     "keywords": [
       "国际收支平衡表",
       "实际汇率",

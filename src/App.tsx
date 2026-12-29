@@ -89,7 +89,7 @@ export function App() {
   }, []);
 
   const [currentMode, setCurrentMode] = useState<AppMode>(initialNavState.currentMode || 'recitation');
-  const [handbookAnchor, setHandbookAnchor] = useState<string>(initialNavState.handbookAnchor || 'ch9');
+  const [handbookAnchor, setHandbookAnchor] = useState<string>(initialNavState.handbookAnchor || 'ch1');
   const [selectedChapterId, setSelectedChapterId] = useState<number | null>(() => {
     const rawId = initialNavState.selectedChapterId;
     if (typeof rawId === 'number' && chaptersMeta.some((c) => c.id === rawId)) {
@@ -524,8 +524,8 @@ export function App() {
     onSelectEssayIndex: setPracticeEssayIndex,
     currentChapterId:
       currentMode === 'homework'
-        ? currentHomeworkQ?.chapterId || 9
-        : currentRecitationQ?.chapterId || 9,
+        ? currentHomeworkQ?.chapterId || 1
+        : currentRecitationQ?.chapterId || 1,
     currentSectionId: currentRecitationQ?.sectionId,
     currentQuestionText,
     onSelectSection: handleJumpToSection,
