@@ -364,6 +364,8 @@ function buildModelsSection(): string {
       <tr><td>GDP 平减指数</td><td>${renderInline('\\(\\frac{\\text{名义GDP}}{\\text{实际GDP}} \\times 100\\)')}</td><td>基期平减指数恒为 100</td></tr>
       <tr><td>三部门定量税乘数</td><td>${renderInline('\\(k_G = \\frac{1}{1-\\beta},\\; k_T = -\\frac{\\beta}{1-\\beta},\\; k_B = 1\\)')}</td><td>${renderInline('比例税分母改为 \\(1-\\beta(1-t)\\)')}</td></tr>
       <tr><td>IS / LM 方程</td><td>${renderInline('\\(r = \\frac{\\alpha+e}{d}-\\frac{1-\\beta}{d}Y,\\; r = -\\frac{m}{h}+\\frac{k}{h}Y\\)')}</td><td>IS 越陡、LM 越平，财政越有效</td></tr>
+      <tr><td>IS-LM 政策乘数</td><td>${renderInline('\\(k_G\' = \\frac{h\\alpha}{h+kd\\alpha},\\; k_m\' = \\frac{d\\alpha}{h+kd\\alpha}\\)')}</td><td>${renderInline('此处 \\(\\alpha=\\frac{1}{1-b(1-t)}\\)，区别于货币创造乘数')}</td></tr>
+      <tr><td>托宾 q 与债券价格</td><td>${renderInline('\\(q = \\frac{\\text{股票市场价值}}{\\text{资本重置成本}},\\; P_B = \\frac{\\text{年收益}}{r}\\)')}</td><td>${renderInline('\\(q>1\\) 新建投资；利率与债价反向变动')}</td></tr>
       <tr><td>完整货币乘数</td><td>${renderInline('\\(k_m = \\frac{1+r_c}{r_d+r_e+r_c},\\; M = k_m H\\)')}</td><td>分母别漏现金漏损率与超额准备金</td></tr>
       <tr><td>奥肯定律</td><td>${renderInline('\\(\\frac{Y-Y^*}{Y^*} = -\\alpha(u-u^*)\\)')}</td><td>失业率高 1%，产出低约 2%</td></tr>
       <tr><td>附加预期菲利普斯</td><td>${renderInline('\\(\\pi = \\pi^e - \\varepsilon(u-u^*)\\)')}</td><td>长期垂直于自然失业率</td></tr>

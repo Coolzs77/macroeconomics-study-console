@@ -324,3 +324,81 @@ npm run build
 - `verify_suite.mjs`：**53 PASSED, 0 FAILED**
 - `npm run build`：PASS（3.92s）
 - 真实浏览器双端实测：桌面 `1440×900` 与移动 `375×812` 全项 PASS，`0` 控制台报错，`0` 失败请求；截图保存于 [desktop-handbook-ppt.png](file:///e:/workspace/macroeconomics-study-console/docs/images/desktop-handbook-ppt.png)。
+
+
+---
+
+## 第 5 轮 [2026-12-29 14:52]：逐页核对 540 页课堂 PPT 并补齐全部 7 处细节专题（#49–#55）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 用户询问讲义与老师 PPT 是否完全对应，确认存在 4 大块及若干小节细节未展开后指示：**「ppt 里面有的都加上」**。
+- 对 540 页去重 PPTX OCR 索引逐页核对，把所有课堂 PPT 讲到但讲义正文未展开的专题完整补入 `src/data/macroeconomicsData.ts`（`#49`–`#55`）与专题 A 公式表，同步重生成讲义、离线单文件 HTML 与 Markdown 全书。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- **新增 7 张课堂 PPT 速记卡（总计 55 条 / 184 分，保留原 `id: 1..48`）**：
+  - `#49`（第 1 章 `1.2 第二节 宏观经济思想的形成与发展`）：古典/新古典三阶段、凯恩斯《通论》6 大突破与新古典综合派、70 年代滞胀后供给学派/货币主义/理性预期学派及三大改变（`p1_39-48`）。
+  - `#50`（第 2 章 `2.2`）：存量与流量区别联系、价格指数编制五步法、我国 CPI 8 大类与 5 年轮换、批发物价指数 PPI、季节性/隐蔽性/自愿失业（`p2_3-4, 53-68, 89-90`）；同步将 `#10` 归入 `2.1`，`#9` 归入 `2.3 第三节 失业及其衡量`。
+  - `#51`（第 3 章 `3.2`）：两/三/四部门注入-漏出恒等式表、紧缩缺口与膨胀缺口、乘数作用前提与削弱情形（`p3_5-12, 58-59, 70`）。
+  - `#52`（第 4 章 `4.1`）：MEC 贴现公式、托宾 `q` 理论、投资曲线两极端（`d=0` / `d→∞`）、资产组合互补性 `(L-M/P)+(D_B-S_B)=0` 与债券价格公式（`p4_21-37, 83-90`）。
+  - `#53`（第 5 章 `5.2`）：赤字财政与公债弥补、IS-LM 联立财政/货币政策乘数、货币政策四大局限（「马拉车」不对称性）、凯恩斯极端 vs 古典极端对比表（`p5_18-24, 68-69, 89-108`）。
+  - `#54`（第 6 章 `6.2 第二节 劳动市场的均衡与古典/凯恩斯AS推导`）：古典劳动市场自动出清、凯恩斯货币幻觉与工资向下刚性、反 L 形 AS 推导（衔接 2025–26 A 卷计算 #2）、LAS 与古典 AS 区别（`p6_28-42, 55`）。
+  - `#55`（第 6 章 `6.3 第三节 三大市场一般均衡与财货政策优劣比较`）：宏观价格定理与短期均衡相对性、5 个直接均衡变量 + 6 个间接变量、财货政策优劣与挤进效应及典型情景推论（`p6_56-69`）。
+- **词库与公式表扩充**：
+  - [keywords.ts](file:///e:/workspace/macroeconomics-study-console/src/data/keywords.ts)：补充 `理性预期学派`、`存量与流量`、`生产者价格指数`、`紧缩缺口`、`膨胀缺口`、`托宾q`、`财政政策乘数`、`货币政策乘数`、`挤进效应` 等高频词。
+  - [build_handbook.ts](file:///e:/workspace/macroeconomics-study-console/scripts/build_handbook.ts)：专题 A 公式总表新增 `IS-LM 政策乘数` 与 `托宾 q 与债券价格` 两行。
+  - [verifyData.ts](file:///e:/workspace/macroeconomics-study-console/tests/verifyData.ts)：更新速记总数断言为 `55`（`1..55` 连续）。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- 本轮数据补齐、KaTeX `throwOnError: true` 校验、14 节讲义与单文件 HTML 构建、全部单测与真机核查一次通过，无报错。
+- 备注：`review-summary.html` 自动包含 `id >= 41` 的扩展速记卡片，随 `#49`–`#55` 加入后体积由 `96 KB` 增至 `201 KB`，内容与第 1–6 章保持单数据源同步。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    IDX["540页 PPT 全量标题索引"] --> DIFF["逐章差异核对"]
+    DIFF --> C1["ch1: #49 思想演变"]
+    DIFF --> C2["ch2: #50 存量流量/PPI/扩展失业"]
+    DIFF --> C3["ch3: #51 注入漏出/两缺口/乘数条件"]
+    DIFF --> C4["ch4: #52 MEC/托宾q/资产互补/债价"]
+    DIFF --> C5["ch5: #53 赤字/政策乘数/两大极端"]
+    DIFF --> C6["ch6: #54 劳动市场/AS + #55 一般均衡"]
+```
+
+**机制解析**：先对 6 章去重 PPT 生成逐页标题索引并提取遗漏页原文，再按每章对应的课堂节次增补结构化卡片（保留全部原有题号），实现从导论到三大市场一般均衡的 100% 课堂 PPT 覆盖。
+
+```mermaid
+flowchart TD
+    Data["macroeconomicsData.ts<br/>55 速记 / 184 分"] --> Web["React 控制台<br/>全书速记 + 章节筛选"]
+    Data --> HB["14 节离线矢量讲义<br/>(ch1..ch6 + models + review-summary)"]
+    Data --> SA["单文件离线 HTML<br/>(2,325,336 bytes)"]
+    Data --> MD["期末复习全书汇总.md<br/>(172,704 bytes, 2,929 lines)"]
+```
+
+**机制解析**：新增的 7 张 PPT 专题卡写入单一数据源后，网页速记卡、分章矢量讲义、独立离线 HTML 与离线 Markdown 汇总自动同步更新，避免多份文档内容脱节。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 第 6 章补齐 `劳动市场均衡与 AS 推导` 后，与第三卷 `2025–2026 A 卷计算题 2` 形成理论与真题闭环。
+- 第 5 章清晰区分“IS-LM 货币政策乘数”与“银行货币创造乘数”，并给出凯恩斯极端 vs 古典极端对比三线表。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+```powershell
+Set-Location "e:\workspace\macroeconomics-study-console"
+npx tsx scripts/build_handbook.ts
+npx tsx scripts/export_review_md.ts
+npx tsc --noEmit
+npx tsx tests/verifyData.ts
+npx tsx tests/verifyHomeworkHierarchy.ts
+npx tsx tests/verifyPracticeUI.tsx
+node verify_suite.mjs
+npm run build
+```
+- `build_handbook.ts`：PASS（14 节 + `index.html` + 单文件离线 HTML 2,325,336 bytes，0 audit issues）
+- `export_review_md.ts`：PASS（172,704 bytes，2,929 lines）
+- `tsc --noEmit`：PASS（exit 0）
+- `verifyData.ts`：**29 passed, 0 failed**
+- `verifyHomeworkHierarchy.ts`：**8 PASSED, 0 FAILED**
+- `verifyPracticeUI.tsx`：**82 PASSED, 0 FAILED**
+- `verify_suite.mjs`：**53 PASSED, 0 FAILED**
+- `npm run build`：PASS（4.01s）
+- 真实浏览器核验（`1440×900`）：`ch1` `#49`、`ch5` `#53`（71 个 KaTeX / 0 报错）、`ch6` `#54` + `#55`（76 个 KaTeX / 0 报错）、`models`（49 个 KaTeX / 0 报错）均 PASS，控制台 0 报错。

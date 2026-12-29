@@ -40,8 +40,8 @@ function assert(condition: boolean, testName: string, details?: string) {
 }
 
 // 1. Recitation Assertions
-assert(recitationQuestions.length === 48, 'Recitation question count is 48', `Got ${recitationQuestions.length}`);
-assert(TOTAL_RECITATION_QUESTIONS === 48, 'TOTAL_RECITATION_QUESTIONS is 48');
+assert(recitationQuestions.length === 55, 'Recitation question count is 55', `Got ${recitationQuestions.length}`);
+assert(TOTAL_RECITATION_QUESTIONS === 55, 'TOTAL_RECITATION_QUESTIONS is 55');
 const totalPts = recitationQuestions.reduce((s, q) => s + q.points, 0);
 assert(totalPts === TOTAL_RECITATION_POINTS, 'TOTAL_RECITATION_POINTS matches sum', `Sum=${totalPts}, const=${TOTAL_RECITATION_POINTS}`);
 assert(chaptersMeta.length === 8, 'Chapters count is 8');
@@ -58,13 +58,13 @@ assert(
 );
 assert(
   recitationQuestions.every((q) => q.chapterId >= 1 && q.chapterId <= 8),
-  'All 48 recitation questions use chapterId in 1..8'
+  'All 55 recitation questions use chapterId in 1..8'
 );
-assert(chaptersMeta.reduce((s, c) => s + c.totalQuestions, 0) === 48, 'Chapter totalQuestions sums to 48');
+assert(chaptersMeta.reduce((s, c) => s + c.totalQuestions, 0) === 55, 'Chapter totalQuestions sums to 55');
 assert(chaptersMeta.reduce((s, c) => s + c.totalPoints, 0) === totalPts, 'Chapter totalPoints matches recitation sum');
-assert(recitationQuestions.every((q, i) => q.id === i + 1), 'Recitation IDs strictly continuous 1..48');
+assert(recitationQuestions.every((q, i) => q.id === i + 1), 'Recitation IDs strictly continuous 1..55');
 assert(recitationQuestions.every((q) => q.keywords && q.keywords.length >= 3), 'All recitation questions have >= 3 keywords');
-assert(recitationQuestions.every((q) => Boolean(q.handbookAnchor)), 'All 48 recitation questions have handbookAnchor');
+assert(recitationQuestions.every((q) => Boolean(q.handbookAnchor)), 'All 55 recitation questions have handbookAnchor');
 assert(MACROECONOMICS_KEYWORDS.length >= 100, 'MACROECONOMICS_KEYWORDS >= 100 terms', `Got ${MACROECONOMICS_KEYWORDS.length}`);
 
 // Check GFM three-line tables in key recitation cards

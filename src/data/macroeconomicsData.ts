@@ -4,42 +4,54 @@ export const chaptersMeta: ChapterMeta[] = [
   {
     "id": 1,
     "title": "第一章 宏观经济学导论",
-    "totalQuestions": 3,
-    "totalPoints": 10,
+    "totalQuestions": 4,
+    "totalPoints": 13,
     "sections": [
       {
         "id": "1.1",
         "title": "第一节 宏观经济学的研究对象与方法",
         "questionCount": 3,
         "points": 10
+      },
+      {
+        "id": "1.2",
+        "title": "第二节 宏观经济思想的形成与发展",
+        "questionCount": 1,
+        "points": 3
       }
     ]
   },
   {
     "id": 2,
     "title": "第二章 宏观经济总量及其衡量",
-    "totalQuestions": 8,
-    "totalPoints": 26,
+    "totalQuestions": 9,
+    "totalPoints": 29,
     "sections": [
       {
         "id": "2.1",
         "title": "第一节 国内生产总值及其核算方法",
-        "questionCount": 5,
-        "points": 17
+        "questionCount": 6,
+        "points": 20
       },
       {
         "id": "2.2",
-        "title": "第二节 价格水平、通货膨胀与失业",
-        "questionCount": 3,
-        "points": 9
+        "title": "第二节 价格水平及其衡量",
+        "questionCount": 2,
+        "points": 6
+      },
+      {
+        "id": "2.3",
+        "title": "第三节 失业及其衡量",
+        "questionCount": 1,
+        "points": 3
       }
     ]
   },
   {
     "id": 3,
     "title": "第三章 简单国民收入决定理论",
-    "totalQuestions": 7,
-    "totalPoints": 23,
+    "totalQuestions": 8,
+    "totalPoints": 26,
     "sections": [
       {
         "id": "3.1",
@@ -49,23 +61,23 @@ export const chaptersMeta: ChapterMeta[] = [
       },
       {
         "id": "3.2",
-        "title": "第二节 三部门/四部门收入决定与乘数理论",
-        "questionCount": 3,
-        "points": 10
+        "title": "第二节 三/四部门收入决定、经济缺口与乘数理论",
+        "questionCount": 4,
+        "points": 13
       }
     ]
   },
   {
     "id": 4,
     "title": "第四章 IS-LM模型",
-    "totalQuestions": 8,
-    "totalPoints": 27,
+    "totalQuestions": 9,
+    "totalPoints": 30,
     "sections": [
       {
         "id": "4.1",
         "title": "第一节 投资函数与IS曲线",
-        "questionCount": 3,
-        "points": 10
+        "questionCount": 4,
+        "points": 13
       },
       {
         "id": "4.2",
@@ -78,8 +90,8 @@ export const chaptersMeta: ChapterMeta[] = [
   {
     "id": 5,
     "title": "第五章 宏观经济政策分析",
-    "totalQuestions": 7,
-    "totalPoints": 24,
+    "totalQuestions": 8,
+    "totalPoints": 28,
     "sections": [
       {
         "id": "5.1",
@@ -89,17 +101,17 @@ export const chaptersMeta: ChapterMeta[] = [
       },
       {
         "id": "5.2",
-        "title": "第二节 货币政策与双政策混合使用",
-        "questionCount": 3,
-        "points": 10
+        "title": "第二节 货币政策、政策乘数与双政策混合使用",
+        "questionCount": 4,
+        "points": 14
       }
     ]
   },
   {
     "id": 6,
     "title": "第六章 AD-AS模型",
-    "totalQuestions": 6,
-    "totalPoints": 20,
+    "totalQuestions": 8,
+    "totalPoints": 27,
     "sections": [
       {
         "id": "6.1",
@@ -109,9 +121,15 @@ export const chaptersMeta: ChapterMeta[] = [
       },
       {
         "id": "6.2",
-        "title": "第二节 AD-AS模型与外来冲击分析",
-        "questionCount": 2,
-        "points": 7
+        "title": "第二节 劳动市场的均衡与古典/凯恩斯AS推导",
+        "questionCount": 1,
+        "points": 4
+      },
+      {
+        "id": "6.3",
+        "title": "第三节 三大市场一般均衡与财货政策优劣比较",
+        "questionCount": 3,
+        "points": 10
       }
     ]
   },
@@ -280,7 +298,7 @@ export const recitationQuestions: RecitationQuestion[] = [
     "chapterId": 2,
     "chapterTitle": "第二章 宏观经济总量及其衡量",
     "sectionId": "2.2",
-    "sectionTitle": "第二节 价格水平、通货膨胀与失业",
+    "sectionTitle": "第二节 价格水平及其衡量",
     "title": "CPI 与 GDP 平减指数的核心区别 (p2_73-82)",
     "points": 3,
     "handbookAnchor": "ch2#rec-8",
@@ -298,8 +316,8 @@ export const recitationQuestions: RecitationQuestion[] = [
     "id": 9,
     "chapterId": 2,
     "chapterTitle": "第二章 宏观经济总量及其衡量",
-    "sectionId": "2.2",
-    "sectionTitle": "第二节 价格水平、通货膨胀与失业",
+    "sectionId": "2.3",
+    "sectionTitle": "第三节 失业及其衡量",
     "title": "失业率衡量与失业的三大类型 (p2_83-95)",
     "points": 3,
     "isCore": true,
@@ -318,8 +336,8 @@ export const recitationQuestions: RecitationQuestion[] = [
     "id": 10,
     "chapterId": 2,
     "chapterTitle": "第二章 宏观经济总量及其衡量",
-    "sectionId": "2.2",
-    "sectionTitle": "第二节 价格水平、通货膨胀与失业",
+    "sectionId": "2.1",
+    "sectionTitle": "第一节 国内生产总值及其核算方法",
     "title": "GDP 指标作为福利衡量工具的局限性 (马工程第9章)",
     "points": 3,
     "handbookAnchor": "ch2#rec-10",
@@ -391,7 +409,7 @@ export const recitationQuestions: RecitationQuestion[] = [
     "chapterId": 3,
     "chapterTitle": "第三章 简单国民收入决定理论",
     "sectionId": "3.2",
-    "sectionTitle": "第二节 三部门/四部门收入决定与乘数理论",
+    "sectionTitle": "第二节 三/四部门收入决定、经济缺口与乘数理论",
     "title": "三部门经济（定量税与比例税）均衡国民收入公式 (p3_49-64)",
     "points": 3,
     "isCore": true,
@@ -410,7 +428,7 @@ export const recitationQuestions: RecitationQuestion[] = [
     "chapterId": 3,
     "chapterTitle": "第三章 简单国民收入决定理论",
     "sectionId": "3.2",
-    "sectionTitle": "第二节 三部门/四部门收入决定与乘数理论",
+    "sectionTitle": "第二节 三/四部门收入决定、经济缺口与乘数理论",
     "title": "三部门经济中的五大乘数公式与比较 (p3_65-83)",
     "points": 4,
     "isCore": true,
@@ -429,7 +447,7 @@ export const recitationQuestions: RecitationQuestion[] = [
     "chapterId": 3,
     "chapterTitle": "第三章 简单国民收入决定理论",
     "sectionId": "3.2",
-    "sectionTitle": "第二节 三部门/四部门收入决定与乘数理论",
+    "sectionTitle": "第二节 三/四部门收入决定、经济缺口与乘数理论",
     "title": "四部门经济均衡国民收入与对外贸易乘数 (马工程第10章)",
     "points": 3,
     "handbookAnchor": "ch3#rec-16",
@@ -624,7 +642,7 @@ export const recitationQuestions: RecitationQuestion[] = [
     "chapterId": 5,
     "chapterTitle": "第五章 宏观经济政策分析",
     "sectionId": "5.2",
-    "sectionTitle": "第二节 货币政策与双政策混合使用",
+    "sectionTitle": "第二节 货币政策、政策乘数与双政策混合使用",
     "title": "银行存款创造机制、基础货币与货币乘数 (p5_23-38)",
     "points": 3,
     "isCore": true,
@@ -643,7 +661,7 @@ export const recitationQuestions: RecitationQuestion[] = [
     "chapterId": 5,
     "chapterTitle": "第五章 宏观经济政策分析",
     "sectionId": "5.2",
-    "sectionTitle": "第二节 货币政策与双政策混合使用",
+    "sectionTitle": "第二节 货币政策、政策乘数与双政策混合使用",
     "title": "央行三大货币政策工具与货币政策效果 (p5_69-94)",
     "points": 4,
     "isCore": true,
@@ -662,7 +680,7 @@ export const recitationQuestions: RecitationQuestion[] = [
     "chapterId": 5,
     "chapterTitle": "第五章 宏观经济政策分析",
     "sectionId": "5.2",
-    "sectionTitle": "第二节 货币政策与双政策混合使用",
+    "sectionTitle": "第二节 货币政策、政策乘数与双政策混合使用",
     "title": "财政政策与货币政策的四种混合搭配效应 (p5_95-109)",
     "points": 3,
     "handbookAnchor": "ch5#rec-29",
@@ -734,8 +752,8 @@ export const recitationQuestions: RecitationQuestion[] = [
     "id": 33,
     "chapterId": 6,
     "chapterTitle": "第六章 AD-AS模型",
-    "sectionId": "6.2",
-    "sectionTitle": "第二节 AD-AS模型与外来冲击分析",
+    "sectionId": "6.3",
+    "sectionTitle": "第三节 三大市场一般均衡与财货政策优劣比较",
     "title": "AD-AS 模型对需求冲击与宏观政策的反应 (p6_63-74)",
     "points": 4,
     "isCore": true,
@@ -753,8 +771,8 @@ export const recitationQuestions: RecitationQuestion[] = [
     "id": 34,
     "chapterId": 6,
     "chapterTitle": "第六章 AD-AS模型",
-    "sectionId": "6.2",
-    "sectionTitle": "第二节 AD-AS模型与外来冲击分析",
+    "sectionId": "6.3",
+    "sectionTitle": "第三节 三大市场一般均衡与财货政策优劣比较",
     "title": "负向供给冲击与“滞胀”的形成机制 (马工程第12章)",
     "points": 3,
     "isCore": true,
@@ -1009,6 +1027,143 @@ export const recitationQuestions: RecitationQuestion[] = [
       "浮动汇率"
     ],
     "content": "- 根据《超全整理》第 15 章第一节：\t==3==\n\n  - *（一）国际收支的三大特征*\n    - **流量概念**、以货币记录全部国际经济交易、统计口径为**居民与非居民之间**的经济往来。\n\n  - *（二）名义汇率与实际汇率*\n    - 名义汇率 \\(e\\)（直接标价法/间接标价法）；实际汇率 \\(\\varepsilon = e \\cdot \\frac{P^*}{P}\\)（剔除两国物价差异后衡量真实竞争力）。\n\n  - *（三）国际收支平衡 (BP = 0)*\n    - \\(BP = NX(Y) - F(r) = 0\\)（净出口减去净资本流出等于零），结合 IS-LM 可分析内外共同均衡。"
+  },
+  {
+    "id": 49,
+    "chapterId": 1,
+    "chapterTitle": "第一章 宏观经济学导论",
+    "sectionId": "1.2",
+    "sectionTitle": "第二节 宏观经济思想的形成与发展",
+    "title": "宏观经济思想演变：古典、凯恩斯与非凯恩斯三大流派 (p1_39-48)",
+    "points": 3,
+    "handbookAnchor": "ch1#rec-49",
+    "isCore": false,
+    "keywords": [
+      "古典宏观经济学",
+      "凯恩斯革命",
+      "新古典综合派",
+      "货币主义",
+      "理性预期学派",
+      "市场出清"
+    ],
+    "content": "- 根据课堂课件第1章第二节（p1_39-48），宏观经济思想演变大致经历三个阶段：\n\n  - *（一）古典与新古典阶段（17世纪中叶—20世纪30年代）*\n    - **重商主义**认为财富本质是货币，通过外贸顺差增进财富。\n    - **亚当·斯密**（1776《国富论》）提出劳动价值论与“看不见的手”，强调供给决定需求、价格与工资具有完全伸缩性，市场通过竞争自动出清。\n    - **边际革命与马歇尔**（1890《经济学原理》）完成微观边际分析框架，为后续综合奠定基础。\n\n  - *（二）现代宏观经济学建立与形成（20世纪30年代—70年代）*\n    - **凯恩斯**（1936《就业、利息和货币通论》）在大萧条背景下完成六大突破：承认存在失业均衡、以国民收入决定为中心、用总供求分析收入、确立总需求分析核心、融合实物与货币分析、主张国家干预经济。\n    - **新古典综合派**（萨缪尔森 1948《经济学》）调和两派：长期看价格机制使经济趋于充分就业（新古典），短期因有效需求不足产生波动（凯恩斯）。\n\n  - *（三）凯恩斯与非凯恩斯分庭抗礼（20世纪70年代滞胀至今）*\n    - **供给学派**（拉弗）：问题在供给而非需求，主张减税激励企业效率。\n    - **货币主义**（弗里德曼）：货币数量是最重要的宏观变量，稳定货币供给即可稳定经济。\n    - **理性预期学派 / 新古典宏观经济学**（卢卡斯、萨金特）：提出“理性预期 + 市场出清”假说，认为政府干预政策在**长期和短期均无效**。\n    - **理性预期三大改变**：阐明预期在模型中的关键作用；促使模型纳入前瞻性预期；改变了政府制定政策的方式。"
+  },
+  {
+    "id": 50,
+    "chapterId": 2,
+    "chapterTitle": "第二章 宏观经济总量及其衡量",
+    "sectionId": "2.2",
+    "sectionTitle": "第二节 价格水平及其衡量",
+    "title": "存量与流量、价格指数编制五步法与扩展失业分类 (p2_3-4, 53-68, 89-90)",
+    "points": 3,
+    "handbookAnchor": "ch2#rec-50",
+    "isCore": false,
+    "keywords": [
+      "存量与流量",
+      "价格指数",
+      "生产者价格指数",
+      "PPI",
+      "季节性失业",
+      "隐蔽性失业"
+    ],
+    "content": "- 根据课堂课件第2章（p2_3-4, 53-68, 89-90），补充以下高频细节：\n\n  - *（一）存量（Stock）与流量（Flow）*\n    - **存量**：某一**时点**上经济变量的数值，无时间维度（如国民财富、资本存量、货币存量）。\n    - **流量**：一定**时期**内经济变量变动的数值，有时间维度（如 GDP、月收入、投资）。\n    - **联系**：流量来自于存量，又归总于存量之中（当年新增国民收入计入国民财富）。\n\n  - *（二）价格指数编制五步法、我国 CPI 与 PPI*\n    - **五步法**：确定一篮子商品 → 找出价格 → 计算基期一篮子费用 → 计算报告期同样篮子费用 → 相除得指数 \\(\\text{CPI}=\\frac{\\sum p_1 q_0}{\\sum p_0 q_0}\\times 100\\%\\)。\n    - **我国 CPI**：抽选调查市县 226 个，含 8 大类 251 个基本分类，**每 5 年轮换一次基期**（调整权数保持代表性）。\n    - **批发物价指数（PPI，生产者价格指数）**：方法类似 CPI，但样本覆盖**消费品与生产资料**，与产品出厂价格紧密相关。\n\n  - *（三）扩展失业分类*\n    - 除摩擦性、结构性、周期性三类核心非自愿失业外，还需区分：\n    - **季节性失业**：因季节气候变化所致（如建筑工冬季停工、春夏复工）。\n    - **隐蔽性失业**：表面有工作、实际对生产无贡献（“有职无工”）。\n    - **自愿失业**：不愿接受现行工资水平与工作条件而引起的失业。"
+  },
+  {
+    "id": 51,
+    "chapterId": 3,
+    "chapterTitle": "第三章 简单国民收入决定理论",
+    "sectionId": "3.2",
+    "sectionTitle": "第二节 三/四部门收入决定、经济缺口与乘数理论",
+    "title": "收入循环注入漏出恒等式、紧缩/膨胀缺口与乘数前提 (p3_5-12, 58-59, 70)",
+    "points": 3,
+    "handbookAnchor": "ch3#rec-51",
+    "isCore": true,
+    "keywords": [
+      "紧缩缺口",
+      "膨胀缺口",
+      "注入与漏出",
+      "乘数作用条件",
+      "四部门恒等式"
+    ],
+    "content": "- 根据课堂课件第3章（p3_5-12, 58-59, 70），梳理循环恒等式、经济缺口与乘数边界：\n\n  - *（一）两/三/四部门收入循环与注入-漏出均衡*\n| 部门结构 | 支出法 \\(AE\\) | 收入法 \\(Y\\) | 注入 = 漏出条件 |\n| :--- | :--- | :--- | :--- |\n| 两部门 | \\(C + I\\) | \\(C + S\\) | \\(I = S\\) |\n| 三部门 | \\(C + I + G\\) | \\(C + S + T_N\\) | \\(I + G = S + T_N\\) |\n| 四部门 | \\(C + I + G + X\\) | \\(C + S + T_N + M\\) | \\(I + G + X = S + T_N + M\\) |\n\n  - *（二）国民经济的紧缩缺口与膨胀缺口*\n    - **紧缩缺口（萧条缺口）**：当均衡国民收入 \\(Y_0 < Y^*\\)（充分就业收入）时，实际有效需求低于充分就业有效需求，产量缺口 \\(Y^* - Y_0 > 0\\)，经济存在闲置资源与衰退压力。\n    - **膨胀缺口**：当实际有效需求大于充分就业有效需求时，出现过度需求膨胀缺口，产量缺口 \\(Y^* - Y_0 < 0\\)，社会出现通货膨胀压力。\n\n  - *（三）乘数发生作用的前提条件与削弱因素*\n    - **必要条件**：社会存在闲置资源与失业；各经济部门紧密联动，能引发“支出 → 收入”连锁反应。\n    - **失效或削弱情形**：达到充分就业（无闲置设备与劳动力）时乘数无法发挥作用；增加的收入用于**偿还债务、购买旧存货或增加进口**时，乘数作用明显减小。"
+  },
+  {
+    "id": 52,
+    "chapterId": 4,
+    "chapterTitle": "第四章 IS-LM模型",
+    "sectionId": "4.1",
+    "sectionTitle": "第一节 投资函数与IS曲线",
+    "title": "MEC 贴现公式、托宾 q、投资极端与资产市场互补性 (p4_21-37, 83-90)",
+    "points": 3,
+    "handbookAnchor": "ch4#rec-52",
+    "isCore": false,
+    "keywords": [
+      "MEC贴现公式",
+      "托宾q",
+      "投资利率弹性",
+      "资产组合决策",
+      "债券价格"
+    ],
+    "content": "- 根据课堂课件第4章（p4_21-37, 83-90），补充投资函数与资产市场的底层公式：\n\n  - *（一）资本边际效率（MEC）贴现公式*\n    - 设资本品重置/供给价格为 \\(R\\)，各年预期收益为 \\(R_1,\\dots,R_n\\)，残值为 \\(J\\)，贴现率（内部收益率）\\(r_0\\) 满足：\n    $$R = \\sum_{i=1}^{n} \\frac{R_i}{(1+r_0)^i} + \\frac{J}{(1+r_0)^n}$$\n    - 当 \\(r_0 > r\\)（市场利率）时投资有利可图。\n\n  - *（二）托宾 \\(q\\) 理论与投资曲线两个极端*\n    - **托宾 \\(q\\)**：\\(q = \\frac{\\text{企业的股票市场价值}}{\\text{资本的重置成本}}\\)。当 \\(q > 1\\) 时新建厂房设备比买股票便宜，诱发新投资；\\(q < 1\\) 时并购更划算、新投资低迷。\n    - **投资曲线极端**（\\(I = I_0 - dr\\)）：\\(d = 0\\) 时为**垂直线**（利率弹性为 0，投资对利率无反应）；\\(d \\to \\infty\\) 时为**水平线**（利率完全有弹性）。\n\n  - *（三）资产组合决策、市场互补性与债券价格*\n    - 真实财产约束下，需求恒等式 \\(L + D_B = W_N/P\\) 与供给恒等式 \\(M/P + S_B = W_N/P\\) 相减得：\n    $$(L - M/P) + (D_B - S_B) = 0$$\n    - 货币市场均衡必然伴随证券市场均衡（瓦尔拉斯定律），故只需研究货币市场。\n    - **债券价格与利率反向变动**：\\(P_B = \\frac{\\text{年红利或利息}}{r}\\)。利率极低时人们预期债价将下跌，全部换回现金，形成流动性陷阱。"
+  },
+  {
+    "id": 53,
+    "chapterId": 5,
+    "chapterTitle": "第五章 宏观经济政策分析",
+    "sectionId": "5.2",
+    "sectionTitle": "第二节 货币政策、政策乘数与双政策混合使用",
+    "title": "赤字弥补、IS-LM 政策乘数、货币政策局限与两大极端 (p5_18-24, 68-69, 89-108)",
+    "points": 4,
+    "handbookAnchor": "ch5#rec-53",
+    "isCore": true,
+    "keywords": [
+      "财政政策乘数",
+      "货币政策乘数",
+      "赤字财政",
+      "凯恩斯极端",
+      "古典极端",
+      "挤出效应"
+    ],
+    "content": "- 根据课堂课件第5章（p5_18-24, 68-69, 89-92, 98-108），补全定量政策乘数与极端情形：\n\n  - *（一）赤字财政与公债弥补途径*\n    - **向中央银行借债**（货币筹资）：相当于增发货币，易引发通货膨胀。\n    - **国内借债（发行公债）**：不直接引发通胀，但会推动利率上升产生挤出并形成债务负担（具代际再分配性质）。\n    - **举借外债**：构成真实国民负担，须审慎使用以免影响政府信用。\n\n  - *（二）IS-LM 联立财政政策乘数与货币政策乘数*\n    - 令简单比例税支出乘数 \\(\\alpha = \\frac{1}{1-b(1-t)}\\)，考虑货币市场利率反馈后的联立政策乘数为：\n    $$k_G' = \\frac{dY}{dG} = \\frac{h\\alpha}{h + kd\\alpha} = \\frac{\\alpha}{1 + \\frac{kd}{h}\\alpha}, \\qquad k_m' = \\frac{dY}{d(M/P)} = \\frac{d\\alpha}{h + kd\\alpha}$$\n    - 因存在挤出反馈，\\(k_G' < \\alpha\\)；仅在**流动性陷阱**（\\(h \\to \\infty\\)）时 \\(k_G' = \\alpha\\)。\n    - 注意：此处“货币政策乘数” \\(k_m'\\) 衡量真实货币供给变动对国民收入 \\(Y\\) 的放大倍数，**不同于**银行体系的货币创造乘数。\n\n  - *（三）货币政策的四大局限（“马拉车前进易、后退难”）*\n    - **效应不对称**：紧缩抑通胀容易（拉车前进），衰退期扩张促复苏难（推车后退，企业悲观、银行惜贷）。\n    - **货币流通速度变动**、**外部传导时滞**以及**国际资本流动**（浮动汇率下抵消/放大、固定汇率下被迫干预）均会削弱政策效力。\n\n  - *（四）凯恩斯主义极端 vs 古典主义极端对比*\n| 极端情形 | IS 与 LM 形态 | 参数特征 | 财政政策效果 | 货币政策效果 |\n| :--- | :--- | :--- | :--- | :--- |\n| 凯恩斯主义极端 | IS 垂直 + LM 水平 | \\(d=0,\\; h\\to\\infty\\) | **非常有效**（无挤出） | **完全失效** |\n| 古典主义极端 | IS 水平 + LM 垂直 | \\(d\\to\\infty,\\; h=0\\) | **完全失效**（完全挤出） | **十分有效** |"
+  },
+  {
+    "id": 54,
+    "chapterId": 6,
+    "chapterTitle": "第六章 AD-AS模型",
+    "sectionId": "6.2",
+    "sectionTitle": "第二节 劳动市场的均衡与古典/凯恩斯AS推导",
+    "title": "古典与凯恩斯劳动市场均衡、货币幻觉与 AS 曲线推导 (p6_28-42, 55)",
+    "points": 4,
+    "handbookAnchor": "ch6#rec-54",
+    "isCore": true,
+    "keywords": [
+      "宏观生产函数",
+      "劳动市场均衡",
+      "货币幻觉",
+      "工资刚性",
+      "反L形AS曲线",
+      "LAS"
+    ],
+    "content": "- 根据课堂课件第6章第二节（p6_28-42, 55），劳动市场是区分古典与凯恩斯 AS 曲线的底层支柱（直接对应 **2025–26 西农 A 卷计算题 2**）：\n\n  - *（一）短期宏观生产函数与古典劳动市场*\n    - 短期资本存量 \\(\\bar{K}\\) 与技术水平既定，宏观生产函数为 \\(Y = f(N, \\bar{K})\\)，总产出随就业 \\(N\\) 递增但边际报酬递减。\n    - **古典假设**：名义工资 \\(W\\) 与物价 \\(P\\) 完全伸缩、不存在货币幻觉，劳动供求均取决于**实际工资 \\(W/P\\)**：\n    $$N_d\\!\\left(\\frac{W}{P}\\right) = N_s\\!\\left(\\frac{W}{P}\\right) \\implies N = N_f, \\; Y = Y_f$$\n    - 劳动市场自动出清于充分就业，由此推出垂直的古典总供给曲线。\n\n  - *（二）凯恩斯劳动市场：货币幻觉与工资向下刚性*\n    - 凯恩斯认同劳动需求取决于实际工资，但反对供给取决于实际工资：劳资议定的是**货币工资 \\(W\\)**，工人存在**货币幻觉**（只关注票面工资而对物价变动引发的实际工资下降反应迟钝）。\n    - **工资下降刚性**：货币工资只能上升不能下降。在 \\(N_f\\) 之前劳动供给曲线呈水平状（完全弹性）；消除非自愿失业不能靠降 \\(W\\)，而要靠提高物价 \\(P\\) 使实际工资 \\(W/P\\) 下降，从而推导反 L 形凯恩斯总供给曲线。\n\n  - *（三）长期总供给曲线（LAS）与古典 AS 曲线的区别*\n    - 二者图形均为垂直于 \\(Y_f\\) 的直线，但**分析视角与政策含义不同**：古典 AS 注重短期（假定短期市场即出清，反对干预）；凯恩斯认为垂直仅代表长期或充分就业特例，短期处于水平/正斜率段时应积极采用政策调节。"
+  },
+  {
+    "id": 55,
+    "chapterId": 6,
+    "chapterTitle": "第六章 AD-AS模型",
+    "sectionId": "6.3",
+    "sectionTitle": "第三节 三大市场一般均衡与财货政策优劣比较",
+    "title": "短期宏观均衡相对性、5个直接变量与财货政策优劣推论 (p6_56-69)",
+    "points": 3,
+    "handbookAnchor": "ch6#rec-55",
+    "isCore": false,
+    "keywords": [
+      "宏观价格定理",
+      "三大市场均衡",
+      "均衡变量",
+      "挤进效应",
+      "政策优劣比较"
+    ],
+    "content": "- 根据课堂课件第6章第四节（p6_56-69），总结 AD-AS 一般均衡与政策选择推论：\n\n  - *（一）宏观价格定理与短期均衡的相对性*\n    - 当 \\(AD > AS\\) 时物价趋升，\\(AD < AS\\) 时物价趋降，直至 \\(AD = AS\\) 实现宏观均衡。\n    - **宏观均衡 \\(\\neq\\) 三重市场同时出清**：短期均衡可能落在充分就业左边（隐含非自愿失业）或右边（过度就业、通胀压力），故短期宏观均衡具有相对性。\n\n  - *（二）三大市场一般均衡决定的变量（5 直接 + 6 间接）*\n    - **直接决定的 5 个核心变量**：就业量 \\(N_0\\)、实际工资 \\((W/P)_0\\)、均衡产出 \\(Y_0\\)、价格水平 \\(P_0\\)、利率 \\(r_0\\)。\n    - **间接决定的 6 个变量**：实际货币供给 \\((M/P)_0\\)、消费 \\(C_0\\)、储蓄 \\(S_0\\)、投资 \\(I_0\\)、交易/预防货币需求 \\(L_1\\)、投机货币需求 \\(L_2\\)。\n\n  - *（三）AD-AS 框架下财政与货币政策优劣比较及典型推论*\n    - **财政政策**：直接作用于商品市场、对 GDP 拉动直接且快，但易挤出私人投资；若投向**公共基础设施**可避免挤出并带动“挤进效应”。\n    - **货币政策**：直接作用于货币市场、市场出清快、抑通胀直接且通过降息促进投资。\n    - **常见情景推论**：严重失业/衰退宜扩张财政（辅以宽松货币）；通胀明显宜紧缩货币（辅以紧缩财政）；LM 接近垂直不宜用财政、LM 接近水平（流动性陷阱）不宜用货币；IS 水平不宜用财政、IS 垂直不宜用货币。"
   }
 ];
 
