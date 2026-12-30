@@ -140,7 +140,13 @@ async function runTests() {
   const hbCss = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-section.css'), 'utf-8');
   const style1Tokens = ['katex-base', '--hb-key-line', '.eq-key', '.eq-plain', '.chapter-header', '.hl-legend', '.examples-section', '.intuition-note', '.errata-note', '.hl-bg-yellow', '.hl-bg-blue', '.hl-bg-red', '.hl-bg-green', '.hl-bg-purple', '.hl-fg-blue', '.hl-fg-teal', '.hl-fg-green', '.hl-fg-orange', '.hl-fg-magenta'];
   const missingTokens = style1Tokens.filter((t) => !hbCss.includes(t));
-  assert(missingTokens.length === 0 && !forbiddenFormulaStyle.test(hbCss), `handbook-section.css preserves KaTeX 0.19.1, defines Style 1 + 10-color + two-tier formula tokens, and removes green formula-card styles (missing: ${missingTokens.join(', ')})`);
+  assert(
+    missingTokens.length === 0 &&
+      !forbiddenFormulaStyle.test(hbCss) &&
+      hbCss.includes('data-paper="hobonichi-grid"') &&
+      hbCss.includes('data-paper="warm-lined"'),
+    `handbook-section.css preserves KaTeX 0.19.1, defines Style 1 + 10-color + two-tier formula tokens + merged papers, and removes green formula-card styles (missing: ${missingTokens.join(', ')})`
+  );
 
   const imgDir = path.join(ROOT_DIR, 'public/handbook/img');
   const expectedImgs = ['circular-flow.png', 'keynesian-cross.png', 'fiscal-ad-shift.jpg', 'lras-neutrality.jpg'];
@@ -155,8 +161,16 @@ async function runTests() {
       themesCss.includes('html[data-dark="true"][data-hb-theme="washi"]') &&
       themesCss.includes('html[data-dark="true"][data-hb-theme="minimal"]') &&
       themesCss.includes('#1d4ed8') && themesCss.includes('#047857') && themesCss.includes('#b91c1c') &&
+      themesCss.includes('--hb-user-font-size') &&
+      themesCss.includes('hobonichi-grid') &&
+      themesCss.includes('warm-lined') &&
       !/--hb-bg\s*:|--hb-page\s*:|--hb-paper-pattern\s*:|--hb-font\s*:|font-family\s*:/.test(themesCssNoPrint),
-    'handbook-themes.css defines all themes, dark-mode overrides, RGB minimal inks, and stays strictly decoupled from paper/font variables'
+    'handbook-themes.css defines all themes, dark-mode overrides, RGB minimal inks, font-size scaling, and stays strictly decoupled from paper/font variables'
+  );
+  const themesJs = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-themes.js'), 'utf-8');
+  assert(
+    themesJs.includes('applyFontSize') && themesJs.includes('study_handbook_fontsize_v1'),
+    'handbook-themes.js wires applyFontSize and persists study_handbook_fontsize_v1'
   );
   const fullBookHtml = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/index.html'), 'utf-8');
   const fullBookBad = ['诚邀学', '扫码看答案', 'QQ3201177180', '稀缺资源'].filter((ad) => fullBookHtml.includes(ad));

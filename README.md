@@ -1,6 +1,6 @@
 # 《宏观经济学》备考控制台
 
-![Version](https://img.shields.io/badge/version-2.2.1-blue)
+![Version](https://img.shields.io/badge/version-2.3.0-blue)
 ![Updated](https://img.shields.io/badge/updated-2026--12--30-emerald)
 ![React](https://img.shields.io/badge/React-18.3-61dafb)
 ![Vite](https://img.shields.io/badge/Vite-6.4-646cff)
@@ -94,6 +94,7 @@ npm run deploy
 
 | 版本 | 日期 | 说明 |
 | :--- | :--- | :--- |
+| `v2.3.0` | 2026-12-30 | **去重合并手账纸张为 9 套全局纸张质感，并打通顶部「正文字号」实时控制讲义字体大小**：将 `hobonichi-grid`（18px 暖灰微格）与 `warm-lined`（32px 暖棕横线）去重并入 `PAPER_THEMES`（`minimal`/`mildliner` 白纸归入 `default` 极简白纸），同步覆盖主控制台与 14 节/整本讲义（亮暗双色）；打通 `App.tsx → HandbookCanvas → handbook-themes.js` 字号联动（`14–24px` 映射 `12.2–22.2px`，独立页自动继承）。 |
 | `v2.2.1` | 2026-12-30 | **彻底解绑讲义 5 套配色风格与顶部 7 套纸张质感 / 7 套阅读字体**：移除 `handbook-themes.css` 对 `--hb-bg` / `--hb-page` / `--hb-paper-pattern` / `--hb-font` / `font-family` 的覆盖，重新生成 14 节 + `index.html` + 单文件离线副本，让 7 纸张 × 7 字体 × 5 配色装饰自由组合；在 `verify_suite.mjs` 新增防耦合断言并通过 Chrome 实测。 |
 | `v2.2.0` | 2026-12-30 | 全本讲义（14 节 + `index.html` + 单文件离线 HTML 副本）上线 **5 套可切换主题**（工具栏新增「主题」下拉按钮 + 独立新窗口悬浮钮，默认 `ほぼ日方格`）：完整还原 `hobonichi`（18px 暖米方格 + 砖红点缀 + 暖粉边注）与 `washi`（32px 横线纸 + 顶部条纹胶带 + 贴胶黄便利贴），升级 `minimal` 为严格红/绿/蓝三色学术风，并保留 `mildliner`（5色）与 `classic10`（10色 + 原版 7 纸张联动）；同步适配暗色模式、动态图例与打印洁白模式，保持两级紧贴细框公式与 375px 零溢出。 |
 | `v2.1.1` | 2026-12-30 | 移除 14 节离线讲义、`index.html` 与单文件离线 HTML 中的绿底 `.formula-card` 样式（`#f2fbf5` / `#15803d`），改为与《计量经济学》一致的**两级公式排版（方案 1：紧贴细框）**：全册 107 个展示公式拆分为 **18 个 `.eq-key` 细框核心必背公式**（`16.8%`）与 **89 个 `.eq-plain` 素颜居中公式**（`83.2%`），在 `scripts/build_handbook.ts` 中通过 `KEY_MACRO_TEX_NORMALIZED` 与 `allowKeyFormula` 开关精确控制，同步更新 `verify_suite.mjs` 防回退门禁并刷新浅/暗色与移动端 `375×812` 实机截图。 |

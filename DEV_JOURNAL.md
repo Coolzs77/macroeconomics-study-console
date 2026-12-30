@@ -677,3 +677,64 @@ sequenceDiagram
 ### 6. 验证结果与可复现方法 (Verification & Reproduction)
 - 自动化校验：`build_handbook.ts` `0 audit issues`、`tsc` 通过、`verifyData` 29/29、`verifyHomeworkHierarchy` 8/8、`verifyPracticeUI` 84/84、`verify_suite` 60/60、`vite build` 4.25s。
 - 无头 Chrome 正交 E2E（`verify_all3_themes.py`）：`hobonichi + ivory/sage/grid`、`washi + lined`、`minimal + parchment + kai`、full-book 继承与暗色、`SEVERE logs: []`、移动端 `outer=[375, 375]` / `iframe=[331, 331]` 全通过。
+
+
+## 第 10 轮 [2026-12-30 14:36]：去重合并手账纸张为 9 套全局纸张，并打通顶部「正文字号」实时联动讲义（v2.3.0）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 将原 4 种手账主题纸张去重合并进控制台原有 7 套 `PAPER_THEMES`，统一为 9 套全局纸张质感（主控制台与 14 节/整本讲义共享，亮暗双色）。
+- 打通顶部「正文字号」（`14–24px`，默认 `17px`）对讲义正文的实时缩放控制，与《计量经济学》《保险精算学》完全对齐。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- [appearance.ts](file:///e:/workspace/macroeconomics-study-console/src/data/appearance.ts)：新增 `hobonichi-grid`（ほぼ日方格）与 `warm-lined`（暖纸横线），重复的纯白/素白纸归并入 `default`，总数 9 套。
+- [Header.tsx](file:///e:/workspace/macroeconomics-study-console/src/components/Header.tsx)：动态显示 `纸张质感 ({PAPER_THEMES.length})` 与 `阅读字体 ({FONT_THEMES.length})`。
+- [index.css](file:///e:/workspace/macroeconomics-study-console/src/index.css) 与 [handbook-section.css](file:///e:/workspace/macroeconomics-study-console/public/handbook/handbook-section.css)：新增 `hobonichi-grid` 与 `warm-lined` 亮/暗双色变量与纹理（`scripts/build_handbook.ts` 直接读取 `handbook-section.css`，无需重复改生成器）。
+- [App.tsx](file:///e:/workspace/macroeconomics-study-console/src/App.tsx) 与 [HandbookCanvas.tsx](file:///e:/workspace/macroeconomics-study-console/src/components/HandbookCanvas.tsx)：透传 `fontSize={fontSize}` 并随 `HANDBOOK_THEME_SYNC` 下发。
+- [handbook-themes.js](file:///e:/workspace/macroeconomics-study-console/public/handbook/handbook-themes.js)、[handbook-themes.css](file:///e:/workspace/macroeconomics-study-console/public/handbook/handbook-themes.css) 与 [handbookThemes.ts](file:///e:/workspace/macroeconomics-study-console/src/data/handbookThemes.ts)：实现 `applyFontSize`、`study_handbook_fontsize_v1` 持久化、`storage` 跨标签页同步及 `--hb-user-font-size` 等比缩放。
+- [verify_suite.mjs](file:///e:/workspace/macroeconomics-study-console/verify_suite.mjs) 与 [verifyPracticeUI.tsx](file:///e:/workspace/macroeconomics-study-console/tests/verifyPracticeUI.tsx)：新增 9 套纸张、新纸纹、字号缩放与防耦合断言。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题现象**：修改顶部「正文字号」时，宏观讲义 iframe 字号无响应；同时原 4 套主题纸张存在重复白纸。
+- **根本原因 (RCA)**：`App.tsx` 未将 `fontSize` 传入 `HandbookCanvas`，且旧版 `handbook-themes.js` 未处理 `fontSize` 字段。
+- **具体解法**：打通统一消息协议并在 `handbook-themes.css` 通过 `data-hb-font-scaled="true"` 应用 `--hb-user-font-size`；两套独有暖色手账纸张并入 `PAPER_THEMES`，保持 `handbook-themes.css` 不包含 `--hb-bg` / `--hb-page` / `--hb-paper-pattern` / `--hb-font`。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    P["data-paper (9 套)"] --> C1["外层 .paper-canvas + 讲义 .sec-shell/.doc-shell"]
+    F["data-font (7 套)"] --> C1
+    T["data-hb-theme (5 套)"] --> C2["点缀色 / 边注 / 胶带 / 高亮色"]
+    S["fontSize (14–24px)"] --> C3["--hb-user-font-size (12.2–22.2px)"]
+    C1 --> Out["亮暗双色 & 整本/分章/独立页一致呈现"]
+    C2 --> Out
+    C3 --> Out
+```
+- **图解说明**：四个视觉维度完全正交解绑，任何组合均可即时生效且互不覆盖；`warm-lined` 暗色模式在 `rgb(30, 26, 22)` 底面上仍保留细微暖线与高对比标题文字。
+
+```mermaid
+stateDiagram-v2
+    [*] --> Default: 默认 fontSize=17 → 15.2px
+    Default --> Large: 点击 A+ 到 22 → 20.2px
+    Default --> Small: 点击 A- 到 14 → 12.2px
+    Large --> Default: 点击 A 恢复 17px
+    Small --> Default: 点击 A 恢复 17px
+    Large --> Standalone: 新窗口打开继承 localStorage=22
+```
+- **图解说明**：字号状态同时持久化在主站 `localStorage` 与讲义独立键 `study_handbook_fontsize_v1` 中，支持分章切换、整本切换与新窗口独立打开全程保持一致。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 经截图 `v230_macro_warm_lined_dark.png` 人工核验：暗色模式下 `warm-lined` 暖棕暗线、和纸胶带主题、`22px` 大字号标题与导语对比度清晰，循环流量示意图完整显示。
+- 移动端 `375×812` 在 `22px` 大字号下外层 `[375, 375]`、iframe `[331, 331]`，零横向溢出。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- 复现命令：
+  ```powershell
+  npx tsc --noEmit
+  npx tsx tests/verifyData.ts
+  npx tsx tests/verifyPracticeUI.tsx
+  node verify_suite.mjs
+  npm run build
+  python "C:\Users\86166\.gemini\antigravity\brain\0ce36a4f-2c51-453d-a433-a55f753bd4aa\scratch\verify_all3_themes.py"
+  ```
+- 实测结果：`verifyData` `29 passed, 0 failed`；`verifyPracticeUI` `87 PASSED, 0 FAILED`；`verify_suite.mjs` `61 PASSED, 0 FAILED`；`vite build` 通过（`index-BglIQ4qS.js`）；Chrome E2E 全部通过（`SEVERE logs: []`，`22→20.2px` / `14→12.2px` / `17→15.2px`）。

@@ -22,6 +22,8 @@ import { RecitationCanvas } from '../src/components/RecitationCanvas';
 import { HomeworkCanvas } from '../src/components/HomeworkCanvas';
 import { HandbookCanvas } from '../src/components/HandbookCanvas';
 import { DEFAULT_HANDBOOK_THEME, HANDBOOK_THEMES } from '../src/data/handbookThemes';
+import { PAPER_THEMES } from '../src/data/appearance';
+import { Header } from '../src/components/Header';
 import { LeftSidebar } from '../src/components/LeftSidebar';
 import { SyncModal } from '../src/components/SyncModal';
 import { ClayQuestionNav } from '../src/components/common/ClayQuestionNav';
@@ -276,6 +278,34 @@ const sidebarHtml = renderToStaticMarkup(
 );
 assert(sidebarHtml.includes('全本讲义'), 'LeftSidebar mounts 5th mode 全本讲义');
 assert(sidebarHtml.includes('bg-rose-500') && sidebarHtml.includes('bg-emerald-500'), 'LeftSidebar splits progress bar into green/rose');
+
+assert(
+  PAPER_THEMES.length === 9 &&
+    PAPER_THEMES.some((p) => p.id === 'hobonichi-grid' && p.name === 'ほぼ日方格') &&
+    PAPER_THEMES.some((p) => p.id === 'warm-lined' && p.name === '暖纸横线'),
+  `PAPER_THEMES merges deduplicated warm stationery papers to 9 distinct textures (got ${PAPER_THEMES.length})`
+);
+const hbFsHtml = renderToStaticMarkup(
+  <HandbookCanvas anchor="ch1" paperTheme="hobonichi-grid" fontTheme="system" fontSize={20} />
+);
+assert(hbFsHtml.includes('切换讲义主题') && hbFsHtml.includes('<iframe'), 'HandbookCanvas accepts fontSize prop and hobonichi-grid paper');
+const headerMenuCheck = renderToStaticMarkup(
+  <Header
+    currentMode="handbook"
+    onChangeMode={() => {}}
+    isDark={false}
+    onToggleDark={() => {}}
+    onOpenSync={() => {}}
+    syncStatus={{ state: 'idle', statusText: '本地', lastSyncedAt: null }}
+    onChangePaperTheme={() => {}}
+    onChangeFontTheme={() => {}}
+    onChangeFontSize={() => {}}
+    paperTheme="hobonichi-grid"
+    fontTheme="system"
+    fontSize={18}
+  />
+);
+assert(headerMenuCheck.includes('纸张与字体设置'), 'Header renders appearance menu trigger');
 
 console.log('\n====================================================');
 console.log(`   PRACTICE UI AUDIT: ${passCount} PASSED, ${failCount} FAILED`);
