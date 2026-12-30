@@ -198,8 +198,8 @@ const hbHtml = renderToStaticMarkup(
 assert(hbHtml.includes(`5 / ${HANDBOOK_SECTIONS.length}`), `HandbookCanvas shows 5 / ${HANDBOOK_SECTIONS.length} for ch4`);
 assert(hbHtml.includes('handbook/sections/ch4.html'), 'HandbookCanvas points iframe to sectioned ch4.html');
 assert(
-  hbHtml.includes('aria-label="切换讲义主题"') && hbHtml.includes('主题 · 方格'),
-  'HandbookCanvas renders 5-theme toolbar switcher defaulting to 方格'
+  hbHtml.includes('aria-label="切换讲义主题"') && hbHtml.includes('主题 · 手账'),
+  'HandbookCanvas renders 5-theme toolbar switcher defaulting to 手账'
 );
 assert(
   DEFAULT_HANDBOOK_THEME === 'hobonichi' &&

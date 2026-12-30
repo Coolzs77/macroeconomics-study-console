@@ -630,3 +630,50 @@ flowchart LR
   npm run build                            # built in 3.91s
   ```
 - 无头 Chrome E2E（`verify_all3_themes.py`）：default `hobonichi` ✅、`washi` (`localStorage: washi`) ✅、`minimal` ✅、full-book `minimal` 继承 ✅、full-book dark `hobonichi` ✅、standalone FAB visible `True`、`SEVERE logs: []`、mobile `outer=[375, 375]` / `iframe=[331, 331]`。
+
+
+## 第 9 轮 [2026-12-30 13:58]：解绑讲义 5 套配色风格与顶部 7 纸张 / 7 字体（v2.2.1）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 将《宏观经济学》14 节离线讲义、`index.html` 与单文件离线 HTML 副本中的 **5 套配色/装饰风格（`data-hb-theme`）** 与顶部 **7 套纸张质感（`data-paper`）**、**7 套阅读字体（`data-font`）** 彻底解绑，支持任意正交组合。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- 更新 [public/handbook/handbook-themes.css](file:///e:/workspace/macroeconomics-study-console/public/handbook/handbook-themes.css)（删除全部 `--hb-bg` / `--hb-page` / `--hb-paper-pattern` / `--hb-paper-size` / `font-family` 覆盖）、[src/data/handbookThemes.ts](file:///e:/workspace/macroeconomics-study-console/src/data/handbookThemes.ts)、[public/handbook/handbook-themes.js](file:///e:/workspace/macroeconomics-study-console/public/handbook/handbook-themes.js) 与 [src/components/HandbookCanvas.tsx](file:///e:/workspace/macroeconomics-study-console/src/components/HandbookCanvas.tsx)。
+- 重新运行 `npx tsx scripts/build_handbook.ts`，刷新单文件离线副本（`2,387,655` bytes，`0 audit issues`）。
+- 在 [verify_suite.mjs](file:///e:/workspace/macroeconomics-study-console/verify_suite.mjs) 新增防耦合正则门禁，同步更新 [tests/verifyPracticeUI.tsx](file:///e:/workspace/macroeconomics-study-console/tests/verifyPracticeUI.tsx)、[package.json](file:///e:/workspace/macroeconomics-study-console/package.json)（`2.2.0` → `2.2.1`）与 [README.md](file:///e:/workspace/macroeconomics-study-console/README.md)。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **根本原因 (RCA)**：`v2.2.0` 中 `handbook-themes.css` 覆写了纸张底色/纹路与标题字体，导致顶部 7 纸张切换在讲义内无效。
+- **解法**：删除全部纸张与字体覆盖，仅保留配色/装饰/语义高亮，并重新内联生成 `Downloads` 单文件离线副本。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    P["顶部 data-paper (7种纸张)"] --> SHELL[".sec-shell / .doc-shell"]
+    F["顶部 data-font (7种字体)"] --> SHELL
+    H["工具栏 data-hb-theme (5种风格)"] --> SHELL
+```
+
+**图 1 解析**：
+- 顶部纸张、字体与工具栏配色风格彼此独立，且单文件离线副本内联了同一套解绑后的 CSS/JS。
+
+```mermaid
+sequenceDiagram
+    participant U as 用户
+    participant TB as 顶部外观菜单
+    participant IF as ch1.html / index.html
+    U->>TB: 切「古典羊皮纸」+「标准正楷」
+    TB->>IF: data-paper="parchment" + data-font="kai" + data-hb-theme="minimal"
+    IF-->>U: #f2e5c6 羊皮纸 + 全文楷体 + 红绿蓝三色无底块高亮
+```
+
+**图 2 解析**：
+- 在 `ortho_macro_minimal_parchment_kai.png` 实测中，古典羊皮纸、楷体标题/正文与红绿蓝三色学术极简风格同时生效。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- `minimal` 答案块与 `hobonichi` / `washi` 虚线统一跟随 `var(--hb-surface)` / `var(--hb-border)`，确保与所有纸张协调融合。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- 自动化校验：`build_handbook.ts` `0 audit issues`、`tsc` 通过、`verifyData` 29/29、`verifyHomeworkHierarchy` 8/8、`verifyPracticeUI` 84/84、`verify_suite` 60/60、`vite build` 4.25s。
+- 无头 Chrome 正交 E2E（`verify_all3_themes.py`）：`hobonichi + ivory/sage/grid`、`washi + lined`、`minimal + parchment + kai`、full-book 继承与暗色、`SEVERE logs: []`、移动端 `outer=[375, 375]` / `iframe=[331, 331]` 全通过。
