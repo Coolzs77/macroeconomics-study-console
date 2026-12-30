@@ -272,7 +272,7 @@ function renderHlLegend(): string {
     <div class="hl-legend-item"><span class="hl-bg-yellow">明黄底</span> 必背结论 / 核心得分词</div>
     <div class="hl-legend-item"><span class="hl-bg-blue">天蓝底</span> 核心概念 / 模型与术语名</div>
     <div class="hl-legend-item"><span class="hl-bg-red">浅红底</span> 否定词 / 易错红线 / 勘误</div>
-    <div class="hl-legend-item"><span class="hl-bg-green">柔绿底</span> 核心公式结论</div>
+    <div class="hl-legend-item"><span class="hl-eq-box-chip">细框公式</span> 核心必背公式（其余公式素颜居中）</div>
     <div class="hl-legend-item"><span class="hl-bg-purple">淡紫底</span> 例题答案与最终数值</div>
     <div class="hl-legend-item"><span class="hl-fg-blue">蓝色字</span> 学派 / 假说 / 周期与效应</div>
     <div class="hl-legend-item"><span class="hl-fg-teal">青绿字</span> 核心变量 / 基本要素</div>
@@ -283,11 +283,49 @@ function renderHlLegend(): string {
 </details>`;
 }
 
+const KEY_MACRO_TEX_NORMALIZED = new Set<string>(
+  [
+    // ch2 (3)
+    'GDP = C + I + G + NX = C + I + G + (X - M)',
+    '\\text{GDP平减指数} = \\frac{\\text{名义GDP}}{\\text{实际GDP}} \\times 100',
+    'u = \\frac{\\text{失业人数}}{\\text{劳动力总人数}} \\times 100\\%',
+    // ch3 (4)
+    'Y^* = \\frac{\\alpha + I + G - \\beta T_0 + \\beta TR}{1 - \\beta(1 - t)}',
+    'k_I = k_G = \\frac{1}{1 - \\beta}',
+    'k_B = k_G + k_T = \\frac{1}{1 - \\beta} - \\frac{\\beta}{1 - \\beta} = 1',
+    'Y^* = \\frac{\\alpha + I + G + X_0 - M_0 - \\beta T_0 + \\beta TR}{1 - \\beta + \\gamma}',
+    // ch4 (2)
+    'r = \\frac{\\alpha + e}{d} - \\frac{1 - \\beta}{d}Y',
+    'r = -\\frac{m}{h} + \\frac{k}{h}Y',
+    // ch5 (2)
+    'k_m = \\frac{1 + r_c}{r_d + r_e + r_c}, \\quad M = k_m \\cdot H',
+    "k_G' = \\frac{dY}{dG} = \\frac{h\\alpha}{h + kd\\alpha} = \\frac{\\alpha}{1 + \\frac{kd}{h}\\alpha}, \\qquad k_m' = \\frac{dY}{d(M/P)} = \\frac{d\\alpha}{h + kd\\alpha}",
+    // ch6 (1)
+    'N_d\\!\\left(\\frac{W}{P}\\right) = N_s\\!\\left(\\frac{W}{P}\\right) \\implies N = N_f, \\; Y = Y_f',
+    // ch7 (2)
+    '\\frac{Y - Y^*}{Y^*} = -\\alpha (u - u^*)',
+    '\\pi = \\pi^e - \\varepsilon (u - u^*)',
+    // ch8 (3)
+    '\\frac{\\Delta Y}{Y} = \\frac{\\Delta A}{A} + \\alpha \\frac{\\Delta K}{K} + (1 - \\alpha)\\frac{\\Delta L}{L}',
+    's f(k^*) = (n + \\delta)k^*',
+    'MPK = n + \\delta',
+  ].map((s) => s.replace(/\s+/g, ''))
+);
+
+function isKeyMacroFormula(tex: string): boolean {
+  return KEY_MACRO_TEX_NORMALIZED.has(tex.replace(/\s+/g, ''));
+}
+
+function wrapDisplayFormula(rendered: string, isKey: boolean): string {
+  const cls = isKey ? 'eq-key' : 'eq-plain';
+  return `<div class="${cls}"><div class="eq-main">${rendered}</div></div>`;
+}
+
 /**
  * Render inline **bold**, *italic*, `code`, \(inline math\), and $$display math$$ statically via KaTeX.
  * Strictly zero external requests, throwOnError: true.
  */
-function renderInline(raw: string, enableHighlight = true): string {
+function renderInline(raw: string, enableHighlight = true, allowKeyFormula = false): string {
   if (!raw) return '';
   const parts: string[] = [];
   const token = (html: string) => {
@@ -298,15 +336,14 @@ function renderInline(raw: string, enableHighlight = true): string {
 
   // 1. Display math $$...$$
   let work = raw.replace(/\$\$([\s\S]*?)\$\$/g, (_m, tex: string) => {
-    const rendered = katex.renderToString(tex.trim(), {
+    const cleanTex = tex.trim();
+    const rendered = katex.renderToString(cleanTex, {
       displayMode: true,
       throwOnError: true,
       output: 'html',
       strict: 'ignore',
     });
-    return token(
-      `<div class="formula-card"><div class="eq-main">${rendered}</div></div>`
-    );
+    return token(wrapDisplayFormula(rendered, allowKeyFormula && isKeyMacroFormula(cleanTex)));
   });
 
   // 2. Inline math \(...\)
@@ -341,7 +378,7 @@ function renderInline(raw: string, enableHighlight = true): string {
   return work.replace(/\u0000HB_(\d+)\u0000/g, (_m, idx: string) => parts[Number(idx)]);
 }
 
-function renderMarkdownBlock(mdRaw: string): string {
+function renderMarkdownBlock(mdRaw: string, allowKeyFormula = false): string {
   const cleaned = mdRaw.replace(/\t==\d+==/g, '').replace(/==\d+==/g, '').replace(/\r\n/g, '\n');
   const lines = cleaned.split('\n');
   const out: string[] = [];
@@ -365,7 +402,7 @@ function renderMarkdownBlock(mdRaw: string): string {
         output: 'html',
         strict: 'ignore',
       });
-      out.push(`<div class="formula-card"><div class="eq-main">${rendered}</div></div>`);
+      out.push(wrapDisplayFormula(rendered, allowKeyFormula && isKeyMacroFormula(tex)));
       i++;
       continue;
     }
@@ -400,7 +437,7 @@ function renderMarkdownBlock(mdRaw: string): string {
     // Tier-4 source intro line
     if (/^-\s*根据/.test(trimmed)) {
       const body = trimmed.replace(/^-\s*/, '');
-      out.push(`<p class="rec-source-lead">${renderInline(body, true)}</p>`);
+      out.push(`<p class="rec-source-lead">${renderInline(body, true, allowKeyFormula)}</p>`);
       i++;
       continue;
     }
@@ -419,7 +456,7 @@ function renderMarkdownBlock(mdRaw: string): string {
       while (i < lines.length && /^-\s+/.test(lines[i].trim())) {
         const itemText = lines[i].trim().replace(/^-\s+/, '');
         if (/^\*[^*]+\*$/.test(itemText) || /^根据/.test(itemText)) break;
-        items.push(`<li>${renderInline(itemText, true)}</li>`);
+        items.push(`<li>${renderInline(itemText, true, allowKeyFormula)}</li>`);
         i++;
       }
       if (items.length > 0) {
@@ -433,7 +470,7 @@ function renderMarkdownBlock(mdRaw: string): string {
       const items: string[] = [];
       while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
         const itemText = lines[i].trim().replace(/^\d+\.\s+/, '');
-        items.push(`<li>${renderInline(itemText, true)}</li>`);
+        items.push(`<li>${renderInline(itemText, true, allowKeyFormula)}</li>`);
         i++;
       }
       out.push(`<ol class="clean-list">${items.join('')}</ol>`);
@@ -441,7 +478,7 @@ function renderMarkdownBlock(mdRaw: string): string {
     }
 
     // Fallback paragraph
-    out.push(`<p>${renderInline(trimmed, true)}</p>`);
+    out.push(`<p>${renderInline(trimmed, true, allowKeyFormula)}</p>`);
     i++;
   }
 
@@ -465,14 +502,14 @@ function renderInlineMath(tex: string): string {
   });
 }
 
-function renderDisplayMath(tex: string): string {
+function renderDisplayMath(tex: string, isKey = false): string {
   const rendered = katex.renderToString(tex, {
     displayMode: true,
     throwOnError: true,
     output: 'html',
     strict: 'ignore',
   });
-  return `<div class="formula-card"><div class="eq-main">${rendered}</div></div>`;
+  return wrapDisplayFormula(rendered, isKey);
 }
 
 function sourceBadgeHtml(cat?: string): string {
@@ -763,7 +800,7 @@ ${renderHlLegend()}
   <details class="derivation" open>
     <summary><span>1. 国民收入五大核算指标换算链（马工程第 9 章）</span></summary>
     <div class="derivation-body">
-      ${renderDisplayMath('\\text{GDP} - \\text{折旧} = \\text{NDP} \\;\\xrightarrow{-\\text{间接税}-\\text{企业转移支付}+\\text{政府补助}}\\; \\text{NI} \\;\\xrightarrow{-\\text{未分配利润}-\\text{公司所得税}-\\text{社保}+\\text{转移支付}+\\text{利息}}\\; \\text{PI} \\;\\xrightarrow{-\\text{个人所得税}-\\text{非税支出}}\\; \\text{DPI}')}
+      ${renderDisplayMath('\\text{GDP} - \\text{折旧} = \\text{NDP} \\;\\xrightarrow{-\\text{间接税}-\\text{企业转移支付}+\\text{政府补助}}\\; \\text{NI} \\;\\xrightarrow{-\\text{未分配利润}-\\text{公司所得税}-\\text{社保}+\\text{转移支付}+\\text{利息}}\\; \\text{PI} \\;\\xrightarrow{-\\text{个人所得税}-\\text{非税支出}}\\; \\text{DPI}', true)}
       <ul class="clean-list">
         <li>${renderInline('易错点：\\(\\text{GNP} = \\text{GDP} + \\text{NFP}\\)（本国要素在国外收入减外国要素在本国收入）；股票债券买卖、二手房转让、政府转移支付均不计入当年 GDP。')}</li>
       </ul>
@@ -1136,7 +1173,7 @@ function buildSectionBody(meta: HandbookSectionMeta, resolveImg: ImgResolver): s
           const coreBadge = q.isCore ? '<span class="tag-core">核心必背</span>' : '';
           return `<div class="rec-topic" id="rec-${q.id}">
   <h4 class="rec-topic-title">${q.id}. ${escapeHtml(cleanTitle)}${coreBadge}</h4>
-  ${renderMarkdownBlock(q.content)}
+  ${renderMarkdownBlock(q.content, true)}
 </div>`;
         })
         .join('\n');
@@ -1656,7 +1693,7 @@ function auditHtml(filePath: string, html: string) {
   if (/\\\(|\\\[|\$\$/.test(noStyleScript)) {
     issues.push('unrendered math delimiter');
   }
-  for (const legacy of ['story-box', 'example-box', 'pitfall-box', 'proof-box', 'math-box', 'volume-banner', 'pill-pitfall']) {
+  for (const legacy of ['story-box', 'example-box', 'pitfall-box', 'proof-box', 'math-box', 'volume-banner', 'pill-pitfall', 'formula-card']) {
     if (new RegExp(`class="[^"]*\\b${legacy}\\b`).test(noStyleScript)) {
       issues.push(`legacy class present: ${legacy}`);
     }

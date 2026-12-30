@@ -88,7 +88,10 @@ async function runTests() {
 
   const sectionIssues = [];
   const globalHlClasses = new Set();
-  const legacyClasses = ['story-box', 'example-box', 'pitfall-box', 'proof-box', 'math-box', 'volume-banner', 'pill-pitfall'];
+  const legacyClasses = ['story-box', 'example-box', 'pitfall-box', 'proof-box', 'math-box', 'volume-banner', 'pill-pitfall', 'formula-card'];
+  const forbiddenFormulaStyle = /#f2fbf5|#15803d|rgba\(\s*21\s*,\s*128\s*,\s*61|class="formula-card"/i;
+  let totalEqKey = 0;
+  let totalEqPlain = 0;
   expectedSections.forEach((id, idx) => {
     const f = `${id}.html`;
     const fp = path.join(sectionsDir, f);
@@ -99,6 +102,9 @@ async function runTests() {
     const html = fs.readFileSync(fp, 'utf-8');
     if (html.includes('<span class="katex-error"')) sectionIssues.push(`${f}: katex-error`);
     if (/<canvas|createElement\(['"]canvas['"]\)/.test(html)) sectionIssues.push(`${f}: legacy canvas`);
+    if (forbiddenFormulaStyle.test(html)) sectionIssues.push(`${f}: legacy green formula-card style`);
+    totalEqKey += (html.match(/class="eq-key"/g) || []).length;
+    totalEqPlain += (html.match(/class="eq-plain"/g) || []).length;
     if (!html.includes('hb-stylus-svg')) sectionIssues.push(`${f}: missing hb-stylus-svg`);
     if (!html.includes('macro_stylus_v1:')) sectionIssues.push(`${f}: missing macro_stylus_v1 key`);
     if (!html.includes(`${idx + 1} / 14`)) sectionIssues.push(`${f}: missing page ${idx + 1} / 14`);
@@ -121,13 +127,14 @@ async function runTests() {
       if (html.includes(ad)) sectionIssues.push(`${f}: watermark/ad leak (${ad})`);
     }
   });
-  assert(sectionIssues.length === 0, `All 14 handbook sections pass Style 1/SVG/KaTeX/offline/ad-free/page checks (${sectionIssues.join('; ')})`);
+  assert(sectionIssues.length === 0, `All 14 handbook sections pass Style 1/SVG/KaTeX/offline/ad-free/page/two-tier formula checks (${sectionIssues.join('; ')})`);
+  assert(totalEqKey === 18 && totalEqPlain === 89 && totalEqPlain > totalEqKey, `All 14 handbook sections use exact two-tier formula split (expected 18 eq-key / 89 eq-plain, got ${totalEqKey} / ${totalEqPlain})`);
   assert(globalHlClasses.size === 10, `All 10 semantic highlight classes are actively used across handbook (got ${globalHlClasses.size}: ${Array.from(globalHlClasses).sort().join(', ')})`);
 
   const hbCss = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-section.css'), 'utf-8');
-  const style1Tokens = ['katex-base', '.chapter-header', '.hl-legend', '.examples-section', '.intuition-note', '.errata-note', '.hl-bg-yellow', '.hl-bg-blue', '.hl-bg-red', '.hl-bg-green', '.hl-bg-purple', '.hl-fg-blue', '.hl-fg-teal', '.hl-fg-green', '.hl-fg-orange', '.hl-fg-magenta'];
+  const style1Tokens = ['katex-base', '--hb-key-line', '.eq-key', '.eq-plain', '.chapter-header', '.hl-legend', '.examples-section', '.intuition-note', '.errata-note', '.hl-bg-yellow', '.hl-bg-blue', '.hl-bg-red', '.hl-bg-green', '.hl-bg-purple', '.hl-fg-blue', '.hl-fg-teal', '.hl-fg-green', '.hl-fg-orange', '.hl-fg-magenta'];
   const missingTokens = style1Tokens.filter((t) => !hbCss.includes(t));
-  assert(missingTokens.length === 0, `handbook-section.css preserves KaTeX 0.19.1 (.katex-base) & defines all Style 1 + 10-color tokens (${missingTokens.join(', ')})`);
+  assert(missingTokens.length === 0 && !forbiddenFormulaStyle.test(hbCss), `handbook-section.css preserves KaTeX 0.19.1, defines Style 1 + 10-color + two-tier formula tokens, and removes green formula-card styles (missing: ${missingTokens.join(', ')})`);
 
   const imgDir = path.join(ROOT_DIR, 'public/handbook/img');
   const expectedImgs = ['circular-flow.png', 'keynesian-cross.png', 'fiscal-ad-shift.jpg', 'lras-neutrality.jpg'];
@@ -136,7 +143,7 @@ async function runTests() {
 
   const fullBookHtml = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/index.html'), 'utf-8');
   const fullBookBad = ['诚邀学', '扫码看答案', 'QQ3201177180', '稀缺资源'].filter((ad) => fullBookHtml.includes(ad));
-  assert(fullBookBad.length === 0, `public/handbook/index.html has zero watermark/ad leaks (${fullBookBad.join(', ')})`);
+  assert(fullBookBad.length === 0 && !forbiddenFormulaStyle.test(fullBookHtml), `public/handbook/index.html has zero watermark/ad leaks and zero green formula-card styles (${fullBookBad.join(', ')})`);
 
   const fontsDir = path.join(ROOT_DIR, 'public/handbook/fonts');
   const woffCount = fs.existsSync(fontsDir)

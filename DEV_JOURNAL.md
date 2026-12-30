@@ -492,3 +492,74 @@ npm run build
 - `verify_suite.mjs`：**55 PASSED, 0 FAILED**（含 10 种高亮类全命中、KaTeX `0.19.1` 保留、零旧式彩框）
 - `npm run build`：PASS（4.41s）
 - 真实无头 Chrome 双视口 E2E（Selenium + CDP `375×812`）：桌面 `ch1`/`ch2`/`ch4`/`ch6`/`models`/`review-summary`/`review-drills`/`past-papers` 全部 `katexErr=0`、`canvases=0`、`legacy=0`、`images=100% loaded`、`tailGap=107px`、SVG 批注持久化 `stored_len=89 / paths_after_reload=1`；手机真实 `375×812` 下 `ch2`/`models`/`past-papers` 均为 `scrollW=375 === innerW=375`；两端控制台 SEVERE 报错均为 `[]`。
+
+
+---
+
+## 第 7 轮 [2026-12-30 12:48]：14 节离线讲义公式升级为两级紧贴细框排版（方案 1，v2.1.1）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 用户要求将《宏观经济学》讲义与《保险精算学》一并切换为与《计量经济学》相同的**方案 1（紧贴细框两级公式排版）**。
+- 目标：在源码生成器 `scripts/build_handbook.ts` 与共享样式 `handbook-section.css` 中彻底移除绿底 `.formula-card`，将核心必背公式标记为 `.eq-key`（紧贴 `1px solid` 细框、透明底），其余推导、数值代入与历年真题过程算式全部设为 `.eq-plain`（素颜居中），并重新生成 14 节分章、合订本 `index.html` 及单文件离线副本。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- 更新 [handbook-section.css](file:///e:/workspace/macroeconomics-study-console/public/handbook/handbook-section.css)：保留第 1 行 KaTeX `0.19.1` 压缩样式不变；新增 `--hb-key-line`（浅色 `#475569` / 暗色 `#64748b`）；删除 `.formula-card` 的 `#f2fbf5` / `#15803d` / `rgba(21, 128, 61, 0.14)` / `#4ade80` 规则，改为 `.hl-eq-box-chip`、`.eq-plain` 与 `.eq-key`（移动端 `<=720px` 设 `width: 100%; padding: 10px 12px;`）；同步更新打印媒体查询。
+- 更新 [build_handbook.ts](file:///e:/workspace/macroeconomics-study-console/scripts/build_handbook.ts)：
+  - 新增 `KEY_MACRO_TEX_NORMALIZED`（17 条 `src/data/macroeconomicsData.ts` 核心理论公式的去空白规范化集合）、`isKeyMacroFormula()` 与 `wrapDisplayFormula()`；
+  - 为 `renderInline()`、`renderMarkdownBlock()` 新增 `allowKeyFormula` 开关（仅在 `ch1–ch8` 第一部分 `rec-topic` 中开启），为 `renderDisplayMath()` 新增 `isKey` 参数（仅在 `review-summary` 的国民收入五指标换算链传 `true`）；
+  - 更新 `renderHlLegend()` 将“柔绿底 核心公式结论”改为“细框公式 核心必背公式（其余公式素颜居中）”；在 `auditHtml()` 中把 `formula-card` 加入禁用类列表。
+- 更新 [verify_suite.mjs](file:///e:/workspace/macroeconomics-study-console/verify_suite.mjs)：断言 `handbook-section.css`、14 个分章及 `index.html` 零 `#f2fbf5` / `#15803d` / `rgba(21, 128, 61` / `class="formula-card"`，并精确校验 `18 eq-key / 89 eq-plain`。
+- 更新版本 [package.json](file:///e:/workspace/macroeconomics-study-console/package.json)（`2.1.0` → `2.1.1`）与 [README.md](file:///e:/workspace/macroeconomics-study-console/README.md)。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题现象**：首次重编 `build_handbook.ts` 后仅命中 `4` 个 `.eq-key`（预期 `18` 个）；补齐列表项与段落透传后命中 `17` 个，仅 `ch2.html` 的支出法 GDP 公式仍为 `.eq-plain`。
+- **根本原因 (RCA)**：`renderMarkdownBlock()` 中只有独立行 `$$...$$` 分支透传了 `allowKeyFormula`，而列表项（`<li>`）、有序列表、普通段落（`<p>`）以及 `rec-source-lead`（`/^-\s*根据/`）调用 `renderInline(text, true)` 时遗漏了第 3 个参数 `allowKeyFormula`。
+- **具体解法**：将 `allowKeyFormula` 透传至 `renderMarkdownBlock()` 内全部 4 处正文 `renderInline()` 调用（`rec-source-lead`、无序列表、有序列表、段落），重新构建后精确命中 `18 eq-key + 89 eq-plain`（`ch2: 3`, `ch3: 4`, `ch4: 2`, `ch5: 2`, `ch6: 1`, `ch7: 2`, `ch8: 3`, `review-summary: 1`）。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    Data["macroeconomicsData.ts<br/>核心公式 & 推导"] --> Gate{"allowKeyFormula<br/>&& isKeyMacroFormula?"}
+    Gate -->|是 (17 处)| Key["div.eq-key (紧贴 1px 细框)"]
+    Gate -->|否 (89 处)| Plain["div.eq-plain (素颜居中)"]
+    RS["review-summary<br/>五指标换算链 (isKey=true)"] --> Key
+    Total["全册 107 公式"] --- Stats["18 .eq-key (16.8%)<br/>89 .eq-plain (83.2%)"]
+```
+
+**机制解析**：通过显式白名单与区域开关双层控制，确保只有第一章至第八章正文精讲与总表中的核心理论式进入细框，真题计算（`past-papers` 31 式）、习题演练（`review-drills` 6 式）与例题过程保持素颜干净。
+
+```mermaid
+sequenceDiagram
+    participant T as build_handbook.ts
+    participant S as public/handbook/sections/*.html
+    participant I as public/handbook/index.html
+    participant O as 单文件离线副本
+    participant Q as verify_suite.mjs
+    T->>S: 生成 14 节独立 HTML (eq-key/eq-plain)
+    T->>I: 生成全本合订 HTML (18/89)
+    T->>O: 内联 CSS + Base64 字体生成离线 HTML
+    Q-->>S: 校验 0 formula-card & 18/89 分布
+    Q-->>I: 校验 0 绿底残留 & 10 色高亮全命中
+```
+
+**机制解析**：修改集中在源码构建脚本与共享 CSS，一次重编同步更新分章 iframe、全本合订本和单文件离线 HTML 副本三套交付产物，并由 `verify_suite.mjs` 固化防回退门禁。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- `past-papers.html`（31 个计算式）与 `types.html`（7 个演算式）全部回归素颜排版，避免整页被绿底色块切碎。
+- 刷新 [desktop-handbook-ppt.png](file:///e:/workspace/macroeconomics-study-console/docs/images/desktop-handbook-ppt.png)、[desktop-handbook-style1-dark.png](file:///e:/workspace/macroeconomics-study-console/docs/images/desktop-handbook-style1-dark.png) 与 [mobile-handbook-style1.png](file:///e:/workspace/macroeconomics-study-console/docs/images/mobile-handbook-style1.png)；真实 `375×812` 手机端长公式在框内独立横滑，整页零溢出。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+```powershell
+Set-Location 'e:\workspace\macroeconomics-study-console'
+.\node_modules\.bin\tsx.cmd scripts/build_handbook.ts
+npx tsc --noEmit
+.\node_modules\.bin\tsx.cmd tests/verifyData.ts
+.\node_modules\.bin\tsx.cmd tests/verifyHomeworkHierarchy.ts
+.\node_modules\.bin\tsx.cmd tests/verifyPracticeUI.tsx
+.\node_modules\.bin\tsx.cmd verify_suite.mjs
+npm run build
+```
+- `build_handbook.ts`：PASS，14 节 + `index.html`（1,361,894 bytes）+ 单文件离线副本（2,347,230 bytes），`18 eq-key + 89 eq-plain`，`0 audit issues`。
+- `tsc --noEmit` PASS；`verifyData`: `29 passed, 0 failed`；`verifyHomeworkHierarchy`: `8 PASSED, 0 FAILED`；`verifyPracticeUI`: `82 PASSED, 0 FAILED`；`verify_suite.mjs`: `56 PASSED, 0 FAILED`；`vite build` `17.36s`。
+- 无头 Chrome 双端 QA：桌面 `ch2`（`3/12`）、`ch3`（`4/11`）、`ch4`（`2/4`）、`ch5`（`2/6`）、`ch8`（`3/2`）、`past-papers`（`0/31`）、`index.html`（`18/89`）全部 `greenCards=0`、`katexErr=0`、`plainBad=0`、`keyBad=0`；暗色 `ch2` 边框色实测 `1px solid rgb(100, 116, 139)`；SVG 批注刷新持久化 `paths_after_reload=1`；真 CDP `375×812` 移动端 `ch2`/`ch3`/`past-papers` 均为 `scrollW=375 === innerW=375`（仅忽略无害的 `favicon.ico` 404）。

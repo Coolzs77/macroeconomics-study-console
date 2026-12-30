@@ -1,7 +1,7 @@
 # 《宏观经济学》备考控制台
 
-![Version](https://img.shields.io/badge/version-2.1.0-blue)
-![Updated](https://img.shields.io/badge/updated-2026--12--29-emerald)
+![Version](https://img.shields.io/badge/version-2.1.1-blue)
+![Updated](https://img.shields.io/badge/updated-2026--12--30-emerald)
 ![React](https://img.shields.io/badge/React-18.3-61dafb)
 ![Vite](https://img.shields.io/badge/Vite-6.4-646cff)
 ![KaTeX](https://img.shields.io/badge/KaTeX-0.19-329999)
@@ -54,7 +54,7 @@ flowchart LR
 | :---: | :---: |
 | ![桌面端控制台讲义](docs/images/desktop-handbook.png) | ![移动端讲义Style1](docs/images/mobile-handbook-style1.png) |
 
-## 核心功能（v2.1.0）
+## 核心功能（v2.1.1）
 
 - **全书速记（55 条）**：覆盖全部 6 章课堂 PPT 知识点（含思想演变、存量流量/PPI、紧缩/膨胀缺口、MEC 贴现与托宾 q、IS-LM 政策乘数与两大极端、劳动市场均衡与三大市场一般均衡）及第 7–8 章考纲补齐；默认无遮挡阅读，二轮可开启 M2 试卷填空下划线遮罩。
 - **典型例题（14 题）**：四级缩进层级解析，含 2025–26 A 卷比例税三部门计算与 2018–19 A 卷垂直 IS 无挤出陷阱题。
@@ -94,6 +94,7 @@ npm run deploy
 
 | 版本 | 日期 | 说明 |
 | :--- | :--- | :--- |
+| `v2.1.1` | 2026-12-30 | 移除 14 节离线讲义、`index.html` 与单文件离线 HTML 中的绿底 `.formula-card` 样式（`#f2fbf5` / `#15803d`），改为与《计量经济学》一致的**两级公式排版（方案 1：紧贴细框）**：全册 107 个展示公式拆分为 **18 个 `.eq-key` 细框核心必背公式**（`16.8%`）与 **89 个 `.eq-plain` 素颜居中公式**（`83.2%`），在 `scripts/build_handbook.ts` 中通过 `KEY_MACRO_TEX_NORMALIZED` 与 `allowKeyFormula` 开关精确控制，同步更新 `verify_suite.mjs` 防回退门禁并刷新浅/暗色与移动端 `375×812` 实机截图。 |
 | `v2.1.0` | 2026-12-29 | 14 节离线讲义、全本 `index.html` 与单文件离线 HTML 全面升级至 **Style 1（计量精粹·舒展纸感版 + 10 色语义高亮法则）**：移除全部旧式堆叠彩框，启用 `15.2px` / `1.98` 行高留白、可展开 2×5 十色图例、浅/暗双模式高对比高亮、章末正文与例题分离排版（第 2–8 章）及三线表统一规范；保留 KaTeX `0.19.1` CSS 与纯矢量 SVG 手写层，同步更新 `/course-study-console` 技能规范。 |
 | `v2.0.0` | 2026-12-29 | 升级至 Scheme-1 扁平文具风、T2 页签、M2 遮罩、L4 统一卡片头、纯 SVG 矢量批注与 `dweet.cc` 同步；融合《重点知识点超全整理》DOCX（4 张核验配图）与 81 页《第一部分 复习总结》PDF（模拟卷一/二与 4 套西农本科真题），按姜雅莉老师课堂 PPT 顺序编排并**逐页补齐 540 页 PPT 全部剩余专题（`#49`–`#55`）**，合计 **250 条**题库 + 3 卷 14 节离线讲义 + 2.3 MB 单文件离线 HTML 副本。 |
 | `v1.0.0` | 2026-12-24 | 完成 40 份课迹 PPTX 去重分章（540 页 → 6 章 PPTX/PDF）、8 章 176 条基础题库、100 分模考与离线 Markdown 导出。 |
