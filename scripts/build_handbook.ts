@@ -1593,6 +1593,7 @@ function buildSectionHtml(meta: HandbookSectionMeta, idx: number, total: number)
 <title>${escapeHtml(meta.label)} · 宏观经济学讲义</title>
 <link rel="stylesheet" href="../handbook-section.css" />
 <link rel="stylesheet" href="../handbook-themes.css" />
+<link rel="stylesheet" href="../handbook-annotations.css" />
 </head>
 <body>
   <div class="sec-wrap">
@@ -1612,6 +1613,7 @@ ${bodyHtml}
   </div>
 ${buildSyncAndStylusScript(meta.id)}
 <script src="../handbook-themes.js"></script>
+<script src="../handbook-annotations.js"></script>
 </body>
 </html>
 `;
@@ -1633,10 +1635,10 @@ function buildFullBookHtml(resolveImg: ImgResolver, inlineCss?: string, inlineTh
 
   const styleTag = inlineCss
     ? `<style>\n${inlineCss}\n</style>`
-    : `<link rel="stylesheet" href="./handbook-section.css" />\n<link rel="stylesheet" href="./handbook-themes.css" />`;
+    : `<link rel="stylesheet" href="./handbook-section.css" />\n<link rel="stylesheet" href="./handbook-themes.css" />\n<link rel="stylesheet" href="./handbook-annotations.css" />`;
   const themeJsTag = inlineThemeJs
     ? `<script>\n${inlineThemeJs}\n</script>`
-    : `<script src="./handbook-themes.js"></script>`;
+    : `<script src="./handbook-themes.js"></script>\n<script src="./handbook-annotations.js"></script>`;
 
   return `<!DOCTYPE html>
 <html lang="zh-CN" data-paper="default" data-font="system" data-dark="false" data-hb-theme="hobonichi">

@@ -57,6 +57,8 @@ async function runTests() {
     'public/handbook/handbook-section.css',
     'public/handbook/handbook-themes.css',
     'public/handbook/handbook-themes.js',
+    'public/handbook/handbook-annotations.css',
+    'public/handbook/handbook-annotations.js',
     'src/data/handbookThemes.ts',
     'docs/宏观经济学_期末复习全书汇总.md',
   ];
@@ -89,6 +91,33 @@ async function runTests() {
   const obsoleteCh = sectionFiles.filter((f) => /^ch(9|1[0-6])\.html$/.test(f));
   assert(obsoleteCh.length === 0, `No obsolete ch9..ch16.html files remain (${obsoleteCh.join(', ')})`);
 
+  const annoCss = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-annotations.css'), 'utf-8');
+  assert(
+    !annoCss.includes('transition: all') &&
+      !annoCss.includes('transition:all') &&
+      !annoCss.includes('ease-in;') &&
+      !annoCss.includes('ease-in ') &&
+      !annoCss.includes('scale(0)') &&
+      annoCss.includes('cubic-bezier(0.23, 1, 0.32, 1)') &&
+      annoCss.includes('cubic-bezier(0.32, 0.72, 0, 1)') &&
+      annoCss.includes('@media (hover: hover) and (pointer: fine)') &&
+      annoCss.includes('@media (prefers-reduced-motion: reduce)') &&
+      annoCss.includes('html[data-dark="true"]') &&
+      annoCss.includes('html.dark'),
+    'handbook-annotations.css passes /animate audit and supports both data-dark and .dark'
+  );
+  const annoJs = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-annotations.js'), 'utf-8');
+  const idxHtmlAnno = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/index.html'), 'utf-8');
+  assert(
+    annoJs.includes("COURSE_ID = 'macroeconomics'") &&
+      annoJs.includes("hb_text_anno_v1:") &&
+      annoJs.includes('HANDBOOK_ANNO_STATE') &&
+      annoJs.includes('HANDBOOK_ANNO_DRAWER_TOGGLE') &&
+      idxHtmlAnno.includes('handbook-annotations.css') &&
+      idxHtmlAnno.includes('handbook-annotations.js'),
+    'handbook-annotations.js scopes storage key to macroeconomics and index.html wires annotation assets'
+  );
+
   const sectionIssues = [];
   const globalHlClasses = new Set();
   const legacyClasses = ['story-box', 'example-box', 'pitfall-box', 'proof-box', 'math-box', 'volume-banner', 'pill-pitfall', 'formula-card'];
@@ -113,6 +142,8 @@ async function runTests() {
     if (!html.includes('data-hb-theme="hobonichi"')) sectionIssues.push(`${f}: missing data-hb-theme`);
     if (!html.includes('handbook-themes.css')) sectionIssues.push(`${f}: missing handbook-themes.css`);
     if (!html.includes('handbook-themes.js')) sectionIssues.push(`${f}: missing handbook-themes.js`);
+    if (!html.includes('handbook-annotations.css')) sectionIssues.push(`${f}: missing handbook-annotations.css`);
+    if (!html.includes('handbook-annotations.js')) sectionIssues.push(`${f}: missing handbook-annotations.js`);
     if (!html.includes(`${idx + 1} / 14`)) sectionIssues.push(`${f}: missing page ${idx + 1} / 14`);
     if (/(?:src|href)=["']https?:\/\//i.test(html)) sectionIssues.push(`${f}: external CDN link`);
     if (!html.includes('class="chapter-header"')) sectionIssues.push(`${f}: missing chapter-header`);

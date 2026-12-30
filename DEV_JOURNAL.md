@@ -738,3 +738,62 @@ stateDiagram-v2
   python "C:\Users\86166\.gemini\antigravity\brain\0ce36a4f-2c51-453d-a433-a55f753bd4aa\scratch\verify_all3_themes.py"
   ```
 - 实测结果：`verifyData` `29 passed, 0 failed`；`verifyPracticeUI` `87 PASSED, 0 FAILED`；`verify_suite.mjs` `61 PASSED, 0 FAILED`；`vite build` 通过（`index-BglIQ4qS.js`）；Chrome E2E 全部通过（`SEVERE logs: []`，`22→20.2px` / `14→12.2px` / `17→15.2px`）。
+
+
+---
+
+## 第 11 轮 [2026-12-30 15:36]：讲义上线划词批注系统（2. 右侧眉批纸 + 柔彩 Mildliner，v2.4.0）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 用户选定 **「2. 右侧眉批纸 + 柔彩 (Mildliner)」** 方案，要求同步接入《宏观经济学》控制台（14 节分章 HTML 与整本 `index.html`）并更新构建脚本模板与线上部署。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- 新增 [handbook-annotations.css](file:///e:/workspace/macroeconomics-study-console/public/handbook/handbook-annotations.css)（`23,439B`）与 [handbook-annotations.js](file:///e:/workspace/macroeconomics-study-console/public/handbook/handbook-annotations.js)（`51,656B`），设置 `COURSE_ID = 'macroeconomics'`，存储键 `hb_text_anno_v1:macroeconomics:<pageKey>`。
+- 幂等注入 `public/handbook/index.html` 与 `public/handbook/sections/*.html`（14 节，共 15 页），并同步更新 [build_handbook.ts](file:///e:/workspace/macroeconomics-study-console/scripts/build_handbook.ts) 生成模板，确保后续重建讲义不会丢失批注资源引用。
+- 更新 [HandbookCanvas.tsx](file:///e:/workspace/macroeconomics-study-console/src/components/HandbookCanvas.tsx) 新增「划词」工具栏按钮及双向消息通信。
+- 更新 [verify_suite.mjs](file:///e:/workspace/macroeconomics-study-console/verify_suite.mjs)、[verifyPracticeUI.tsx](file:///e:/workspace/macroeconomics-study-console/tests/verifyPracticeUI.tsx)、[package.json](file:///e:/workspace/macroeconomics-study-console/package.json)（`2.4.0`）与 [README.md](file:///e:/workspace/macroeconomics-study-console/README.md)。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题现象**：首轮 `verify_suite.mjs` 断言字面量 `hb_text_anno_v1:macroeconomics:` 失败。
+- **根本原因 (RCA)**：运行脚本通过 `COURSE_ID` 动态拼接 `STORAGE_KEY`。
+- **具体解法**：调整断言为校验 `COURSE_ID = 'macroeconomics'`、`hb_text_anno_v1:` 前缀及消息事件名。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart LR
+    Gen["scripts/build_handbook.ts"] --> HTML["14 分章 HTML + index.html"]
+    HTML --> CSS["handbook-annotations.css<br/>(风格2 + 柔彩)"]
+    HTML --> JS["handbook-annotations.js<br/>(macroeconomics)"]
+    JS <-->|"HANDBOOK_ANNO_*"| Canvas["HandbookCanvas.tsx"]
+```
+
+- **核心流向与节点拆解**：从源头构建脚本 `build_handbook.ts` 到产物 HTML、独立 CSS/JS 与 React 外壳形成完整闭环。
+- **条件决策与异常分支**：独立打开单个章节 HTML 时自动挂载悬浮「划词」按钮，控制台内嵌模式下则交由顶部工具栏统一控制。
+- **底层架构收益**：避免后续重跑 `build_handbook.ts` 覆盖掉批注引入标签，保证维护一致性。
+
+```mermaid
+flowchart TD
+    Sel["选区结束 mouseup / touchend"] --> Check{"手写批注是否激活?"}
+    Check -- "是" --> Skip["忽略本次划词"]
+    Check -- "否" --> Merge["同行等高矩形合并 + 移除原生选区"]
+    Merge --> Pop["弹出纯图标工具条 / 无边框书写卡"]
+    Pop --> Save["更新 mark.u-anno + 右侧眉批纸 + localStorage"]
+```
+
+- **核心流向与节点拆解**：所有划词事件先经过手写模式互斥检测，再合并矩形并弹出工具条，最终同步更新正文标记、眉批与本地存储。
+- **条件决策与异常分支**：手写模式下直接旁路划词逻辑，避免画笔与文本选择冲突。
+- **底层架构收益**：两条批注链路（矢量手写与划词眉批）可在同一页面共存且互不干扰。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 全部 14 节讲义与整本 `index.html` 均已通过 `/animate` 静态审计与零外部 CDN 校验。
+- 实测默认桌面布局下 iframe 宽度 `1098px`，右侧眉批纸对齐误差 `-4px`，移动端 `375×812` 零横向溢出。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- 执行命令：
+  ```powershell
+  Set-Location "e:\workspace\macroeconomics-study-console"
+  npx tsc --noEmit; npx tsx tests/verifyData.ts; npx tsx tests/verifyPracticeUI.tsx; npx tsx verify_suite.mjs; npm run build
+  python "C:\Users\86166\.gemini\antigravity\brain\0ce36a4f-2c51-453d-a433-a55f753bd4aa\scratch\verify_all3_annotations.py"
+  ```
+- 实测结果：`verifyData` `29 passed, 0 failed`；`verifyPracticeUI` `88 PASSED, 0 FAILED`；`verify_suite.mjs` `65 PASSED, 0 FAILED`；`vite build` 完成（`index-CBo3cxbH.js`、`HandbookCanvas-DQyAkUrv.js`）；Chrome E2E 实测 `iframeW=1098px`、细框批注零位移 `dx=0.0px, dy=0.0px`、眉批对齐 `deltaY=-4px`、`drawer: ['§1.1 第一节 宏观经济学的研究对象与方法1']`、刷新恢复 `划词 (1)`、`SEVERE logs: []`、移动端 `375×812` 零溢出（外 `[375, 375]`、内 `[331, 331]`）。
