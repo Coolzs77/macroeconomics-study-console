@@ -1,6 +1,6 @@
 # 《宏观经济学》备考控制台
 
-![Version](https://img.shields.io/badge/version-2.1.1-blue)
+![Version](https://img.shields.io/badge/version-2.2.0-blue)
 ![Updated](https://img.shields.io/badge/updated-2026--12--30-emerald)
 ![React](https://img.shields.io/badge/React-18.3-61dafb)
 ![Vite](https://img.shields.io/badge/Vite-6.4-646cff)
@@ -94,6 +94,7 @@ npm run deploy
 
 | 版本 | 日期 | 说明 |
 | :--- | :--- | :--- |
+| `v2.2.0` | 2026-12-30 | 全本讲义（14 节 + `index.html` + 单文件离线 HTML 副本）上线 **5 套可切换主题**（工具栏新增「主题」下拉按钮 + 独立新窗口悬浮钮，默认 `ほぼ日方格`）：完整还原 `hobonichi`（18px 暖米方格 + 砖红点缀 + 暖粉边注）与 `washi`（32px 横线纸 + 顶部条纹胶带 + 贴胶黄便利贴），升级 `minimal` 为严格红/绿/蓝三色学术风，并保留 `mildliner`（5色）与 `classic10`（10色 + 原版 7 纸张联动）；同步适配暗色模式、动态图例与打印洁白模式，保持两级紧贴细框公式与 375px 零溢出。 |
 | `v2.1.1` | 2026-12-30 | 移除 14 节离线讲义、`index.html` 与单文件离线 HTML 中的绿底 `.formula-card` 样式（`#f2fbf5` / `#15803d`），改为与《计量经济学》一致的**两级公式排版（方案 1：紧贴细框）**：全册 107 个展示公式拆分为 **18 个 `.eq-key` 细框核心必背公式**（`16.8%`）与 **89 个 `.eq-plain` 素颜居中公式**（`83.2%`），在 `scripts/build_handbook.ts` 中通过 `KEY_MACRO_TEX_NORMALIZED` 与 `allowKeyFormula` 开关精确控制，同步更新 `verify_suite.mjs` 防回退门禁并刷新浅/暗色与移动端 `375×812` 实机截图。 |
 | `v2.1.0` | 2026-12-29 | 14 节离线讲义、全本 `index.html` 与单文件离线 HTML 全面升级至 **Style 1（计量精粹·舒展纸感版 + 10 色语义高亮法则）**：移除全部旧式堆叠彩框，启用 `15.2px` / `1.98` 行高留白、可展开 2×5 十色图例、浅/暗双模式高对比高亮、章末正文与例题分离排版（第 2–8 章）及三线表统一规范；保留 KaTeX `0.19.1` CSS 与纯矢量 SVG 手写层，同步更新 `/course-study-console` 技能规范。 |
 | `v2.0.0` | 2026-12-29 | 升级至 Scheme-1 扁平文具风、T2 页签、M2 遮罩、L4 统一卡片头、纯 SVG 矢量批注与 `dweet.cc` 同步；融合《重点知识点超全整理》DOCX（4 张核验配图）与 81 页《第一部分 复习总结》PDF（模拟卷一/二与 4 套西农本科真题），按姜雅莉老师课堂 PPT 顺序编排并**逐页补齐 540 页 PPT 全部剩余专题（`#49`–`#55`）**，合计 **250 条**题库 + 3 卷 14 节离线讲义 + 2.3 MB 单文件离线 HTML 副本。 |

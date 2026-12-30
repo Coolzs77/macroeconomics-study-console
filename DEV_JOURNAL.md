@@ -563,3 +563,70 @@ npm run build
 - `build_handbook.ts`：PASS，14 节 + `index.html`（1,361,894 bytes）+ 单文件离线副本（2,347,230 bytes），`18 eq-key + 89 eq-plain`，`0 audit issues`。
 - `tsc --noEmit` PASS；`verifyData`: `29 passed, 0 failed`；`verifyHomeworkHierarchy`: `8 PASSED, 0 FAILED`；`verifyPracticeUI`: `82 PASSED, 0 FAILED`；`verify_suite.mjs`: `56 PASSED, 0 FAILED`；`vite build` `17.36s`。
 - 无头 Chrome 双端 QA：桌面 `ch2`（`3/12`）、`ch3`（`4/11`）、`ch4`（`2/4`）、`ch5`（`2/6`）、`ch8`（`3/2`）、`past-papers`（`0/31`）、`index.html`（`18/89`）全部 `greenCards=0`、`katexErr=0`、`plainBad=0`、`keyBad=0`；暗色 `ch2` 边框色实测 `1px solid rgb(100, 116, 139)`；SVG 批注刷新持久化 `paths_after_reload=1`；真 CDP `375×812` 移动端 `ch2`/`ch3`/`past-papers` 均为 `scrollW=375 === innerW=375`（仅忽略无害的 `favicon.ico` 404）。
+
+
+## 第 8 轮 [2026-12-30 13:45]：14 节离线讲义上线 5 套可切换主题与工具栏「主题」下拉按钮（v2.2.0）
+
+### 1. 本轮需求与目标 (User Intent & Goal)
+- 将经离线预览确认的 5 套讲义主题（默认 `hobonichi` ほぼ日方格图二原版、`washi` 暖和纸胶带图一原版、`minimal` 红绿蓝三色学术极简、`mildliner` 5 色斑马划线、`classic10` 原版十色）与工具栏「主题」下拉按钮同步上线至《宏观经济学》备考控制台（14 节分章 + 全本 `index.html` + 单文件离线 HTML 副本）。
+- 保留 `v2.1.1` 的两级紧贴细框公式（`18 eq-key + 89 eq-plain`、零绿底卡片）、4 张核验配图、纯矢量 `<svg>` 批注层与零水印红线。
+
+### 2. 核心技术实现与代码改动 (Implementation & Changes)
+- 新增 [src/data/handbookThemes.ts](file:///e:/workspace/macroeconomics-study-console/src/data/handbookThemes.ts)、[public/handbook/handbook-themes.css](file:///e:/workspace/macroeconomics-study-console/public/handbook/handbook-themes.css) 与 [public/handbook/handbook-themes.js](file:///e:/workspace/macroeconomics-study-console/public/handbook/handbook-themes.js)。
+- 修改 [scripts/build_handbook.ts](file:///e:/workspace/macroeconomics-study-console/scripts/build_handbook.ts)：
+  - `buildSectionHtml` 与 `buildFullBookHtml` 根节点增加 `data-hb-theme="hobonichi"`，引入 `handbook-themes.css` 与 `handbook-themes.js`；
+  - 构建 `E:\Downloads\文档类\第二学位\宏观经济学\宏观经济学_复习总结与精编讲义.html` 单文件离线副本时，自动将 `handbook-themes.css` 与 `handbook-themes.js` 内联嵌入，保证单文件离线双击打开也可自由切换 5 套主题。
+- 重新执行 `npx tsx scripts/build_handbook.ts`，14 节分章 + `index.html` + 2.39 MB 离线单文件副本均通过 `auditHtml`（`0 audit issues`）。
+- 修改 [src/components/HandbookCanvas.tsx](file:///e:/workspace/macroeconomics-study-console/src/components/HandbookCanvas.tsx)：右侧工具栏新增「主题 · 方格」下拉按钮（持久化键 `study_handbook_theme_v1`），同步发送 `HANDBOOK_THEME_SYNC`。
+- 更新 [tests/verifyPracticeUI.tsx](file:///e:/workspace/macroeconomics-study-console/tests/verifyPracticeUI.tsx)、[verify_suite.mjs](file:///e:/workspace/macroeconomics-study-console/verify_suite.mjs)、[package.json](file:///e:/workspace/macroeconomics-study-console/package.json)（`2.1.1` → `2.2.0`）与 [README.md](file:///e:/workspace/macroeconomics-study-console/README.md)。
+
+### 3. 遇到问题、根因分析与解决方案 (Issues, RCA & Fixes)
+- **问题现象（单文件离线副本需保持零外部文件依赖）**：若 `buildFullBookHtml` 对离线副本仍输出外链 `<link href="./handbook-themes.css">` 与 `<script src="./handbook-themes.js">`，用户直接双击 `Downloads` 目录下的 HTML 时将丢失主题样式与切换按钮。
+  - **根本原因 (RCA)**：离线副本与站点 `public/handbook/` 不在同一目录。
+  - **具体解法**：在 `buildInlinedCssWithFonts()` 中追加读取 `handbook-themes.css`，并在 `buildFullBookHtml()` 增加 `inlineThemeJs` 参数将 `handbook-themes.js` 内联至 `</body>` 前，生成 2,393,504 字节完全自包含 HTML。
+
+### 4. 架构与机制演进图 (Architectural Evolution Diagram)
+
+```mermaid
+flowchart TD
+    SRC["scripts/build_handbook.ts"] --> SEC["14 节 sections/*.html (外链 themes CSS/JS)"]
+    SRC --> IDX["public/handbook/index.html (外链 themes CSS/JS)"]
+    SRC --> ONE["Downloads 单文件离线副本 (内联 themes CSS/JS + Base64 字体/图)"]
+    SEC --> HC["HandbookCanvas.tsx 「主题」下拉按钮"]
+    IDX --> HC
+    ONE --> FAB["独立悬浮切换钮 (.hb-theme-fab)"]
+```
+
+**图 1 解析**：
+- **双轨构建**：站点版使用外链共享 `handbook-themes.css` / `handbook-themes.js` 保持分章轻量；单文件离线副本自动内联两文件，在任意设备断网双击即可使用 5 套主题与悬浮切换器。
+- **审计闭环**：全部产物均通过 `auditHtml` 与 `verify_suite.mjs`，确保 `18 eq-key + 89 eq-plain`、零水印、零 CDN、100% 离线字体。
+
+```mermaid
+flowchart LR
+    DEF["默认 hobonichi (18px 暖米方格)"] --> PICK["点击工具栏「主题」/ 悬浮钮"]
+    PICK --> W["washi (32px 横线 + 条纹胶带 + 黄便利贴)"]
+    PICK --> M["minimal (白纸 + 红/绿/蓝三色)"]
+    PICK --> L["mildliner (5 色半高底涂)"]
+    PICK --> C["classic10 (原版 10 色 + 7 纸张联动)"]
+```
+
+**图 2 解析**：
+- **主题覆盖**：在 `ch1.html` 的 `资料范围` 卡片上，`hobonichi` 显示砖红暖粉左线卡片，`washi` 显示左上角贴胶淡黄便利贴，`minimal` 去掉所有荧光底块并严格以红/绿/蓝三色呈现语义重点。
+
+### 5. 优化改进与体验打磨 (Improvements & Enhancements)
+- 工具栏移动端收折与三门课统一：375×812 视口下外层 `375/375`、讲义 `iframe` 内部 `331/331`，零横向溢出。
+- 4 张核验配图（如循环流量图 `circular-flow.png`）在 `hobonichi` / `washi` / `minimal` 浅色与暗色下边框、留白与圆角协调一致。
+
+### 6. 验证结果与可复现方法 (Verification & Reproduction)
+- 命令与真实输出：
+  ```powershell
+  Set-Location e:\workspace\macroeconomics-study-console
+  npx tsx scripts/build_handbook.ts        # [HANDBOOK PASS] Built 14 sections + full-book index.html with 0 audit issues.
+  npx tsc --noEmit                         # 退出码 0
+  npx tsx tests/verifyData.ts              # Summary: 29 passed, 0 failed.
+  npx tsx tests/verifyHomeworkHierarchy.ts # Summary: 8 PASSED, 0 FAILED
+  npx tsx tests/verifyPracticeUI.tsx       # PRACTICE UI AUDIT: 84 PASSED, 0 FAILED
+  node verify_suite.mjs                    # QA Suite Finished: 60 PASSED, 0 FAILED
+  npm run build                            # built in 3.91s
+  ```
+- 无头 Chrome E2E（`verify_all3_themes.py`）：default `hobonichi` ✅、`washi` (`localStorage: washi`) ✅、`minimal` ✅、full-book `minimal` 继承 ✅、full-book dark `hobonichi` ✅、standalone FAB visible `True`、`SEVERE logs: []`、mobile `outer=[375, 375]` / `iframe=[331, 331]`。

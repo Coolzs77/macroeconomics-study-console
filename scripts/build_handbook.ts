@@ -1586,12 +1586,13 @@ function buildSectionHtml(meta: HandbookSectionMeta, idx: number, total: number)
     : '<div style="flex:0 1 48%;"></div>';
 
   return `<!DOCTYPE html>
-<html lang="zh-CN" data-paper="default" data-font="system" data-dark="false">
+<html lang="zh-CN" data-paper="default" data-font="system" data-dark="false" data-hb-theme="hobonichi">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>${escapeHtml(meta.label)} · 宏观经济学讲义</title>
 <link rel="stylesheet" href="../handbook-section.css" />
+<link rel="stylesheet" href="../handbook-themes.css" />
 </head>
 <body>
   <div class="sec-wrap">
@@ -1610,12 +1611,13 @@ ${bodyHtml}
     </article>
   </div>
 ${buildSyncAndStylusScript(meta.id)}
+<script src="../handbook-themes.js"></script>
 </body>
 </html>
 `;
 }
 
-function buildFullBookHtml(resolveImg: ImgResolver, inlineCss?: string): string {
+function buildFullBookHtml(resolveImg: ImgResolver, inlineCss?: string, inlineThemeJs?: string): string {
   const tocLinks = HANDBOOK_SECTIONS.map(
     (s, idx) =>
       `<li><a href="#${s.id}"><strong>${idx + 1}.</strong> ${escapeHtml(s.label)}</a></li>`
@@ -1631,10 +1633,13 @@ function buildFullBookHtml(resolveImg: ImgResolver, inlineCss?: string): string 
 
   const styleTag = inlineCss
     ? `<style>\n${inlineCss}\n</style>`
-    : `<link rel="stylesheet" href="./handbook-section.css" />`;
+    : `<link rel="stylesheet" href="./handbook-section.css" />\n<link rel="stylesheet" href="./handbook-themes.css" />`;
+  const themeJsTag = inlineThemeJs
+    ? `<script>\n${inlineThemeJs}\n</script>`
+    : `<script src="./handbook-themes.js"></script>`;
 
   return `<!DOCTYPE html>
-<html lang="zh-CN" data-paper="default" data-font="system" data-dark="false">
+<html lang="zh-CN" data-paper="default" data-font="system" data-dark="false" data-hb-theme="hobonichi">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1663,6 +1668,7 @@ ${styleTag}
     </article>
   </div>
 ${buildSyncAndStylusScript('full-book')}
+${themeJsTag}
 </body>
 </html>
 `;
@@ -1670,6 +1676,10 @@ ${buildSyncAndStylusScript('full-book')}
 
 function buildInlinedCssWithFonts(): string {
   let css = fs.readFileSync(path.join(OUT_DIR, 'handbook-section.css'), 'utf-8');
+  const themesCssPath = path.join(OUT_DIR, 'handbook-themes.css');
+  if (fs.existsSync(themesCssPath)) {
+    css += '\n' + fs.readFileSync(themesCssPath, 'utf-8');
+  }
   css = css.replace(/url\("\.\/fonts\/([^"]+\.woff2)"\)/g, (_m, fontName: string) => {
     const fp = path.join(FONTS_DIR, fontName);
     const b64 = fs.readFileSync(fp).toString('base64');
@@ -1755,11 +1765,13 @@ function main() {
   // Write self-contained standalone offline HTML copy if Downloads dir exists
   if (fs.existsSync(STANDALONE_DIR)) {
     const inlinedCss = buildInlinedCssWithFonts();
+    const themeJsPath = path.join(OUT_DIR, 'handbook-themes.js');
+    const inlinedThemeJs = fs.existsSync(themeJsPath) ? fs.readFileSync(themeJsPath, 'utf-8') : '';
     const standaloneHtml = buildFullBookHtml((fn) => {
       const mime = DIAGRAM_FILES[fn] || 'image/png';
       const b64 = fs.readFileSync(path.join(IMG_DIR, fn)).toString('base64');
       return `data:${mime};base64,${b64}`;
-    }, inlinedCss);
+    }, inlinedCss, inlinedThemeJs);
     auditHtml(STANDALONE_FILE, standaloneHtml);
     fs.writeFileSync(STANDALONE_FILE, standaloneHtml, 'utf-8');
     console.log(

@@ -21,6 +21,7 @@ import { PracticeCanvas } from '../src/components/PracticeCanvas';
 import { RecitationCanvas } from '../src/components/RecitationCanvas';
 import { HomeworkCanvas } from '../src/components/HomeworkCanvas';
 import { HandbookCanvas } from '../src/components/HandbookCanvas';
+import { DEFAULT_HANDBOOK_THEME, HANDBOOK_THEMES } from '../src/data/handbookThemes';
 import { LeftSidebar } from '../src/components/LeftSidebar';
 import { SyncModal } from '../src/components/SyncModal';
 import { ClayQuestionNav } from '../src/components/common/ClayQuestionNav';
@@ -196,6 +197,18 @@ const hbHtml = renderToStaticMarkup(
 );
 assert(hbHtml.includes(`5 / ${HANDBOOK_SECTIONS.length}`), `HandbookCanvas shows 5 / ${HANDBOOK_SECTIONS.length} for ch4`);
 assert(hbHtml.includes('handbook/sections/ch4.html'), 'HandbookCanvas points iframe to sectioned ch4.html');
+assert(
+  hbHtml.includes('aria-label="切换讲义主题"') && hbHtml.includes('主题 · 方格'),
+  'HandbookCanvas renders 5-theme toolbar switcher defaulting to 方格'
+);
+assert(
+  DEFAULT_HANDBOOK_THEME === 'hobonichi' &&
+    HANDBOOK_THEMES.length === 5 &&
+    ['hobonichi', 'washi', 'minimal', 'mildliner', 'classic10'].every((id) =>
+      HANDBOOK_THEMES.some((t) => t.id === id)
+    ),
+  'HANDBOOK_THEMES exposes all 5 approved themes with hobonichi as default'
+);
 const hbVol3Html = renderToStaticMarkup(
   <HandbookCanvas anchor="review-summary" paperTheme="default" fontTheme="system" />
 );

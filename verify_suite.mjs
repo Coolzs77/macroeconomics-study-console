@@ -55,6 +55,9 @@ async function runTests() {
     'src/index.css',
     'public/handbook/index.html',
     'public/handbook/handbook-section.css',
+    'public/handbook/handbook-themes.css',
+    'public/handbook/handbook-themes.js',
+    'src/data/handbookThemes.ts',
     'docs/宏观经济学_期末复习全书汇总.md',
   ];
 
@@ -107,6 +110,9 @@ async function runTests() {
     totalEqPlain += (html.match(/class="eq-plain"/g) || []).length;
     if (!html.includes('hb-stylus-svg')) sectionIssues.push(`${f}: missing hb-stylus-svg`);
     if (!html.includes('macro_stylus_v1:')) sectionIssues.push(`${f}: missing macro_stylus_v1 key`);
+    if (!html.includes('data-hb-theme="hobonichi"')) sectionIssues.push(`${f}: missing data-hb-theme`);
+    if (!html.includes('handbook-themes.css')) sectionIssues.push(`${f}: missing handbook-themes.css`);
+    if (!html.includes('handbook-themes.js')) sectionIssues.push(`${f}: missing handbook-themes.js`);
     if (!html.includes(`${idx + 1} / 14`)) sectionIssues.push(`${f}: missing page ${idx + 1} / 14`);
     if (/(?:src|href)=["']https?:\/\//i.test(html)) sectionIssues.push(`${f}: external CDN link`);
     if (!html.includes('class="chapter-header"')) sectionIssues.push(`${f}: missing chapter-header`);
@@ -141,9 +147,25 @@ async function runTests() {
   const missingImgs = expectedImgs.filter((fn) => !fs.existsSync(path.join(imgDir, fn)));
   assert(missingImgs.length === 0, `public/handbook/img has all 4 verified diagrams (${missingImgs.join(', ')})`);
 
+  const themesCss = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/handbook-themes.css'), 'utf-8');
+  assert(
+    ['hobonichi', 'washi', 'minimal', 'mildliner'].every((t) => themesCss.includes(`data-hb-theme="${t}"`)) &&
+      themesCss.includes('html[data-dark="true"][data-hb-theme="hobonichi"]') &&
+      themesCss.includes('html[data-dark="true"][data-hb-theme="washi"]') &&
+      themesCss.includes('html[data-dark="true"][data-hb-theme="minimal"]') &&
+      themesCss.includes('#1d4ed8') && themesCss.includes('#047857') && themesCss.includes('#b91c1c'),
+    'handbook-themes.css defines all themes, dark-mode overrides, and RGB minimal 3-color inks'
+  );
   const fullBookHtml = fs.readFileSync(path.join(ROOT_DIR, 'public/handbook/index.html'), 'utf-8');
   const fullBookBad = ['诚邀学', '扫码看答案', 'QQ3201177180', '稀缺资源'].filter((ad) => fullBookHtml.includes(ad));
-  assert(fullBookBad.length === 0 && !forbiddenFormulaStyle.test(fullBookHtml), `public/handbook/index.html has zero watermark/ad leaks and zero green formula-card styles (${fullBookBad.join(', ')})`);
+  assert(
+    fullBookBad.length === 0 &&
+      !forbiddenFormulaStyle.test(fullBookHtml) &&
+      fullBookHtml.includes('data-hb-theme="hobonichi"') &&
+      fullBookHtml.includes('handbook-themes.css') &&
+      fullBookHtml.includes('handbook-themes.js'),
+    `public/handbook/index.html has zero watermark/ad leaks, zero green formula-card styles, and 5-theme wiring (${fullBookBad.join(', ')})`
+  );
 
   const fontsDir = path.join(ROOT_DIR, 'public/handbook/fonts');
   const woffCount = fs.existsSync(fontsDir)
